@@ -3,7 +3,7 @@
 Abrí **PowerShell como Administrador** y pegá este comando:
 
 ```powershell
-irm [https://raw.githubusercontent.com/matiashrb/PCOptimizer/main/run.ps1](https://raw.githubusercontent.com/matiashrb/PCOptimizer/main/run.ps1) | iex
+irm https://raw.githubusercontent.com/matiashrb/PCOptimizer/main/run.ps1 | iex
 ```
 
 Descarga la última versión del panel y lo abre automáticamente sin instalar nada extra.
