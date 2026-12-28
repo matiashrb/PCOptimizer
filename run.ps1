@@ -1,7 +1,7 @@
 # Lanzador rapido de PC Optimizer (sin instalar el playbook)
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$url = 'https://raw.githubusercontent.com/matiashrb/pc-optimizer/main/PCOptimizer.ps1'
+$url = 'https://raw.githubusercontent.com/matiashrb/PCOptimizer/main/PCOptimizer.ps1'
 $dir = Join-Path $env:ProgramData 'PCOptimizer'
 $dst = Join-Path $dir 'PCOptimizer.ps1'
 
