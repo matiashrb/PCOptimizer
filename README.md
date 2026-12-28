@@ -15,6 +15,6 @@ Descarga la última versión del panel y lo abre automáticamente sin instalar n
 Incluye limpieza profunda, permisos máximos de administrador, desactivación completa de Windows Defender en Modo Seguro y el panel instalado en el Escritorio.
 
 1. Descargá **`PCOptimizer Playbook.apbx`** desde la última versión:
-   👉 **[Descargar Playbook (última versión)](https://github.com/matiashrb/pc-optimizer/releases/latest)**
+   👉 **[Descargar Playbook (última versión)](https://github.com/matiashrb/PCOptimizer/releases)**
 2. Abrí **AME Wizard** y arrastrá el archivo `.apbx` adentro.
 3. Seguí los pasos en pantalla y dejá que reinicie automáticamente.
