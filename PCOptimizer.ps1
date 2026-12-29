@@ -13,7 +13,7 @@ param(
 )
 
 <#
-  PC Optimizer v8.0 (Playbook v3.3.3) - GUI en WPF (PowerShell 5.1)
+  PC Optimizer v8.0 (Playbook v3.3.5) - GUI en WPF (PowerShell 5.1)
   - Cada tweak es un interruptor: ON = aplicado, OFF = revertido.
   - Incluye elevacion nativa a TrustedInstaller para apagar Windows Defender real.
   - Incluye eliminacion completa de Microsoft Edge y Edge Update.
@@ -5829,7 +5829,7 @@ function Test-DailyFeature([string[]]$services) {
 # ---------------------------------------------------------------- catalogo de programas esenciales (Winget + Chocolatey)
 $script:AppCatalog = @(
     # Gaming y Drivers
-    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'Visual C++ Redistributable (Todos)'; Choco = 'vcredist-all'; Winget = 'Microsoft.VCRedist.2015+.x64'; PreferWinget = $true; Url = 'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist'; Desc = 'Instala todas las librerias VC++ para evitar errores de archivos DLL en juegos.' }
+    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'Visual C++ Redistributable (Todos)'; Choco = 'vcredist-all'; Winget = 'Microsoft.VCRedist.2015+.x64'; GitHubRepo = 'abbodi1406/vcredist'; GitHubArgs = '/ai'; PreferWinget = $false; IgnoreChecksum = $true; Url = 'https://github.com/abbodi1406/vcredist/releases'; Desc = 'Instala todas las librerias VC++ (2005 a 2026, x86 y x64) para evitar errores de DLL en juegos.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'DirectX Runtime'; Choco = 'directx'; Winget = 'Microsoft.DirectX'; PreferWinget = $true; Url = 'https://www.microsoft.com/en-us/download/details.aspx?id=35'; Desc = 'Librerias clasicas de DirectX requeridas por juegos antiguos y modernos.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'DDU (Display Driver Uninstaller)'; Choco = 'ddu'; Winget = 'Wagnardsoft.DisplayDriverUninstaller'; PreferWinget = $true; Url = 'https://www.wagnardsoft.com/display-driver-uninstaller-ddu-'; Desc = 'Desinstala drivers de video por completo sin dejar restos.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'NVCleanstall'; Choco = 'nvcleanstall'; Winget = 'TechPowerUp.NVCleanstall'; PreferWinget = $true; Url = 'https://www.techpowerup.com/download/techpowerup-nvcleanstall/'; Desc = 'Instala drivers NVIDIA limpios sin telemetria ni extras pesados.' }
@@ -5842,7 +5842,7 @@ $script:AppCatalog = @(
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'CPU-Z'; Choco = 'cpu-z'; Winget = 'CPUID.CPU-Z'; PreferWinget = $true; Url = 'https://www.cpuid.com/softwares/cpu-z.html'; Desc = 'Informacion rapida de procesador, placa madre y memorias RAM.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'GPU-Z'; Choco = 'gpu-z'; Winget = 'TechPowerUp.GPU-Z'; PreferWinget = $true; Url = 'https://www.techpowerup.com/gpuz/'; Desc = 'Informacion detallada y sensores en vivo de tu placa de video.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'MSI Afterburner'; Choco = 'msiafterburner'; Winget = 'Guru3D.Afterburner'; PreferWinget = $true; Url = 'https://www.msi.com/Landing/afterburner/graphics-cards'; Desc = 'Mide FPS y temperaturas en pantalla y ajusta curvas de ventiladores o GPU.' }
-    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'OCCT'; Choco = 'occt'; Winget = 'OCBase.OCCT.Personal'; PreferWinget = $true; IgnoreChecksum = $true; Url = 'https://www.ocbase.com/'; Desc = 'Test de estres y estabilidad de CPU, GPU, RAM y fuente; ideal para validar tu overclock y tus tweaks.' }
+    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'OCCT'; Choco = 'occt'; Winget = 'OCBase.OCCT.Personal'; DirectUrl = 'https://dl.ocbase.com/per/stable/OCCT.exe'; DirectPortable = $true; DirectExeName = 'OCCT.exe'; PreferWinget = $false; IgnoreChecksum = $true; Url = 'https://www.ocbase.com/download-personal'; Desc = 'Test de estres y estabilidad de CPU, GPU, RAM y fuente; ideal para validar tu overclock y tus tweaks.' }
 
     # Utilidades y Captura
     [pscustomobject]@{ Group = 'Utilidades y Captura'; Name = '7-Zip'; Choco = '7zip'; Winget = '7zip.7zip'; PreferWinget = $true; Url = 'https://www.7-zip.org/download.html'; Desc = 'Compresor y descompresor liviano, gratis y sin anuncios.' }
@@ -5884,8 +5884,8 @@ $script:AppCatalog = @(
 )
 
 function Install-AppItems($apps) {
-    $autoApps = @($apps | Where-Object { $_.Choco -or $_.Winget -or $_.GitHubRepo })
-    $webApps  = @($apps | Where-Object { -not $_.Choco -and -not $_.Winget -and -not $_.GitHubRepo })
+    $autoApps = @($apps | Where-Object { $_.Choco -or $_.Winget -or $_.GitHubRepo -or $_.DirectUrl })
+    $webApps  = @($apps | Where-Object { -not $_.Choco -and -not $_.Winget -and -not $_.GitHubRepo -and -not $_.DirectUrl })
 
     foreach ($w in $webApps) {
         Start-Process $w.Url
@@ -5906,6 +5906,11 @@ function Install-AppItems($apps) {
             Choco          = [string]$_.Choco
             Winget         = [string]$_.Winget
             GitHubRepo     = if ($_.GitHubRepo) { [string]$_.GitHubRepo } else { '' }
+            GitHubArgs     = if ($_.GitHubArgs) { [string]$_.GitHubArgs } else { '' }
+            DirectUrl      = if ($_.DirectUrl) { [string]$_.DirectUrl } else { '' }
+            DirectArgs     = if ($_.DirectArgs) { [string]$_.DirectArgs } else { '' }
+            DirectPortable = [bool]$_.DirectPortable
+            DirectExeName  = if ($_.DirectExeName) { [string]$_.DirectExeName } else { '' }
             WingetSource   = if ($_.WingetSource) { [string]$_.WingetSource } else { '' }
             PreferWinget   = [bool]$_.PreferWinget
             IgnoreChecksum = [bool]$_.IgnoreChecksum
@@ -5917,6 +5922,7 @@ function Install-AppItems($apps) {
 
     $worker = @'
 $ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
 $log = '__LOGFILE__'
 $queueFile = '__QUEUEFILE__'
 $scriptFile = '__SCRIPTFILE__'
@@ -5977,13 +5983,24 @@ function Ensure-Choco {
 
 function Try-WingetInstall($wg, $app) {
     if (-not $wg -or -not $app.Winget) { return @{ Ok = $false; Code = -1; Msg = '' } }
+    $okCodes = @(0, 1641, 3010, 1638, -1978335189)
     $args = @('install', '--id', $app.Winget, '-e', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
     if ($app.WingetSource) { $args += @('--source', $app.WingetSource) }
     $out = @(& $wg @args 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
-    # 0 = OK, 1641/3010 = OK con reinicio, -1978335189 (0x8A15002B) = ya instalado/actualizado, -1978335212 = sin paquete nuevo
-    if (@(0, 1641, 3010, -1978335189) -contains $code) {
+    if ($okCodes -contains $code) {
         return @{ Ok = $true; Code = $code; Msg = '' }
+    }
+    $joined = ($out -join "`n")
+    $isHashErr = ($joined -match 'hash|checksum|mismatch|not match|0x8a150008|0x8a15002e') -or (@(-1978335224, -1978335174) -contains $code)
+    if ($app.IgnoreChecksum -or $isHashErr) {
+        WLog "AVISO: $($app.Name) fallo en Winget por hash desactualizado. Reintentando con --ignore-security-hash..."
+        $args2 = $args + @('--ignore-security-hash', '--force')
+        $out = @(& $wg @args2 2>&1 | ForEach-Object { "$_" })
+        $code = $LASTEXITCODE
+        if ($okCodes -contains $code) {
+            return @{ Ok = $true; Code = $code; Msg = '' }
+        }
     }
     $errLine = ($out | Where-Object { $_ -match 'error|fail|no package|not found|denied|hash|install' } | Select-Object -Last 2) -join ' | '
     return @{ Ok = $false; Code = $code; Msg = $errLine }
@@ -5993,16 +6010,76 @@ function Try-ChocoInstall($app, $cacheDir) {
     if (-not $app.Choco) { return @{ Ok = $false; Code = -1; Out = @() } }
     $choco = Ensure-Choco
     if (-not $choco) { return @{ Ok = $false; Code = -1; Out = @('Chocolatey no disponible') } }
+    $okCodes = @(0, 1641, 3010, 1638)
     $out = @(& $choco install $app.Choco -y --no-progress --limit-output --cache-location="$cacheDir" 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
     $joined = ($out -join "`n")
     $isHashErr = ($joined -match 'checksum|hash|do not match|not match|404|mismatch')
-    if ((@(0, 1641, 3010) -notcontains $code) -and ($app.IgnoreChecksum -or $isHashErr)) {
+    if (($okCodes -notcontains $code) -and ($app.IgnoreChecksum -or $isHashErr)) {
         WLog "AVISO: $($app.Name) fallo en Chocolatey por hash/archivo desactualizado. Reintentando con --ignore-checksums..."
         $out = @(& $choco install $app.Choco -y --no-progress --limit-output --ignore-checksums --force --cache-location="$cacheDir" 2>&1 | ForEach-Object { "$_" })
         $code = $LASTEXITCODE
     }
-    return @{ Ok = (@(0, 1641, 3010) -contains $code); Code = $code; Out = $out }
+    return @{ Ok = ($okCodes -contains $code); Code = $code; Out = $out }
+}
+
+function Try-DirectInstall($app) {
+    if (-not $app.DirectUrl -or -not ('' + $app.DirectUrl).Trim()) { return @{ Ok = $false; Msg = '' } }
+    try {
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+        $url = ('' + $app.DirectUrl).Trim()
+        $safeFolder = (($app.Name -replace '[^a-zA-Z0-9_-]', '_') -replace '_+', '_').Trim('_')
+        if (-not $safeFolder) { $safeFolder = 'App' }
+        $fn = if ($app.DirectExeName) { $app.DirectExeName } else { [System.IO.Path]::GetFileName(([Uri]$url).AbsolutePath) }
+        if (-not $fn) { $fn = "$safeFolder.exe" }
+
+        $destDir = if ($app.DirectPortable) { Join-Path $env:LOCALAPPDATA ("PCOptimizerApps\" + $safeFolder) } else { Join-Path $env:TEMP 'pco_direct_dl' }
+        New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+        $dlFile = Join-Path $destDir $fn
+        if (Test-Path -LiteralPath $dlFile) { Remove-Item -LiteralPath $dlFile -Force -ErrorAction SilentlyContinue }
+
+        WLog ("Descargando instalador oficial directo de " + $app.Name + "...")
+        $downloaded = $false
+        $curlExe = Join-Path $env:SystemRoot 'System32\curl.exe'
+        if (Test-Path -LiteralPath $curlExe) {
+            & $curlExe -fsSL -A 'Mozilla/5.0' -o $dlFile $url 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $dlFile) -and ((Get-Item -LiteralPath $dlFile).Length -gt 51200)) {
+                $downloaded = $true
+            }
+        }
+        if (-not $downloaded) {
+            Invoke-WebRequest -Uri $url -OutFile $dlFile -Headers @{ 'User-Agent' = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } -UseBasicParsing -TimeoutSec 300 -ErrorAction Stop
+        }
+        if (-not (Test-Path -LiteralPath $dlFile) -or ((Get-Item -LiteralPath $dlFile).Length -le 10240)) {
+            return @{ Ok = $false; Msg = 'La descarga directa no genero un archivo valido.' }
+        }
+
+        if ($app.DirectPortable) {
+            try {
+                $ws = New-Object -ComObject WScript.Shell
+                foreach ($lnkDir in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
+                    if ($lnkDir -and (Test-Path -LiteralPath $lnkDir)) {
+                        $lnk = $ws.CreateShortcut((Join-Path $lnkDir ($app.Name + '.lnk')))
+                        $lnk.TargetPath = $dlFile
+                        $lnk.WorkingDirectory = $destDir
+                        $lnk.Save()
+                    }
+                }
+            } catch { }
+            return @{ Ok = $true; Msg = ("Guardado en " + $dlFile + " y acceso directo creado en Escritorio y Menu Inicio.") }
+        } elseif ($app.DirectArgs) {
+            $p = Start-Process -FilePath $dlFile -ArgumentList $app.DirectArgs -Wait -PassThru -WindowStyle Hidden
+            if (@(0, 1641, 3010, 1638) -contains $p.ExitCode) {
+                return @{ Ok = $true; Msg = 'Instalado en silencio desde descarga oficial.' }
+            }
+            return @{ Ok = $false; Msg = ("El instalador directo devolvio codigo " + $p.ExitCode) }
+        } else {
+            Start-Process -FilePath $dlFile
+            return @{ Ok = $true; Msg = ("Instalador oficial iniciado (" + $fn + ").") }
+        }
+    } catch {
+        return @{ Ok = $false; Msg = $_.Exception.Message }
+    }
 }
 
 function Try-GitHubInstall($app) {
@@ -6103,7 +6180,16 @@ function Try-GitHubInstall($app) {
         }
 
         $ext = [System.IO.Path]::GetExtension($dlFile).ToLower()
+        $ghArgs = if ($app.GitHubArgs) { ('' + $app.GitHubArgs).Trim() } else { '' }
         if ($ext -eq '.exe') {
+            if ($ghArgs) {
+                WLog ("Instalando en silencio: " + $safeName + " " + $ghArgs + "...")
+                $gp = Start-Process -FilePath $dlFile -ArgumentList $ghArgs -Wait -PassThru -WindowStyle Hidden
+                if (@(0, 1641, 3010, 1638) -contains $gp.ExitCode) {
+                    return @{ Ok = $true; Msg = ("Instalado en silencio (" + $safeName + ").") }
+                }
+                return @{ Ok = $false; Msg = ("El instalador devolvio codigo " + $gp.ExitCode) }
+            }
             WLog ("Ejecutando instalador: " + $safeName + "...")
             Start-Process -FilePath $dlFile
             return @{ Ok = $true; Msg = ("Instalador iniciado (" + $safeName + ").") }
@@ -6113,13 +6199,21 @@ function Try-GitHubInstall($app) {
             return @{ Ok = $true; Msg = ("Instalador MSI iniciado (" + $safeName + ").") }
         } elseif ($ext -eq '.zip') {
             $repoShort = ($repo -split '/')[-1]
-            $destDir = Join-Path $env:LOCALAPPDATA $repoShort
+            $destDir = if ($ghArgs) { Join-Path $env:TEMP ("pco_gh_" + $repoShort) } else { Join-Path $env:LOCALAPPDATA $repoShort }
             New-Item -ItemType Directory -Path $destDir -Force | Out-Null
             WLog ("Extrayendo en " + $destDir + "...")
             Expand-Archive -LiteralPath $dlFile -DestinationPath $destDir -Force
             Remove-Item -LiteralPath $dlFile -Force -ErrorAction SilentlyContinue
             $exeFound = Get-ChildItem -Path $destDir -Recurse -Filter '*.exe' -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '(?i)(unins|crash|update)' } | Select-Object -First 1
             if ($exeFound) {
+                if ($ghArgs) {
+                    WLog ("Instalando en silencio: " + $exeFound.Name + " " + $ghArgs + "...")
+                    $gp = Start-Process -FilePath $exeFound.FullName -ArgumentList $ghArgs -Wait -PassThru -WindowStyle Hidden
+                    if (@(0, 1641, 3010, 1638) -contains $gp.ExitCode) {
+                        return @{ Ok = $true; Msg = ("Instalado en silencio (" + $exeFound.Name + ").") }
+                    }
+                    return @{ Ok = $false; Msg = ("El instalador devolvio codigo " + $gp.ExitCode) }
+                }
                 try {
                     $ws = New-Object -ComObject WScript.Shell
                     $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($repoShort + '.lnk')))
@@ -6159,58 +6253,67 @@ try {
         $rebootHint = $false
         $lastErr = ''
 
-        if ($app.GitHubRepo -and ('' + $app.GitHubRepo).Trim()) {
+        $hasGh     = ($app.GitHubRepo -and ('' + $app.GitHubRepo).Trim())
+        $hasDirect = ($app.DirectUrl -and ('' + $app.DirectUrl).Trim())
+
+        # 1) Apps exclusivas de GitHub (cuando no prefieren Winget, ej. Smooth)
+        if ($hasGh -and -not $app.PreferWinget) {
             $rg = Try-GitHubInstall $app
-            if ($rg.Ok) {
-                $installed = $true
-                WLog ("OK: " + $app.Name + " - " + $rg.Msg)
-            } else {
-                $lastErr = $rg.Msg
-                WLog ("AVISO: No se pudo bajar automaticamente " + $app.Name + " desde GitHub.")
-            }
-        } elseif ($app.PreferWinget -and $wg -and $app.Winget) {
+            if ($rg.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rg.Msg) }
+            else { $lastErr = $rg.Msg; WLog ("AVISO: No se pudo bajar " + $app.Name + " desde GitHub.") }
+        }
+
+        # 2) Winget como motor principal cuando PreferWinget = $true
+        if (-not $installed -and $app.PreferWinget -and $wg -and $app.Winget) {
             $rw = Try-WingetInstall $wg $app
             if ($rw.Ok) {
                 $installed = $true
                 if ($rw.Code -in @(1641, 3010)) { $rebootHint = $true }
-                WLog "OK: $($app.Name) instalado con Winget."
+                if ($rw.Code -eq -1978335189) { WLog "OK: $($app.Name) ya estaba instalado y al dia (Winget)." } else { WLog "OK: $($app.Name) instalado con Winget." }
             } else {
-                if ($app.Choco) {
-                    WLog "AVISO: Winget no pudo instalar $($app.Name) (codigo $($rw.Code)). Probando con Chocolatey..."
-                    $rc = Try-ChocoInstall $app $cacheDir
-                    if ($rc.Ok) {
-                        $installed = $true
-                        if ($rc.Code -in @(1641, 3010)) { $rebootHint = $true }
-                        WLog "OK: $($app.Name) instalado con Chocolatey."
-                    } else {
-                        $lastErr = ($rc.Out | Where-Object { $_ -match 'error|fail|checksum|denied|not found|hash|timeout|403|404' } | Select-Object -Last 3) -join ' | '
-                        WLog "ERROR: $($app.Name) fallo (Winget=$($rw.Code), Choco=$($rc.Code))."
-                    }
-                } else {
-                    $lastErr = $rw.Msg
-                    WLog "ERROR: $($app.Name) fallo con Winget (codigo $($rw.Code))."
-                }
+                $lastErr = $rw.Msg
+                WLog "AVISO: Winget no pudo instalar $($app.Name) (codigo $($rw.Code)). Probando respaldo..."
             }
-        } else {
+        }
+
+        # 3) Respaldo GitHub Releases (ej. Visual C++ AIO abbodi1406/vcredist)
+        if (-not $installed -and $hasGh -and $app.PreferWinget) {
+            $rg = Try-GitHubInstall $app
+            if ($rg.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rg.Msg) }
+            else { if ($rg.Msg) { $lastErr = $rg.Msg }; WLog ("AVISO: Respaldo GitHub fallo para " + $app.Name + ".") }
+        }
+
+        # 4) Respaldo descarga directa oficial (ej. OCCT portable oficial)
+        if (-not $installed -and $hasDirect) {
+            $rd = Try-DirectInstall $app
+            if ($rd.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rd.Msg) }
+            else { if ($rd.Msg) { $lastErr = $rd.Msg }; WLog ("AVISO: Descarga directa fallo para " + $app.Name + ".") }
+        }
+
+        # 5) Respaldo Chocolatey
+        if (-not $installed -and $app.Choco) {
             $rc = Try-ChocoInstall $app $cacheDir
             if ($rc.Ok) {
                 $installed = $true
                 if ($rc.Code -in @(1641, 3010)) { $rebootHint = $true }
                 WLog "OK: $($app.Name) instalado con Chocolatey."
-            } elseif ($wg -and $app.Winget) {
-                WLog "AVISO: Chocolatey devolvio codigo $($rc.Code) en $($app.Name). Reintentando con Winget..."
-                $rw = Try-WingetInstall $wg $app
-                if ($rw.Ok) {
-                    $installed = $true
-                    if ($rw.Code -in @(1641, 3010)) { $rebootHint = $true }
-                    WLog "OK: $($app.Name) instalado con Winget (respaldo)."
-                } else {
-                    $lastErr = $rw.Msg
-                    WLog "ERROR: $($app.Name) fallo (Choco=$($rc.Code), Winget=$($rw.Code))."
-                }
             } else {
-                $lastErr = ($rc.Out | Where-Object { $_ -match 'error|fail|checksum|denied|not found|hash|timeout|403|404' } | Select-Object -Last 3) -join ' | '
-                WLog "ERROR: $($app.Name) termino con codigo $($rc.Code)."
+                $cErr = ($rc.Out | Where-Object { $_ -match 'error|fail|checksum|denied|not found|hash|timeout|403|404' } | Select-Object -Last 3) -join ' | '
+                if ($cErr) { $lastErr = $cErr }
+                WLog "ERROR: $($app.Name) fallo en Chocolatey (codigo $($rc.Code))."
+            }
+        }
+
+        # 6) Ultimo respaldo Winget si PreferWinget era $false
+        if (-not $installed -and -not $app.PreferWinget -and $wg -and $app.Winget) {
+            $rw = Try-WingetInstall $wg $app
+            if ($rw.Ok) {
+                $installed = $true
+                if ($rw.Code -in @(1641, 3010)) { $rebootHint = $true }
+                WLog "OK: $($app.Name) instalado con Winget (respaldo)."
+            } else {
+                if ($rw.Msg) { $lastErr = $rw.Msg }
+                WLog "ERROR: $($app.Name) fallo con Winget (codigo $($rw.Code))."
             }
         }
 
@@ -9942,6 +10045,12 @@ Add-Tweak @{
     )
 }
 Add-Tweak @{
+    Id = 'mpo_off'; Cat = 'Sistema'; Risk = 'Bajo'; Reboot = $true
+    Name = 'Desactivar MPO (Multi-Plane Overlay)'
+    Desc = 'Desactiva Multi-Plane Overlay de Windows (OverlayTestMode = 5). Ayuda a evitar parpadeos, pantallas negras y micro-tirones en juegos o al usar navegadores con aceleracion de hardware.'
+    Reg  = @( (RegDef 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' 'OverlayTestMode' 5) )
+}
+Add-Tweak @{
     Id = 'faststart'; Cat = 'Sistema'; Rec = $true; Reboot = $true
     Name = 'Inicio rapido OFF'
     Desc = 'Cada apagado hace un arranque limpio del sistema y drivers.'
@@ -10593,7 +10702,7 @@ function Resolve-SilentSet([string]$spec) {
 if ($Silent) {
     $code = 0
     try {
-        Write-SilentLog ("PC Optimizer v8.0 (v3.3.3) - modo silencioso. Apply = '" + $Apply + "'")
+        Write-SilentLog ("PC Optimizer v8.0 (v3.3.5) - modo silencioso. Apply = '" + $Apply + "'")
         if ($RestorePoint) {
             try {
                 Enable-ComputerRestore -Drive ($env:SystemDrive + '\') -ErrorAction SilentlyContinue
@@ -11409,6 +11518,7 @@ $script:RecHint = @{
     'faststart'        = @{ Text = 'Recomendado: ON (arranque limpio de drivers y kernel)'; Color = '#3DDC97' }
     'gamedvr'          = @{ Text = 'Recomendado: ON (mejora FPS y estabilidad)'; Color = '#3DDC97' }
     'fso'              = @{ Text = 'Recomendado: OFF en Windows 11 (probar ON solo en juegos viejos)'; Color = '#FFB84D' }
+    'mpo_off'          = @{ Text = 'Opcional: ON si notas parpadeos, pantallas negras o tirones en juegos/navegador'; Color = '#FFB84D' }
     'visual'           = @{ Text = 'Recomendado: ON (escritorio mas rapido y liviano)'; Color = '#3DDC97' }
     'dark_mode'        = @{ Text = 'Recomendado: Opcional (estetico, no afecta FPS)'; Color = '#15B4D6' }
     'smooth_install'   = @{ Text = 'Opcional: instala Smooth (interfaz nueva de Windows desde GitHub)'; Color = '#15B4D6' }
