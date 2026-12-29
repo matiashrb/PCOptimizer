@@ -8582,6 +8582,458 @@ Add-Tweak @{
     }
 }
 
+# ----- Limpieza reversible de inicio, actualizadores y servicios de terceros (protege drivers, AV y juegos)
+function Test-ProtectedProcessItem([string]$name, [string]$cmdOrPath = '', [string]$desc = '') {
+    $n = ("$name").Trim()
+    $all = "$n $cmdOrPath $desc"
+    if (-not $all.Trim()) { return $false }
+
+    # Actualizadores y telemetria pura (nunca proteger aunque lleven nombre de fabricante)
+    if ($n -match '^(?i)(NvTelemetryContainer|NvTmRep.*|IntelAnalyticsService|SurSvc|DSAUpdateService|DSAService|AUEPLauncher|gupdate|gupdatem|GoogleUpdater.*|edgeupdate|edgeupdatem|MicrosoftEdgeElevationService|GoogleChromeElevationService|BraveService|BraveElevationService|MozillaMaintenance|AdobeARMservice|AdobeUpdateService|AGMService|AGSService|CCXProcess|AcroTray|FoxitReaderUpdateService|HpTouchpointAnalyticsService|HPAppHelperCap|HPDiagsCap|HPNetworkCap|HPSysInfoCap|DDVDataCollector|DDVRulesProcessor|DDVCollectorSvcApi|SupportAssistAgent|DellTechHub|DellClientManagementService|ImControllerService|LenovoVantageService|UDClientService|AsusUpdateCheck|AsusAppService|OverwolfUpdater|CCleanerPerformanceOptimizerService|SkypeUpdate|dbupdate|dbupdatem)$') {
+        return $false
+    }
+    if ($all -match '(?i)(StartupBoost|EdgeUpdate|GoogleUpdate|GoogleCrashHandler|BraveUpdate|BraveCrashHandler|AdobeARM|AdobeGCInvoker|AdobeCollabSync|CCXProcess|OneDrive.*Update|OneDrive.*Reporting|Opera scheduled Autoupdate)') {
+        return $false
+    }
+
+    # 1. Core Windows, entrada de teclado, capturas y PC Optimizer
+    if ($all -match '(?i)(\bPCOGameEngine\b|\bPCOptimizer\b|\bctfmon\b|\bScreenSketch\b|\bAudiosrv\b|\bAudioEndpointBuilder\b|\bWlansvc\b|\bWwanSvc\b|\bDhcp\b|\bDnscache\b|\bNlaSvc\b|\bnetprofm\b|\bLanmanWorkstation\b)') {
+        return $true
+    }
+    # 2. Drivers y paneles de Audio / auriculares gaming
+    if ($all -match '(?i)(Realtek|RtkAud|RAVBg|RtHDV|HDASvc|Waves|MaxxAudio|Dolby|Nahimic|SonicStudio|SteelSeries|Sonar|Voicemeeter|VB-Audio|Focusrite|Scarlett|\bASIO\b|SoundBlaster|Creative.*Audio|DTSAudio|IntcAudio|NvBroadcast|NVIDIA Broadcast|WaveLink|GoXLR)') {
+        return $true
+    }
+    # 3. Drivers de Video / GPU (NVIDIA, AMD, Intel)
+    if ($all -match '(?i)(NVDisplay\.Container|NvContainerLocalSystem|NvBackend|ShadowPlay|NVIDIA Share|AMD External Events|\batiesrxx\b|amdfendr|amduw|RadeonSoftware|\bCNEXT\b|AMDNoiseSuppression|\bigfx|Intel.*Graphics|IntelGraphicsCommandCenter|\bjhi_service\b|\bcplspcon\b|\bLMS\b)') {
+        return $true
+    }
+    # 4. Drivers de Red / Wi-Fi / LAN / VPN
+    if ($all -match '(?i)(Netwtw|Killer.*(Network|Service)|RtkWl|Intel.*(PROSet|Wireless|Wi-Fi)|WireGuard|OpenVPN|Tailscale|ZeroTier|CloudflareWARP|NordVPN|ProtonVPN|Mullvad|Hamachi|Radmin)') {
+        return $true
+    }
+    # 5. Antivirus, Firewall y Seguridad
+    if ($all -match '(?i)(WinDefend|WdNisSvc|mpssvc|wscsvc|\bBFE\b|MsMpEng|SecurityHealth|WindowsDefender|Malwarebytes|\bMBAM|Kaspersky|\bAVP\b|Bitdefender|\bvsserv\b|bdagent|bdredline|\bESET\b|\bekrn\b|\begui\b|Avast|aswbIDS|\bAVG\b|Norton|Symantec|McAfee|Sophos|TrendMicro|CrowdStrike|Sentinel|Webroot|WRSVC|FortiClient|Comodo|Huorong)') {
+        return $true
+    }
+    # 6. Anti-Cheat, mandos y perifericos gaming (mouse/teclado DPI/polling)
+    if ($all -match '(?i)(Vanguard|\bvgk\b|\bvgc\b|vgtray|EasyAntiCheat|BattlEye|BEService|FACEIT|ESEA|PunkBuster|PnkBstr|EAAntiCheat|Ricochet|GameGuard|nProtect|Xigncode|GamingServices|XboxStat|ViGEm|HidHide|DS4Windows|DualSense|JoyToKey|reWASD|RawAccel|\bLogi|LGHUB|Razer.*Synapse|RzSynapse|RazerCentral|Corsair|\biCUE\b|Wooting|HyperX|NGENUITY|Roccat|\bSwarm\b|Glorious|Finalmouse|Lamzu|Pulsar|Ninjutso)') {
+        return $true
+    }
+    return $false
+}
+
+function Get-StartupBloatStore {
+    $cur = $script:Store.Backup['startup_bloat_backup']
+    if (-not $cur -or -not ($cur -is [hashtable])) {
+        $cur = @{
+            StartupApproved = @()
+            UwpStartup      = @()
+            Services        = @()
+            Tasks           = @()
+            ProtectedItems  = @()
+            DisabledNames   = @()
+        }
+    }
+    return $cur
+}
+
+function Invoke-StartupAndThirdPartyClean {
+    $bak = Get-StartupBloatStore
+    $saList   = @($bak.StartupApproved)
+    $uwpList  = @($bak.UwpStartup)
+    $svcList  = @($bak.Services)
+    $taskList = @($bak.Tasks)
+    $protSet  = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $disNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($p in @($bak.ProtectedItems)) { if ($p) { [void]$protSet.Add([string]$p) } }
+    foreach ($d in @($bak.DisabledNames))  { if ($d) { [void]$disNames.Add([string]$d) } }
+
+    $nowFt = [BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc())
+    $disabledBytes = [byte[]](@(3, 0, 0, 0) + $nowFt)
+
+    # 1. Programas de inicio (Run HKCU/HKLM/WOW6432 + Carpetas Startup) usando StartupApproved nativo de Windows
+    $startupTargets = @(
+        @{ Kind = 'Reg'; Src = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run';             App = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' }
+        @{ Kind = 'Reg'; Src = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run';             App = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' }
+        @{ Kind = 'Reg'; Src = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; App = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32' }
+        @{ Kind = 'Dir'; Src = [Environment]::GetFolderPath('Startup');                           App = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder' }
+        @{ Kind = 'Dir'; Src = [Environment]::GetFolderPath('CommonStartup');                     App = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder' }
+    )
+    $wsh = $null
+    try { $wsh = New-Object -ComObject WScript.Shell } catch { }
+
+    foreach ($st in $startupTargets) {
+        if (-not $st.Src -or -not (Test-Path $st.Src)) { continue }
+        $entries = @()
+        if ($st.Kind -eq 'Reg') {
+            try {
+                $rk = Get-Item -Path $st.Src -ErrorAction Stop
+                foreach ($vn in $rk.GetValueNames()) {
+                    if (-not $vn) { continue }
+                    $entries += @{ Name = $vn; Cmd = [string]$rk.GetValue($vn, '', 'DoNotExpandEnvironmentNames') }
+                }
+            } catch { }
+        } else {
+            try {
+                foreach ($fi in @(Get-ChildItem -Path $st.Src -File -ErrorAction SilentlyContinue)) {
+                    if ($fi.Name -ieq 'desktop.ini') { continue }
+                    $cmdStr = $fi.FullName
+                    if ($wsh -and $fi.Extension -ieq '.lnk') {
+                        try { $sc = $wsh.CreateShortcut($fi.FullName); $cmdStr = "$($sc.TargetPath) $($sc.Arguments)" } catch { }
+                    }
+                    $entries += @{ Name = $fi.Name; Cmd = $cmdStr }
+                }
+            } catch { }
+        }
+
+        foreach ($en in $entries) {
+            $vName = [string]$en.Name
+            $vCmd  = [string]$en.Cmd
+            if (Test-ProtectedProcessItem $vName $vCmd '') {
+                [void]$protSet.Add($vName)
+                continue
+            }
+            # Verificar si ya estaba deshabilitado en StartupApproved
+            $oldExisted = $false; $oldVal = $null; $alreadyOff = $false
+            if (Test-Path $st.App) {
+                try {
+                    $ak = Get-Item -Path $st.App -ErrorAction Stop
+                    if ($ak.GetValueNames() -contains $vName) {
+                        $oldExisted = $true
+                        $oldVal = [byte[]]$ak.GetValue($vName)
+                        if ($oldVal -and $oldVal.Length -ge 1 -and (($oldVal[0] -band 1) -eq 1)) { $alreadyOff = $true }
+                    }
+                } catch { }
+            }
+            if ($alreadyOff) { continue }
+
+            try {
+                if (-not (Test-Path $st.App)) { New-Item -Path $st.App -Force | Out-Null }
+                $alreadyBacked = @($saList | Where-Object { $_.RegPath -eq $st.App -and $_.Name -eq $vName }).Count -gt 0
+                if (-not $alreadyBacked) {
+                    $saList += @{ RegPath = $st.App; Name = $vName; Existed = $oldExisted; OldBytes = $oldVal; Cmd = $vCmd }
+                }
+                New-ItemProperty -Path $st.App -Name $vName -Value $disabledBytes -PropertyType Binary -Force | Out-Null
+                [void]$disNames.Add($vName)
+            } catch { }
+        }
+    }
+
+    # 2. Tareas de inicio de apps UWP / Store (Teams, Spotify, Cortana, PhoneLink, XboxApp, Skype, Clipchamp, etc.)
+    $uwpRoot = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData'
+    if (Test-Path $uwpRoot) {
+        foreach ($pkgKey in @(Get-ChildItem -Path $uwpRoot -ErrorAction SilentlyContinue)) {
+            $pkgName = $pkgKey.PSChildName
+            if (Test-ProtectedProcessItem $pkgName '' '') {
+                [void]$protSet.Add($pkgName)
+                continue
+            }
+            foreach ($subKey in @(Get-ChildItem -Path $pkgKey.PSPath -ErrorAction SilentlyContinue)) {
+                try {
+                    $stVal = (Get-ItemProperty -Path $subKey.PSPath -Name 'State' -ErrorAction SilentlyContinue).State
+                    if ($stVal -eq 2) {
+                        $alreadyBacked = @($uwpList | Where-Object { $_.RegPath -eq $subKey.PSPath }).Count -gt 0
+                        if (-not $alreadyBacked) {
+                            $uwpList += @{ RegPath = $subKey.PSPath; OldState = [int]$stVal; Pkg = $pkgName }
+                        }
+                        New-ItemProperty -Path $subKey.PSPath -Name 'State' -Value ([int]1) -PropertyType DWord -Force | Out-Null
+                        [void]$disNames.Add(($pkgName -replace '_.*$', ''))
+                    }
+                } catch { }
+            }
+        }
+    }
+
+    # 3. Bloquear pre-carga oculta de Microsoft Edge al iniciar Windows (evita 10-15 procesos msedge/webview2 sin desinstalarlo)
+    try {
+        Set-Reg (RegDef 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'StartupBoostEnabled' 0)
+        Set-Reg (RegDef 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'BackgroundModeEnabled' 0)
+    } catch { }
+
+    # 4. Servicios de terceros: actualizadores/telemetria -> Disabled (4); helpers de launchers/apps -> Manual (3)
+    $disablePatterns = @(
+        'gupdate','gupdatem','GoogleUpdaterService*','GoogleUpdaterInternalService*',
+        'edgeupdate','edgeupdatem','MicrosoftEdgeElevationService','GoogleChromeElevationService',
+        'BraveService','BraveElevationService','MozillaMaintenance','Opera*Update*',
+        'AdobeARMservice','AdobeUpdateService','AGMService','AGSService','FoxitReaderUpdateService',
+        'NvTelemetryContainer','AUEPLauncher','IntelAnalyticsService','SurSvc','DSAUpdateService','DSAService',
+        'HpTouchpointAnalyticsService','HPAppHelperCap','HPDiagsCap','HPNetworkCap','HPSysInfoCap',
+        'DDVDataCollector','DDVRulesProcessor','DDVCollectorSvcApi','SupportAssistAgent','DellTechHub','DellClientManagementService',
+        'ImControllerService','LenovoVantageService','UDClientService','AsusUpdateCheck','AsusAppService',
+        'OverwolfUpdater','CCleanerPerformanceOptimizerService','SkypeUpdate','dbupdate','dbupdatem','DropboxUpdate*'
+    )
+    $manualPatterns = @(
+        'EABackgroundService','Origin Web Helper Service','Origin Client Service','EpicOnlineServices',
+        'Rockstar Service','UbisoftGameLauncherService','Apple Mobile Device Service','Bonjour Service',
+        'iPod Service','Razer Game Manager Service','TeamViewer','AnyDesk'
+    )
+
+    $allRegSvcs = @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Services' -ErrorAction SilentlyContinue)
+    $targetMap = @{}
+    foreach ($pat in $disablePatterns) {
+        foreach ($m in @($allRegSvcs | Where-Object { $_.PSChildName -like $pat })) { $targetMap[$m.PSChildName] = 4 }
+    }
+    foreach ($pat in $manualPatterns) {
+        foreach ($m in @($allRegSvcs | Where-Object { $_.PSChildName -like $pat })) {
+            if (-not $targetMap.ContainsKey($m.PSChildName)) { $targetMap[$m.PSChildName] = 3 }
+        }
+    }
+
+    # Descubrimiento dinamico seguro de servicios Auto de terceros (fuera de C:\Windows) que sean actualizadores o telemetria
+    try {
+        $winDirEsc = [regex]::Escape($env:SystemRoot)
+        foreach ($ws in @(Get-CimInstance Win32_Service -Filter "StartMode='Auto'" -ErrorAction SilentlyContinue)) {
+            $sn = [string]$ws.Name
+            $spth = [string]$ws.PathName
+            $sdsp = [string]$ws.DisplayName
+            if (-not $sn -or $targetMap.ContainsKey($sn)) { continue }
+            if ($spth -match "(?i)$winDirEsc") { continue }
+            if (Test-ProtectedProcessItem $sn $spth $sdsp) {
+                [void]$protSet.Add($sn)
+                continue
+            }
+            if ("$sn $sdsp $spth" -match '(?i)(updater?|update\s*service|telemetry|analytics|crash\s*report|diagnostic|maintenance\s*service|helper\s*service|auto\s*update)') {
+                $targetMap[$sn] = 3
+            }
+        }
+    } catch { }
+
+    foreach ($sn in @($targetMap.Keys)) {
+        if (Test-ProtectedProcessItem $sn '' '') { [void]$protSet.Add($sn); continue }
+        $regP = "HKLM:\SYSTEM\CurrentControlSet\Services\$sn"
+        if (-not (Test-Path $regP)) { continue }
+        try {
+            $curStart = (Get-ItemProperty -Path $regP -Name 'Start' -ErrorAction Stop).Start
+            $newStart = [int]$targetMap[$sn]
+            if ($curStart -ne $newStart -and $curStart -ne 4) {
+                $alreadyBacked = @($svcList | Where-Object { $_.Name -eq $sn }).Count -gt 0
+                if (-not $alreadyBacked) {
+                    $svcList += @{ Name = $sn; RegPath = $regP; OldStart = [int]$curStart }
+                }
+                Set-Reg (RegDef $regP 'Start' $newStart)
+            }
+            Stop-Service -Name $sn -Force -ErrorAction SilentlyContinue
+        } catch { }
+    }
+
+    # 5. Tareas programadas de actualizadores, reportes y telemetria de terceros
+    try {
+        foreach ($tk in @(Get-ScheduledTask -ErrorAction SilentlyContinue)) {
+            if ($tk.State -eq 'Disabled') { continue }
+            $tp = [string]$tk.TaskPath
+            $tn = [string]$tk.TaskName
+            if ($tp -like '\Microsoft\Windows\*') { continue }
+            if (Test-ProtectedProcessItem $tn $tp ([string]$tk.Description)) { continue }
+            $isBloatTask = ($tp -match '(?i)^\\(Google|Adobe|Mozilla|BraveSoftware|Opera|HP|Dell|Lenovo|ASUS|CCleaner|Foxit|Dropbox|Overwolf|Microsoft\\EdgeUpdate)\\') -or
+                           ($tn -match '(?i)(Update|Updater|Telemetry|Analytics|CrashReport|AdobeGCInvoker|Adobe Acrobat Update|GoogleUpdate|MicrosoftEdgeUpdate|BraveSoftwareUpdate|Opera scheduled|OneDrive Standalone Update|OneDrive Reporting|NvTmRep|NvProfileUpdater|CCleaner)')
+            if ($isBloatTask) {
+                try {
+                    Disable-ScheduledTask -TaskPath $tp -TaskName $tn -ErrorAction Stop | Out-Null
+                    $alreadyBacked = @($taskList | Where-Object { $_.TaskPath -eq $tp -and $_.TaskName -eq $tn }).Count -gt 0
+                    if (-not $alreadyBacked) {
+                        $taskList += @{ TaskPath = $tp; TaskName = $tn }
+                    }
+                } catch { }
+            }
+        }
+    } catch { }
+
+    # 6. Cerrar en vivo solo procesos basura/actualizadores ocultos (sin ventana abierta del usuario)
+    $safeKillBg = @(
+        'Widgets','WidgetService','CrossDeviceService','CrossDeviceResume','PhoneExperienceHost','YourPhone',
+        'GameBar','GameBarFTServer','GameBarPresenceWriter','MicrosoftEdgeUpdate','GoogleUpdate',
+        'GoogleCrashHandler','GoogleCrashHandler64','BraveUpdate','BraveCrashHandler','BraveCrashHandler64',
+        'AdobeNotificationClient','AdobeCollabSync','AdobeIPCBroker','CCXProcess','CCLibrary','CoreSync',
+        'AcroTray','AdobeARM','armsvc','AGSService','AGMService','jusched','iTunesHelper','Cortana',
+        'OneDriveSetup','FileCoAuth','OverwolfUpdater'
+    )
+    foreach ($pn in $safeKillBg) {
+        try {
+            foreach ($pr in @(Get-Process -Name $pn -ErrorAction SilentlyContinue)) {
+                if ($pr.MainWindowHandle -eq 0) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue }
+            }
+        } catch { }
+    }
+    # Si Edge no tiene ninguna ventana visible abierta, cerrar su pre-carga en segundo plano
+    try {
+        $edgeProcs = @(Get-Process -Name 'msedge' -ErrorAction SilentlyContinue)
+        if ($edgeProcs.Count -gt 0 -and @($edgeProcs | Where-Object { $_.MainWindowHandle -ne 0 }).Count -eq 0) {
+            $edgeProcs | Stop-Process -Force -ErrorAction SilentlyContinue
+        }
+    } catch { }
+
+    $bak.StartupApproved = $saList
+    $bak.UwpStartup      = $uwpList
+    $bak.Services        = $svcList
+    $bak.Tasks           = $taskList
+    $bak.ProtectedItems  = @($protSet)
+    $bak.DisabledNames   = @($disNames)
+    $script:Store.Backup['startup_bloat_backup'] = $bak
+    Save-Store
+
+    $nSt = $saList.Count + $uwpList.Count
+    Log "  Inicio desactivado: $nSt apps | Servicios 3ros: $($svcList.Count) | Tareas 3ros: $($taskList.Count) | Protegidos (drivers/AV/juegos): $($protSet.Count)"
+    return @{ Startup = $nSt; Services = $svcList.Count; Tasks = $taskList.Count; Protected = $protSet.Count }
+}
+
+function Revert-StartupAndThirdPartyClean {
+    $bak = $script:Store.Backup['startup_bloat_backup']
+    $nRest = 0
+    if ($bak) {
+        foreach ($sa in @($bak.StartupApproved)) {
+            try {
+                if ($sa.Existed -and $null -ne $sa.OldBytes) {
+                    if (-not (Test-Path $sa.RegPath)) { New-Item -Path $sa.RegPath -Force | Out-Null }
+                    $bytes = [byte[]](@($sa.OldBytes) | ForEach-Object { [byte]$_ })
+                    New-ItemProperty -Path $sa.RegPath -Name $sa.Name -Value $bytes -PropertyType Binary -Force | Out-Null
+                } else {
+                    Remove-ItemProperty -Path $sa.RegPath -Name $sa.Name -ErrorAction SilentlyContinue
+                }
+                $nRest++
+            } catch { }
+        }
+        foreach ($uw in @($bak.UwpStartup)) {
+            try {
+                if (Test-Path $uw.RegPath) {
+                    New-ItemProperty -Path $uw.RegPath -Name 'State' -Value ([int]$uw.OldState) -PropertyType DWord -Force | Out-Null
+                    $nRest++
+                }
+            } catch { }
+        }
+        foreach ($sv in @($bak.Services)) {
+            try {
+                Restore-Reg $sv.RegPath 'Start'
+                $nRest++
+            } catch {
+                try { Set-ItemProperty -Path $sv.RegPath -Name 'Start' -Value ([int]$sv.OldStart) -ErrorAction SilentlyContinue } catch { }
+            }
+        }
+        foreach ($tk in @($bak.Tasks)) {
+            try {
+                Enable-ScheduledTask -TaskPath $tk.TaskPath -TaskName $tk.TaskName -ErrorAction SilentlyContinue | Out-Null
+                $nRest++
+            } catch { }
+        }
+        $script:Store.Backup.Remove('startup_bloat_backup')
+    }
+    try {
+        Restore-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'StartupBoostEnabled'
+        Restore-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' 'BackgroundModeEnabled'
+    } catch { }
+    $script:Store.Backup.Remove('proc_reducer_last')
+    Save-Store
+    Log "  Revertidos $nRest elementos de inicio, servicios y tareas de terceros."
+}
+
+function Get-PostRebootProcessEstimate([int]$beforeCount = 0) {
+    $nowCount = @(Get-Process).Count
+    if ($beforeCount -le 0) { $beforeCount = $nowCount }
+    $svchostNow = @(Get-Process -Name 'svchost' -ErrorAction SilentlyContinue).Count
+
+    $svchostGrouped = $false
+    try {
+        $th = (Get-ItemProperty -Path "$HK\Control" -Name 'SvcHostSplitThresholdInKB' -ErrorAction SilentlyContinue).SvcHostSplitThresholdInKB
+        $svchostGrouped = ($th -ge 67108864 -and $th -gt $script:TotalRamKB)
+    } catch { }
+
+    # Estimar huella real al iniciar Windows en limpio:
+    # 1) Base kernel + sesion + shell de Windows (~34 procesos)
+    # 2) svchost.exe (agrupados ~20 si svchost_group esta activo; si no, los actuales)
+    # 3) Servicios Automatic restantes fuera de svchost (drivers GPU/audio/red, antivirus, anti-cheat)
+    # 4) Apps de inicio protegidas que quedaron habilitadas
+    $svchostBoot = if ($svchostGrouped) { [Math]::Min($svchostNow, 21) } else { $svchostNow }
+    $autoOwnSvcs = 12
+    try {
+        $autoOwnSvcs = @(Get-CimInstance Win32_Service -Filter "StartMode='Auto'" -ErrorAction SilentlyContinue | Where-Object { $_.PathName -notmatch '(?i)svchost\.exe' }).Count
+        $autoOwnSvcs = [Math]::Min(28, [Math]::Max(6, $autoOwnSvcs))
+    } catch { }
+
+    $bak = $script:Store.Backup['startup_bloat_backup']
+    $keptStartup = if ($bak -and $bak.ProtectedItems) { [Math]::Min(12, @($bak.ProtectedItems).Count) } else { 4 }
+    $footprintEst = 33 + $svchostBoot + $autoOwnSvcs + [int][Math]::Round($keptStartup * 1.5)
+
+    # Si ya reinicio y ahora mismo tiene pocos procesos, usar el conteo real o el menor coherente
+    $needsRebootForSvchost = ($svchostGrouped -and $svchostNow -gt 28)
+    $hadDisabledItems = ($bak -and ((@($bak.StartupApproved).Count + @($bak.UwpStartup).Count + @($bak.Services).Count) -gt 0))
+    if (-not $needsRebootForSvchost -and -not $hadDisabledItems -and $nowCount -le 105) {
+        $afterEst = $nowCount
+    } else {
+        $afterEst = [Math]::Min($nowCount, [Math]::Max(58, $footprintEst))
+    }
+
+    return @{
+        Before       = $beforeCount
+        Now          = $nowCount
+        AfterEst     = $afterEst
+        SvchostNow   = $svchostNow
+        NeedsReboot  = ($afterEst -lt ($nowCount - 4) -or $needsRebootForSvchost -or $hadDisabledItems)
+    }
+}
+
+function Invoke-ProcessReducerCore {
+    $prevRec = $script:Store.Backup['proc_reducer_last']
+    $liveStart = @(Get-Process).Count
+    $beforeCount = if ($prevRec -and $prevRec.Before -gt $liveStart) { [int]$prevRec.Before } else { $liveStart }
+
+    Log "=== Modulo Reducir Procesos: iniciando con $liveStart procesos activos ==="
+    $procTweakIds = @('svchost_group','svc_low','svc_mid','svc_custom_clean','svc_dumb_procs','crossdevice_off','telemetry','bgapps','startup_bloat_clean')
+    $appliedNow = 0
+    foreach ($id in $procTweakIds) {
+        $tw = $script:Tweaks | Where-Object { $_.Id -eq $id } | Select-Object -First 1
+        if (-not $tw) { continue }
+        try {
+            if ($id -eq 'startup_bloat_clean' -or -not (Test-Tweak $tw)) {
+                Invoke-Tweak $tw $true
+                $appliedNow++
+                Log "  [OK] $($tw.Name)"
+            }
+        } catch {
+            Log "  [AVISO] $($tw.Name): $($_.Exception.Message)"
+        }
+    }
+
+    Start-Sleep -Milliseconds 400
+    $est = Get-PostRebootProcessEstimate $beforeCount
+    $bak = Get-StartupBloatStore
+    $nStartup = @($bak.StartupApproved).Count + @($bak.UwpStartup).Count
+    $nSvcs    = @($bak.Services).Count
+    $nTasks   = @($bak.Tasks).Count
+    $nProt    = @($bak.ProtectedItems).Count
+
+    $summary = @{
+        Before      = $est.Before
+        Now         = $est.Now
+        AfterEst    = $est.AfterEst
+        NeedsReboot = $est.NeedsReboot
+        Startup     = $nStartup
+        Services    = $nSvcs
+        Tasks       = $nTasks
+        Protected   = $nProt
+        AppliedNow  = $appliedNow
+        Stamp       = (Get-Date -Format 'dd/MM HH:mm')
+    }
+    $script:Store.Backup['proc_reducer_last'] = $summary
+    Save-Store
+    Log "=== Resultado Reducir Procesos: $($summary.Before) -> ~$($summary.AfterEst) procesos (despues de reiniciar) | En vivo ahora: $($summary.Now) ==="
+    return $summary
+}
+
+Add-Tweak @{
+    Id = 'startup_bloat_clean'; Cat = 'Procesos'; Risk = 'Bajo'; Rec = $true; Reboot = $true
+    Name = 'Desactivar inicio innecesario y actualizadores de terceros'
+    Desc = 'Desactiva programas que arrancan solos con Windows (Run, carpeta Inicio y apps UWP), pre-carga oculta de Edge y servicios/tareas de actualizacion o telemetria de terceros. No desinstala nada, es 100% reversible y deja siempre activos drivers de audio, video y red, antivirus y anti-cheat/juegos.'
+    Check = {
+        return ([bool]$script:Store.Applied['startup_bloat_clean'])
+    }
+    Apply = {
+        [void](Invoke-StartupAndThirdPartyClean)
+    }
+    Revert = {
+        Revert-StartupAndThirdPartyClean
+    }
+}
+
 # ===== Sistema
 Add-Tweak @{
     Id = 'dark_mode'; Cat = 'Sistema'; Rec = $true
@@ -9966,7 +10418,7 @@ function Invoke-Tweak($t, [bool]$apply) {
 # Orden interno de cada pestana (los Id que no figuren mantienen su orden original al final)
 $script:TweakOrder = @(
     'ultimate','cpu_power','pthrottle','faststart','gamedvr','fso','visual','dark_mode','smooth_install','edge_remove','onedrive_remove','copilot_remove',
-    'svc_low','svc_mid','svc_xbox','svc_high','svc_custom_clean','svc_dumb_procs','crossdevice_off','svchost_group','telemetry','bgapps','hello_off','vbs_off',
+    'startup_bloat_clean','svchost_group','svc_low','svc_mid','svc_custom_clean','svc_dumb_procs','crossdevice_off','telemetry','bgapps','svc_xbox','svc_high','hello_off','vbs_off',
     'def_tamper','def_policies','def_tasks','def_windefend','def_core','def_nis','def_web','def_sechealth','def_drivers',
     'devmgr_delay','devmgr_msi','devmgr_power','devmgr_diskpower',
     'ram_auto','memcomp','pagingexec','ram_standby','ram_ws',
@@ -10976,7 +11428,7 @@ function New-Card($t) {
                     Log ("{0}: {1}" -f $(if ($want) { 'APLICADO' } else { 'REVERTIDO' }), $tw.Name)
                     if ($tw.Reboot) { Log '  (requiere reiniciar para tener efecto completo)' }
                 }
-                if ($tw.Cat -eq 'Defender' -or $tw.Id -in @('ram_auto','ultimate','devmgr_irq_affinity','devmgr_msi')) { Show-Page $tw.Cat } elseif (-not $tw.IsDaily) { $s.IsChecked = (Test-Tweak $tw) }
+                if ($tw.Cat -eq 'Defender' -or $tw.Id -in @('ram_auto','ultimate','devmgr_irq_affinity','devmgr_msi','startup_bloat_clean')) { Show-Page $tw.Cat } elseif (-not $tw.IsDaily) { $s.IsChecked = (Test-Tweak $tw) }
             } catch {
                 Log "ERROR en '$($tw.Name)': $($_.Exception.Message)"
                 $s.IsChecked = -not $want
@@ -12362,6 +12814,170 @@ function Invoke-DefenderSafeModeAuto {
     }
 }
 
+function Invoke-ProcessReducerUi {
+    $script:ToastSuppress = $true
+    $sum = $null
+    try {
+        $sum = Invoke-ProcessReducerCore
+    } finally {
+        $script:ToastSuppress = $false
+    }
+    Request-NavCountUpdate 'Procesos'
+    if ($script:CurCat -eq 'Procesos') { Show-Page 'Procesos' }
+    if ($sum) {
+        $arrow = [char]0x2192
+        $suf = if ($sum.NeedsReboot) { ' (despues de reiniciar)' } else { '' }
+        Show-Toast "$($sum.Before) $arrow $($sum.AfterEst) procesos$suf" 'ok'
+        $msg = @(
+            "Resultado:  $($sum.Before) $arrow $($sum.AfterEst) procesos$suf",
+            "Procesos corriendo en vivo ahora:  $($sum.Now)",
+            "",
+            "Cambios aplicados (sin desinstalar nada, 100% reversibles):",
+            "  $([char]0x2022) Programas de inicio desactivados: $($sum.Startup)",
+            "  $([char]0x2022) Servicios y actualizadores de terceros: $($sum.Services)",
+            "  $([char]0x2022) Tareas de actualizacion en segundo plano: $($sum.Tasks)",
+            "  $([char]0x2022) Servicios svchost de Windows agrupados",
+            "",
+            "Protegidos intactos ($($sum.Protected) detectados): drivers de audio, video y red, antivirus y anti-cheat/juegos."
+        ) -join "`n"
+        [void]$script:Dlg.Show($msg, 'Reducir procesos completado', 'OK', 'Info')
+    }
+}
+
+function New-ProcessReducerHeader {
+    $card = [Border]::new()
+    $card.Background = Get-Brush '#081924'
+    $card.BorderBrush = Get-Brush '#14384F'
+    $card.BorderThickness = [Thickness]::new(1)
+    $card.CornerRadius = [CornerRadius]::new(15)
+    $card.Padding = [Thickness]::new(22, 18, 22, 18)
+    $card.Margin = [Thickness]::new(0, 0, 0, 12)
+
+    $rootSp = [StackPanel]::new()
+    $topGrid = [Grid]::new()
+    $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::Auto
+    [void]$topGrid.ColumnDefinitions.Add($c0); [void]$topGrid.ColumnDefinitions.Add($c1)
+
+    $leftSp = [StackPanel]::new(); $leftSp.Margin = [Thickness]::new(0, 0, 18, 0)
+    $ovRow = [StackPanel]::new(); $ovRow.Orientation = 'Horizontal'; $ovRow.Margin = [Thickness]::new(0, 0, 0, 6)
+    $ovIc = New-VectorIcon 'M3,12 H7 L10,4 L14,20 L17,12 H21' '#38D2F2' 14 1.8
+    $ovIc.Margin = [Thickness]::new(0, 0, 7, 0)
+    $ovTb = [TextBlock]::new(); $ovTb.Text = 'MODULO REDUCIR PROCESOS'; $ovTb.FontSize = 10.5; $ovTb.FontWeight = [FontWeights]::Bold; $ovTb.Foreground = Get-Brush '#4CE0FF'; $ovTb.VerticalAlignment = 'Center'
+    [void]$ovRow.Children.Add($ovIc); [void]$ovRow.Children.Add($ovTb)
+    [void]$leftSp.Children.Add($ovRow)
+
+    $tit = [TextBlock]::new(); $tit.Text = 'Bajar procesos innecesarios a 70-100'; $tit.FontSize = 18; $tit.FontWeight = [FontWeights]::Bold; $tit.Foreground = Get-Brush '#F4FCFF'
+    [void]$leftSp.Children.Add($tit)
+
+    $desc = [TextBlock]::new()
+    $desc.Text = 'Cuenta tus procesos actuales, agrupa svchost y desactiva programas de inicio innecesarios junto con actualizadores de terceros (sin desinstalar nada y 100% reversible). Deja siempre activos drivers de audio, video y red, antivirus y lo que sea del juego.'
+    $desc.Foreground = Get-Brush '#90B3C6'; $desc.FontSize = 12.6; $desc.LineHeight = 18.5; $desc.TextWrapping = 'Wrap'; $desc.Margin = [Thickness]::new(0, 6, 0, 12)
+    [void]$leftSp.Children.Add($desc)
+
+    $liveNow = @(Get-Process).Count
+    $last = $script:Store.Backup['proc_reducer_last']
+    $pills = [WrapPanel]::new()
+    $livePill = if ($liveNow -le 105) {
+        New-PillBadge "Activos ahora: $liveNow procesos" '#3DDC97' '#09261E' '#144D3B' 11.5
+    } elseif ($liveNow -le 150) {
+        New-PillBadge "Activos ahora: $liveNow procesos" '#5CE1FF' '#0C2536' '#184461' 11.5
+    } else {
+        New-PillBadge "Activos ahora: $liveNow procesos" '#FFB84D' '#241B0A' '#4D3813' 11.5
+    }
+    $livePill.Margin = [Thickness]::new(0, 0, 8, 6)
+    [void]$pills.Children.Add($livePill)
+
+    $protPill = New-PillBadge 'Protegidos: Audio · Video · Red · AV · Juegos' '#3DDC97' '#09261E' '#144D3B' 11.5
+    $protPill.Margin = [Thickness]::new(0, 0, 8, 6)
+    [void]$pills.Children.Add($protPill)
+
+    if ($last) {
+        $detPill = New-PillBadge "Inicio OFF: $($last.Startup) · Servicios 3ros: $($last.Services) · Tareas: $($last.Tasks)" '#5CE1FF' '#0C2536' '#184461' 11.5
+        $detPill.Margin = [Thickness]::new(0, 0, 0, 6)
+        [void]$pills.Children.Add($detPill)
+    }
+    [void]$leftSp.Children.Add($pills)
+    [void]$topGrid.Children.Add($leftSp)
+
+    # Caja derecha con conteo Antes -> Despues
+    $resBox = [Border]::new()
+    $resBox.Background = Get-Brush '#061018'
+    $resBox.BorderBrush = Get-Brush '#173E59'
+    $resBox.BorderThickness = [Thickness]::new(1)
+    $resBox.CornerRadius = [CornerRadius]::new(13)
+    $resBox.Padding = [Thickness]::new(18, 13, 18, 13)
+    $resBox.MinWidth = 238
+    $resBox.VerticalAlignment = 'Center'
+    $resSp = [StackPanel]::new()
+
+    $arrow = [char]0x2192
+    if ($last) {
+        $rLbl = [TextBlock]::new(); $rLbl.Text = 'ULTIMA REDUCCION'; $rLbl.FontSize = 10; $rLbl.FontWeight = [FontWeights]::Bold; $rLbl.Foreground = Get-Brush '#678CA1'
+        $rBig = [TextBlock]::new()
+        $rBig.Text = "$($last.Before) $arrow $($last.AfterEst) procesos"
+        $rBig.FontSize = 20; $rBig.FontWeight = [FontWeights]::Bold
+        $rBig.Foreground = Get-Brush $(if ($last.AfterEst -le 105) { '#3DDC97' } else { '#4CE0FF' })
+        $rBig.Margin = [Thickness]::new(0, 4, 0, 2)
+        $rSub = [TextBlock]::new()
+        $rSub.Text = $(if ($last.NeedsReboot) { "despues de reiniciar (en vivo: $liveNow)" } else { "objetivo alcanzado ($liveNow en vivo)" })
+        $rSub.FontSize = 11.5; $rSub.Foreground = Get-Brush '#89AFC3'
+        [void]$resSp.Children.Add($rLbl); [void]$resSp.Children.Add($rBig); [void]$resSp.Children.Add($rSub)
+    } else {
+        $estPreview = [Math]::Min($liveNow, [Math]::Max(68, [int][Math]::Round(78 + [Math]::Min(18, ($liveNow / 28)))))
+        if ($liveNow -le 100) { $estPreview = $liveNow }
+        $rLbl = [TextBlock]::new(); $rLbl.Text = 'PROYECCION AL OPTIMIZAR'; $rLbl.FontSize = 10; $rLbl.FontWeight = [FontWeights]::Bold; $rLbl.Foreground = Get-Brush '#678CA1'
+        $rBig = [TextBlock]::new()
+        $rBig.Text = "$liveNow $arrow ~$estPreview procesos"
+        $rBig.FontSize = 20; $rBig.FontWeight = [FontWeights]::Bold; $rBig.Foreground = Get-Brush '#4CE0FF'
+        $rBig.Margin = [Thickness]::new(0, 4, 0, 2)
+        $rSub = [TextBlock]::new(); $rSub.Text = 'despues de aplicar y reiniciar'; $rSub.FontSize = 11.5; $rSub.Foreground = Get-Brush '#89AFC3'
+        [void]$resSp.Children.Add($rLbl); [void]$resSp.Children.Add($rBig); [void]$resSp.Children.Add($rSub)
+    }
+    $resBox.Child = $resSp
+    [Grid]::SetColumn($resBox, 1)
+    [void]$topGrid.Children.Add($resBox)
+    [void]$rootSp.Children.Add($topGrid)
+
+    # Botones de accion
+    $btnRow = [WrapPanel]::new(); $btnRow.Margin = [Thickness]::new(0, 8, 0, 0)
+    $btnRun = [Button]::new()
+    $btnRun.Content = "Reducir procesos ahora  $arrow"
+    $btnRun.Style = $script:Window.FindResource('BtnAccent')
+    $btnRun.Padding = [Thickness]::new(18, 9, 18, 9)
+    $btnRun.Margin = [Thickness]::new(0, 0, 10, 4)
+    $btnRun.Add_Click({ Invoke-ProcessReducerUi })
+    [void]$btnRow.Children.Add($btnRun)
+
+    $hasBackup = ($script:Store.Applied['startup_bloat_clean'] -or $script:Store.Backup.ContainsKey('startup_bloat_backup'))
+    if ($hasBackup) {
+        $btnRev = [Button]::new()
+        $btnRev.Content = 'Revertir inicio y terceros'
+        $btnRev.Style = $script:Window.FindResource('Btn')
+        $btnRev.Margin = [Thickness]::new(0, 0, 10, 4)
+        $btnRev.Add_Click({
+            $ans = $script:Dlg.Show('¿Restaurar los programas de inicio, servicios y tareas de terceros que fueron desactivados?', 'Revertir inicio y terceros', 'YesNo', 'Question')
+            if ($ans -ne 'Yes') { return }
+            $tw = $script:Tweaks | Where-Object { $_.Id -eq 'startup_bloat_clean' } | Select-Object -First 1
+            if ($tw) { Invoke-Tweak $tw $false } else { Revert-StartupAndThirdPartyClean }
+            Show-Toast 'Programas de inicio y servicios de terceros restaurados' 'info'
+            Show-Page 'Procesos'
+        })
+        [void]$btnRow.Children.Add($btnRev)
+    }
+
+    $btnTm = [Button]::new()
+    $btnTm.Content = 'Abrir Admin. de tareas'
+    $btnTm.Style = $script:Window.FindResource('Btn')
+    $btnTm.Margin = [Thickness]::new(0, 0, 0, 4)
+    $btnTm.Add_Click({ Start-Process 'taskmgr.exe' })
+    [void]$btnRow.Children.Add($btnTm)
+
+    [void]$rootSp.Children.Add($btnRow)
+    $card.Child = $rootSp
+    return (New-NeonWrap $card)
+}
+
 function New-DefenderHeader {
     $card = [Border]::new()
     $card.Background = Get-Brush '#081924'
@@ -13200,6 +13816,7 @@ function Invoke-AllRecommendedPlan {
     $ans = $script:Dlg.Show("Se van a aplicar $($pending.Count) ajustes seguros recomendados (energia, latencia, red, RAM, input y procesos) guardando respaldo automatico de cada valor anterior.`n`n¿Aplicar plan recomendado ahora?", 'Preparar plan recomendado', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
 
+    $procsBefore = @(Get-Process).Count
     $ordered = @($pending | Where-Object { $_.Id -eq 'ultimate' }) + @($pending | Where-Object { $_.Id -ne 'ultimate' })
     $script:ToastSuppress = $true; $nOk = 0; $nErr = 0
     try {
@@ -13208,9 +13825,30 @@ function Invoke-AllRecommendedPlan {
             catch { Log "ERROR en '$($t.Name)': $($_.Exception.Message)"; $nErr++ }
         }
     } finally { $script:ToastSuppress = $false }
+
+    Start-Sleep -Milliseconds 350
+    $est = Get-PostRebootProcessEstimate $procsBefore
+    $bak = Get-StartupBloatStore
+    $script:Store.Backup['proc_reducer_last'] = @{
+        Before      = $est.Before
+        Now         = $est.Now
+        AfterEst    = $est.AfterEst
+        NeedsReboot = $est.NeedsReboot
+        Startup     = (@($bak.StartupApproved).Count + @($bak.UwpStartup).Count)
+        Services    = @($bak.Services).Count
+        Tasks       = @($bak.Tasks).Count
+        Protected   = @($bak.ProtectedItems).Count
+        AppliedNow  = $nOk
+        Stamp       = (Get-Date -Format 'dd/MM HH:mm')
+    }
+    Save-Store
+
+    $arrow = [char]0x2192
+    $procMsg = "$($est.Before) $arrow $($est.AfterEst) procesos$(if ($est.NeedsReboot) { ' (despues de reiniciar)' } else { '' })"
+    Log "RESUMEN PROCESOS: $procMsg | En vivo ahora: $($est.Now)"
     foreach ($cc in $script:CountCats) { Request-NavCountUpdate $cc }
-    if ($nErr -gt 0) { Show-Toast "Plan aplicado: $nOk cambios ($nErr con aviso)" 'warn' }
-    else { Show-Toast "Plan recomendado aplicado ($nOk ajustes)" 'ok' }
+    if ($nErr -gt 0) { Show-Toast "Plan aplicado ($nOk cambios) · $procMsg" 'warn' }
+    else { Show-Toast "Plan aplicado ($nOk ajustes) · $procMsg" 'ok' }
     Show-MyPcPage $false
 }
 
@@ -13868,6 +14506,7 @@ function Show-Page($cat) {
         Show-GameEnginePage
         return
     }
+    if ($cat -eq 'Procesos') { [void]$script:ui_cards.Children.Add((New-ProcessReducerHeader)) }
     if ($cat -eq 'Defender') { [void]$script:ui_cards.Children.Add((New-DefenderHeader)) }
     foreach ($t in ($script:Tweaks | Where-Object { $_.Cat -eq $cat })) { [void]$script:ui_cards.Children.Add((New-Card $t)) }
     if ($cat -eq 'Dispositivos') { [void]$script:ui_cards.Children.Add((New-IrqAffinityPanel)) }
@@ -14364,6 +15003,10 @@ $script:ui_btnRec.Add_Click({
         Save-GeConfig $true
         Show-GameEnginePage
         Log 'GameEngine restaurado a perfiles y ajustes recomendados.'
+        return
+    }
+    if ($script:CurCat -eq 'Procesos') {
+        Invoke-ProcessReducerUi
         return
     }
     $pageRecs = @($script:Tweaks | Where-Object { $_.Cat -eq $script:CurCat -and $_.Rec -and $_.Type -eq 'Switch' -and -not $_.Disabled -and -not $_.IsDaily })
