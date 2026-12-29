@@ -14055,7 +14055,10 @@ function Get-MyPcHardwareProfile($info) {
     if ($info.CpuL3MB -ge 64) { $cpuScore = [Math]::Min(99, $cpuScore + 6) }
 
     $vramNum = 0.0
-    if ($info.GpuVramGB -match '([\d\.]+)') { [void][double]::TryParse($Matches[1], [System.Globalization.CultureInfo]::InvariantCulture, [ref]$vramNum) }
+    if ($info.GpuVramGB -match '([\d\.,]+)') {
+        $vStr = ($Matches[1] -replace ',', '.')
+        [void][double]::TryParse($vStr, [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$vramNum)
+    }
     $isIntegrated = ($info.GpuName -match '(?i)Intel\(R\)\s*(UHD|HD|Iris)|Radeon\(TM\)\s*Graphics|Vega\s*\d|Basic')
     $gpuScore = 70
     if ($isIntegrated -and $vramNum -lt 4) { $gpuScore = 46 }
