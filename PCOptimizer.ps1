@@ -10045,64 +10045,104 @@ if ($Silent) {
     exit 0
 }
 
-# ---------------------------------------------------------------- XAML
+## ---------------------------------------------------------------- XAML
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PC Optimizer" Width="1340" Height="860" MinWidth="920" MinHeight="620"
+        Title="PC Optimizer" Width="1360" Height="870" MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="SingleBorderWindow" AllowsTransparency="False" Background="#02060A"
-        ResizeMode="CanResize" FontFamily="Segoe UI">
+        WindowStyle="SingleBorderWindow" AllowsTransparency="False" Background="#04080D"
+        ResizeMode="CanResize" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="52" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    <WindowChrome CaptionHeight="38" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
   <Window.Resources>
-    <DropShadowEffect x:Key="GlowS" Color="#15B4D6" BlurRadius="10" ShadowDepth="0" Opacity="0.85"/>
-    <DropShadowEffect x:Key="GlowM" Color="#15B4D6" BlurRadius="14" ShadowDepth="0" Opacity="1"/>
-    <DropShadowEffect x:Key="GlowL" Color="#15B4D6" BlurRadius="22" ShadowDepth="0" Opacity="1"/>
-    <DropShadowEffect x:Key="GlowT" Color="#15B4D6" BlurRadius="18" ShadowDepth="0" Opacity="0.95"/>
+    <DropShadowEffect x:Key="GlowS" Color="#15B4D6" BlurRadius="8" ShadowDepth="0" Opacity="0.35"/>
+    <DropShadowEffect x:Key="GlowM" Color="#15B4D6" BlurRadius="14" ShadowDepth="0" Opacity="0.45"/>
+    <DropShadowEffect x:Key="GlowL" Color="#15B4D6" BlurRadius="22" ShadowDepth="0" Opacity="0.55"/>
+    <DropShadowEffect x:Key="GlowT" Color="#15B4D6" BlurRadius="12" ShadowDepth="0" Opacity="0.0"/>
+
+    <LinearGradientBrush x:Key="AccentGrad" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#36D3F5" Offset="0"/>
+      <GradientStop Color="#15B4D6" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradHover" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#5CE1FF" Offset="0"/>
+      <GradientStop Color="#22C3E6" Offset="1"/>
+    </LinearGradientBrush>
+
     <Style TargetType="ToolTip">
-      <Setter Property="Foreground" Value="#C4E0EC"/>
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="#DCEFF7"/>
+      <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToolTip">
-            <Border Background="#03121B" BorderBrush="#15B4D6" BorderThickness="1" CornerRadius="8" Padding="11,7" Effect="{DynamicResource GlowS}">
+            <Border Background="#091520" BorderBrush="#1A455E" BorderThickness="1" CornerRadius="8" Padding="11,7">
               <ContentPresenter/>
             </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="Chip" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#7FA9BF"/>
-      <Setter Property="FontSize" Value="12.5"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Margin" Value="0,0,6,0"/>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="#EFF9FD"/>
+      <Setter Property="Background" Value="#060E15"/>
+      <Setter Property="BorderBrush" Value="#142C3D"/>
+      <Setter Property="CaretBrush" Value="#38D2F2"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="11,7"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="Template">
         <Setter.Value>
-          <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="bd" CornerRadius="12" Padding="11,3" Background="Transparent" BorderBrush="#0E5A73" BorderThickness="1">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="2,0" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/>
-                <Setter Property="Foreground" Value="#BFEFFF"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#1F4A66"/>
               </Trigger>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#15B4D6"/>
-                <Setter TargetName="bd" Property="BorderBrush" Value="#7FE9FF"/>
-                <Setter Property="Foreground" Value="#021218"/>
-                <Setter Property="FontWeight" Value="Bold"/>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/>
+                <Setter TargetName="bd" Property="Background" Value="#07121B"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <Style x:Key="Chip" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#759AB0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="bd" CornerRadius="8" Padding="10,3" Background="#07111A" BorderBrush="#132A3A" BorderThickness="1">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#1E4B68"/>
+                <Setter Property="Foreground" Value="#CFEAF6"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#0D2A3D"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/>
+                <Setter Property="Foreground" Value="#5CE1FF"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style TargetType="ScrollBar">
-      <Setter Property="Width" Value="9"/>
+      <Setter Property="Width" Value="7"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -10112,7 +10152,7 @@ if ($Silent) {
                 <Thumb>
                   <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
-                      <Border x:Name="tb" CornerRadius="4" Background="#0E7C99" Margin="2" Effect="{DynamicResource GlowS}"/>
+                      <Border x:Name="tb" CornerRadius="3.5" Background="#133144" Margin="1.5"/>
                       <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tb" Property="Background" Value="#15B4D6"/></Trigger>
                       </ControlTemplate.Triggers>
@@ -10125,31 +10165,38 @@ if ($Silent) {
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style TargetType="ComboBoxItem">
-      <Setter Property="Foreground" Value="#EBF7FA"/>
-      <Setter Property="Background" Value="#030C13"/>
-      <Setter Property="Padding" Value="10,7"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Foreground" Value="#E6F5FB"/>
+      <Setter Property="Background" Value="#08131C"/>
+      <Setter Property="Padding" Value="11,7"/>
+      <Setter Property="FontSize" Value="13"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ComboBoxItem">
-            <Border x:Name="bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6" Margin="3,1">
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bd" Property="Background" Value="#0A4A63"/></Trigger>
-              <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="#052233"/></Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#0E2A3D"/>
+                <Setter Property="Foreground" Value="#5CE1FF"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#0B2130"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style TargetType="ComboBox">
-      <Setter Property="Foreground" Value="#F0F9FC"/>
-      <Setter Property="Background" Value="#02080D"/>
-      <Setter Property="BorderBrush" Value="#0E7C99"/>
-      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Foreground" Value="#EDF8FC"/>
+      <Setter Property="Background" Value="#071018"/>
+      <Setter Property="BorderBrush" Value="#152F42"/>
+      <Setter Property="FontSize" Value="13"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -10160,8 +10207,8 @@ if ($Silent) {
                             ClickMode="Press">
                 <ToggleButton.Template>
                   <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="bd" Background="#02080D" BorderBrush="#0E7C99" BorderThickness="1" CornerRadius="7" Padding="10,6,26,6">
-                      <TextBlock Text="&#9662;" Foreground="#15B4D6" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-16,0" FontSize="12"/>
+                    <Border x:Name="bd" Background="#071018" BorderBrush="#152F42" BorderThickness="1" CornerRadius="9" Padding="11,6,26,6">
+                      <TextBlock Text="&#9662;" Foreground="#38D2F2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-15,0" FontSize="11.5"/>
                     </Border>
                     <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/></Trigger>
@@ -10172,10 +10219,10 @@ if ($Silent) {
               <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
                                 Content="{TemplateBinding SelectionBoxItem}"
                                 ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                Margin="10,6,28,6" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-              <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                <Border x:Name="DropDownBorder" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="240"
-                        Background="#030C13" BorderBrush="#15B4D6" BorderThickness="1" CornerRadius="7" Margin="0,2,0,0">
+                                Margin="11,6,28,6" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+              <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border x:Name="DropDownBorder" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="250"
+                        Background="#08131C" BorderBrush="#1A425C" BorderThickness="1" CornerRadius="9" Margin="0,4,0,0" Padding="2">
                   <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                   </ScrollViewer>
@@ -10186,55 +10233,62 @@ if ($Silent) {
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#C4E0EC"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
-            <Border x:Name="box" Width="20" Height="20" CornerRadius="5" Background="#02080D" BorderBrush="#0E7C99" BorderThickness="1.5">
-              <TextBlock x:Name="chk" Text="&#10003;" Foreground="#021218" FontSize="13" FontWeight="Bold"
-                         HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
-            </Border>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border x:Name="box" Width="19" Height="19" CornerRadius="6" Background="#071018" BorderBrush="#193A50" BorderThickness="1.3" VerticalAlignment="Center">
+                <TextBlock x:Name="chk" Text="&#10003;" Foreground="#03131A" FontSize="12.5" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+              </Border>
+              <ContentPresenter x:Name="cp" Margin="7,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </StackPanel>
             <ControlTemplate.Triggers>
+              <Trigger Property="Content" Value="{x:Null}">
+                <Setter TargetName="cp" Property="Margin" Value="0"/>
+              </Trigger>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="box" Property="BorderBrush" Value="#4CE0FF"/>
+                <Setter TargetName="box" Property="BorderBrush" Value="#38D2F2"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="box" Property="Background" Value="#15B4D6"/>
-                <Setter TargetName="box" Property="BorderBrush" Value="#7FE9FF"/>
+                <Setter TargetName="box" Property="BorderBrush" Value="#5CE1FF"/>
                 <Setter TargetName="chk" Property="Visibility" Value="Visible"/>
-                <Setter TargetName="box" Property="Effect" Value="{DynamicResource GlowS}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style x:Key="Btn" TargetType="Button">
-      <Setter Property="Foreground" Value="#9FEBFF"/>
-      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#CBE6F3"/>
+      <Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Padding" Value="15,9"/>
+      <Setter Property="Padding" Value="14,8"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Grid>
-              <Border x:Name="glow" CornerRadius="8" BorderBrush="#15B4D6" BorderThickness="1.5" Opacity="0.5" IsHitTestVisible="False" Effect="{DynamicResource GlowM}"/>
-              <Border x:Name="bd" Background="#02090F" BorderBrush="#15B4D6" BorderThickness="1.5" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-              </Border>
-            </Grid>
+            <Border x:Name="bd" Background="#0B1621" BorderBrush="#163246" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#15B4D6"/>
-                <Setter TargetName="bd" Property="BorderBrush" Value="#7FE9FF"/>
-                
-                <Setter Property="Foreground" Value="#021218"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.24" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                <Setter TargetName="bd" Property="Background" Value="#102334"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/>
+                <Setter Property="Foreground" Value="#F2FBFF"/>
+              </Trigger>
               <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#0E97B6"/>
-                <Setter TargetName="glow" Property="Opacity" Value="0.7"/>
+                <Setter TargetName="bd" Property="Background" Value="#0A1A28"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#38D2F2"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
@@ -10242,36 +10296,28 @@ if ($Silent) {
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style x:Key="BtnAccent" TargetType="Button" BasedOn="{StaticResource Btn}">
       <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="Foreground" Value="#021218"/>
+      <Setter Property="Foreground" Value="#03131A"/>
+      <Setter Property="Padding" Value="16,9"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Ellipse x:Name="refl" Height="26" Margin="20,0,20,-22" VerticalAlignment="Bottom" IsHitTestVisible="False" Opacity="0.55">
-                <Ellipse.Fill>
-                  <RadialGradientBrush>
-                    <GradientStop Color="#CC15B4D6" Offset="0"/>
-                    <GradientStop Color="#0015B4D6" Offset="1"/>
-                  </RadialGradientBrush>
-                </Ellipse.Fill>
-                <Ellipse.Effect><BlurEffect Radius="12"/></Ellipse.Effect>
-              </Ellipse>
-              <Border x:Name="glow" CornerRadius="8" Background="#15B4D6" Opacity="0.55" IsHitTestVisible="False" Effect="{DynamicResource GlowL}"/>
-              <Border x:Name="bd" Background="#15B4D6" BorderBrush="#7FE9FF" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <Border x:Name="glow" CornerRadius="10" Background="#15B4D6" Opacity="0.32" IsHitTestVisible="False" Effect="{DynamicResource GlowM}"/>
+              <Border x:Name="bd" Background="{StaticResource AccentGrad}" BorderBrush="#66E3FF" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#4CE0FF"/>
-                
-                <Setter TargetName="refl" Property="Opacity" Value="0.9"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.95" Duration="0:0:0.15"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.24" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentGradHover}"/>
+                <Setter TargetName="glow" Property="Opacity" Value="0.65"/>
+              </Trigger>
               <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#0E97B6"/>
-                <Setter TargetName="glow" Property="Opacity" Value="0.6"/>
+                <Setter TargetName="bd" Property="Background" Value="#129BB9"/>
+                <Setter TargetName="glow" Property="Opacity" Value="0.35"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
             </ControlTemplate.Triggers>
@@ -10279,85 +10325,131 @@ if ($Silent) {
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="NavHome" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#BFEFFF"/>
+
+    <Style x:Key="BtnLink" TargetType="Button">
+      <Setter Property="Foreground" Value="#38D2F2"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="0,3"/>
       <Setter Property="Template">
         <Setter.Value>
-          <ControlTemplate TargetType="RadioButton">
-            <Grid Margin="0,2,0,10">
-              <Border x:Name="glow" CornerRadius="10" BorderBrush="#15B4D6" BorderThickness="1.5" Opacity="0.4" IsHitTestVisible="False" Effect="{DynamicResource GlowM}"/>
-              <Border x:Name="bd" CornerRadius="10" Padding="15,13" Background="#03121B" BorderBrush="#15B4D6" BorderThickness="1.5">
-                <ContentPresenter/>
-              </Border>
-            </Grid>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#06273A"/>
-                <Setter TargetName="glow" Property="Opacity" Value="0.8"/>
+                <Setter Property="Foreground" Value="#8AEBFF"/>
               </Trigger>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#15B4D6"/>
-                <Setter TargetName="bd" Property="BorderBrush" Value="#7FE9FF"/>
-                
-                <Setter Property="Foreground" Value="#021218"/>
-                <Setter Property="FontWeight" Value="Bold"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0:0:0.25" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <Style x:Key="BtnWin" TargetType="Button">
+      <Setter Property="Foreground" Value="#7A9EB2"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#0E1E2B"/>
+                <Setter Property="Foreground" Value="#F0FAFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#142B3D"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BtnWinClose" TargetType="Button" BasedOn="{StaticResource BtnWin}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#D6324E"/>
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#B0223B"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Nav" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#7FA9BF"/>
+      <Setter Property="Foreground" Value="#82A6BA"/>
+      <Setter Property="FontSize" Value="13.5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Grid Margin="0,3">
-              <Border x:Name="glow" CornerRadius="8" BorderBrush="#15B4D6" BorderThickness="1.3" Opacity="0" IsHitTestVisible="False" Effect="{DynamicResource GlowM}"/>
-              <Border x:Name="bd" CornerRadius="8" Padding="14,9" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.3">
+            <Grid Margin="0,1.5">
+              <Border x:Name="bd" CornerRadius="10" Padding="11,8.5" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
                 <ContentPresenter/>
               </Border>
+              <Border x:Name="bar" Width="3" Height="15" CornerRadius="1.5" Background="#38D2F2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="1,0,0,0" Opacity="0"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="BorderBrush" Value="#0E7C99"/>
-                <Setter TargetName="glow" Property="Opacity" Value="0.35"/>
-                <Setter Property="Foreground" Value="#BFEFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#091520"/>
+                <Setter Property="Foreground" Value="#D7EFF9"/>
               </Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#041A25"/>
-                <Setter TargetName="bd" Property="BorderBrush" Value="#15B4D6"/>
-                
-                <Setter Property="Foreground" Value="#E6FBFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#0D2233"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="#173E59"/>
+                <Setter TargetName="bar" Property="Opacity" Value="1"/>
+                <Setter Property="Foreground" Value="#F2FBFF"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.9" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" FillBehavior="Stop"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <Style x:Key="NavHome" TargetType="RadioButton" BasedOn="{StaticResource Nav}"/>
+
     <Style x:Key="Switch" TargetType="ToggleButton">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToggleButton">
-            <Grid Width="50" Height="26">
-              <Border x:Name="track" CornerRadius="13" Background="#03121B" BorderBrush="#0E6C86" BorderThickness="1.3"/>
-              <Ellipse x:Name="thumb" Width="18" Height="18" Fill="#4F8AA3" HorizontalAlignment="Left" Margin="4,0,0,0"><Ellipse.RenderTransform><TranslateTransform x:Name="thumbT" X="0"/></Ellipse.RenderTransform></Ellipse>
+            <Grid Width="46" Height="24">
+              <Border x:Name="track" CornerRadius="12" Background="#091520" BorderBrush="#19384D" BorderThickness="1.2"/>
+              <Ellipse x:Name="thumb" Width="16" Height="16" Fill="#668CA1" HorizontalAlignment="Left" Margin="4,0,0,0">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="thumbT" X="0"/></Ellipse.RenderTransform>
+              </Ellipse>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="track" Property="Background" Value="#15B4D6"/>
-                <Setter TargetName="track" Property="BorderBrush" Value="#7FE9FF"/>
-                
-                
-                <Setter TargetName="thumb" Property="Fill" Value="#021218"/>
-                <Setter TargetName="track" Property="Effect" Value="{DynamicResource GlowM}"/>
-              <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumbT" Storyboard.TargetProperty="X" To="24" Duration="0:0:0.17"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumbT" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.17" FillBehavior="Stop"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                <Setter TargetName="track" Property="BorderBrush" Value="#63E2FF"/>
+                <Setter TargetName="thumb" Property="Fill" Value="#03131A"/>
+                <Setter TargetName="track" Property="Effect" Value="{DynamicResource GlowS}"/>
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumbT" Storyboard.TargetProperty="X" To="22" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumbT" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.16" FillBehavior="Stop"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="track" Property="BorderBrush" Value="#4CE0FF"/>
+                <Setter TargetName="track" Property="BorderBrush" Value="#38D2F2"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
             </ControlTemplate.Triggers>
@@ -10367,85 +10459,176 @@ if ($Silent) {
     </Style>
   </Window.Resources>
 
-  <Border x:Name="rootBorder" Margin="0" CornerRadius="0" Background="#02060A" BorderBrush="#0F6F8C" BorderThickness="1">
+  <Border x:Name="rootBorder" Margin="0" CornerRadius="0" Background="#050A10" BorderBrush="#102534" BorderThickness="1">
     <Grid>
-      <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 
-      <Grid x:Name="titleBar" Background="#02060A">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Grid Margin="18,0,12,0" VerticalAlignment="Center">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Image x:Name="appLogo" Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Grid.Column="1" Text="PC Optimizer" Foreground="#E6FBFF" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Effect="{DynamicResource GlowS}"/>
-          <TextBlock Grid.Column="2" x:Name="status" Margin="24,0,0,0" Foreground="#739CB2" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <!-- Barra superior minimalista tipo NEXA -->
+      <Border x:Name="titleBar" Background="#03070B" BorderBrush="#0D1D2A" BorderThickness="0,0,0,1">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" Margin="14,0,12,0" VerticalAlignment="Center">
+            <Image x:Name="titleLogo" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="PC Optimizer" Foreground="#C4E1F0" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+            <Border Width="1" Height="12" Background="#122838" Margin="12,0"/>
+            <TextBlock x:Name="status" Foreground="#608499" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Border CornerRadius="10" Background="#07111A" BorderBrush="#112636" BorderThickness="1" Padding="9,2.5" Margin="0,0,6,0" VerticalAlignment="Center">
+              <TextBlock x:Name="txtPlan" Text="Plan: ..." FontSize="11" Foreground="#7EA5BA" VerticalAlignment="Center" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+            </Border>
+            <Border CornerRadius="10" Background="#07111A" BorderBrush="#112636" BorderThickness="1" Padding="9,2.5" Margin="0,0,6,0" VerticalAlignment="Center">
+              <TextBlock x:Name="txtTimer" Text="Timer ..." FontSize="11" Foreground="#7EA5BA" VerticalAlignment="Center"/>
+            </Border>
+            <Button x:Name="btnNeon" Content="Neon: Completo" Style="{StaticResource Btn}" FontSize="11" Padding="9,2.5" Margin="0,0,8,0" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Cambia el brillo ambiental: Completo, Suave u Off"/>
+            <Button x:Name="btnMin" Content="&#8212;" Style="{StaticResource BtnWin}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+            <Button x:Name="btnMax" Content="&#9633;" Style="{StaticResource BtnWin}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+            <Button x:Name="btnClose" Content="&#10005;" Style="{StaticResource BtnWinClose}" WindowChrome.IsHitTestVisibleInChrome="True"/>
+          </StackPanel>
         </Grid>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,10,0" VerticalAlignment="Center">
-          <Border x:Name="chipEngine" CornerRadius="12" Background="#03121B" BorderBrush="#0E5A73" BorderThickness="1" Padding="10,4" Margin="0,0,8,0" VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal">
-              <Ellipse x:Name="dotEngine" Width="9" Height="9" Fill="#4F6C7C" Margin="0,0,7,0" VerticalAlignment="Center"/>
-              <TextBlock x:Name="txtEngine" Text="GameEngine" FontSize="12.5" Foreground="#9FC4D6" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Border>
-          <Border CornerRadius="12" Background="#03121B" BorderBrush="#0E5A73" BorderThickness="1" Padding="10,4" Margin="0,0,8,0" VerticalAlignment="Center">
-            <TextBlock x:Name="txtPlan" Text="Plan: ..." FontSize="12.5" Foreground="#9FC4D6" VerticalAlignment="Center" MaxWidth="230" TextTrimming="CharacterEllipsis"/>
-          </Border>
-          <Border CornerRadius="12" Background="#03121B" BorderBrush="#0E5A73" BorderThickness="1" Padding="10,4" Margin="0,0,12,0" VerticalAlignment="Center">
-            <TextBlock x:Name="txtTimer" Text="Timer ..." FontSize="12.5" Foreground="#9FC4D6" VerticalAlignment="Center"/>
-          </Border>
-          <Button x:Name="btnNeon" Content="Neon: Completo" Style="{StaticResource Btn}" FontSize="12" Padding="11,4" Margin="0,0,10,0" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Cambia el brillo neon: Completo, Suave u Off"/>
-          <Button x:Name="btnMin" Content="&#8212;" Style="{StaticResource Btn}" FontSize="14" Padding="13,4" Margin="0,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True"/>
-          <Button x:Name="btnMax" Content="&#9633;" Style="{StaticResource Btn}" FontSize="14" Padding="13,4" Margin="0,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True"/>
-          <Button x:Name="btnClose" Content="&#10005;" Style="{StaticResource Btn}" FontSize="14" Padding="13,4" WindowChrome.IsHitTestVisibleInChrome="True"/>
-        </StackPanel>
-      </Grid>
+      </Border>
 
+      <!-- Cuerpo principal: Barra lateral + Lienzo -->
       <Grid Grid.Row="1">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="295"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="252"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
-        <Border Background="#02080D" BorderBrush="#0E5A73" BorderThickness="0,1,1,0" CornerRadius="0" Padding="12">
+        <!-- Barra lateral izquierda estilo NEXA -->
+        <Border Background="#04080D" BorderBrush="#0E202E" BorderThickness="0,0,1,0" Padding="14,16,14,12">
           <DockPanel>
-            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-              <Button x:Name="btnRec" Content="Aplicar recomendados" Style="{StaticResource BtnAccent}" FontSize="13" Padding="10,9" Margin="0,0,0,18"/>
-              <Button x:Name="btnRestore" Content="Crear punto de restauracion" Style="{StaticResource Btn}" FontSize="13.5" Padding="10,9" Margin="0,0,0,7"/>
-              <Button x:Name="btnRevertAll" Content="Revertir todo" Style="{StaticResource Btn}" FontSize="13.5" Padding="10,9"/>
+            <!-- Marca superior -->
+            <Grid DockPanel.Dock="Top" Margin="4,2,4,16">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Width="38" Height="38" CornerRadius="10" Background="#0A2233" BorderBrush="#1A4C6B" BorderThickness="1" VerticalAlignment="Center">
+                <Image x:Name="appLogo" Width="30" Height="30" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="PC" Foreground="#F2FBFF" FontSize="17.5" FontWeight="Bold" Margin="0,-1,0,0"/>
+                <TextBlock Text="O P T I M I Z E R" Foreground="#638A9E" FontSize="9.5" FontWeight="SemiBold" Margin="1,1,0,0"/>
+              </StackPanel>
+            </Grid>
+
+            <!-- Tarjetas inferiores: Seguro por diseno + Administrador + Version -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+              <Border Background="#08111A" BorderBrush="#122737" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,8">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Width="26" Height="26" CornerRadius="7" Background="#0C2638" BorderBrush="#194B6B" BorderThickness="1" VerticalAlignment="Top" Margin="0,1,10,0">
+                      <TextBlock Text="M" Foreground="#4CE0FF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="Seguro por dise&#241;o" Foreground="#EAF7FC" FontSize="12.5" FontWeight="SemiBold"/>
+                      <TextBlock Text="Cada cambio guarda su estado anterior antes de aplicarse." Foreground="#6B90A4" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                  </Grid>
+                  <Grid Margin="0,9,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Button x:Name="btnRestore" Content="Crear copia" Style="{StaticResource Btn}" FontSize="11.5" Padding="8,5" ToolTip="Crear un punto de restauraci&#243;n del sistema"/>
+                    <Button x:Name="btnRevertAll" Grid.Column="2" Content="Revertir" Style="{StaticResource Btn}" FontSize="11.5" Padding="10,5" ToolTip="Revertir todos los ajustes aplicados por PC Optimizer"/>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Background="#061514" BorderBrush="#113A31" BorderThickness="1" CornerRadius="12" Padding="12,9" Margin="0,0,0,8">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Border Width="24" Height="24" CornerRadius="7" Background="#0A2B23" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Path Data="M12,2 L4,5.5 V11 C4,16.2 7.4,20.9 12,22 C16.6,20.9 20,16.2 20,11 V5.5 Z M9,12 L11,14 L15.5,9.5"
+                          Stroke="#3DDC97" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Stretch="Uniform" Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Administrador" Foreground="#E6FBF2" FontSize="12.5" FontWeight="SemiBold"/>
+                    <TextBlock Text="Cambios habilitados" Foreground="#5FA88E" FontSize="11"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <TextBlock Text="PC Optimizer &#183; v8.0" Foreground="#496B7D" FontSize="11" HorizontalAlignment="Center" Margin="0,1,0,0"/>
             </StackPanel>
+
+            <!-- Navegacion categorizada -->
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-              <StackPanel x:Name="navPanel"/>
+              <StackPanel x:Name="navPanel" Margin="0,0,2,0"/>
             </ScrollViewer>
           </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" BorderBrush="#0E5A73" BorderThickness="0,1,0,0">
-          <Grid Margin="24,8,20,16">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="180"/><RowDefinition x:Name="logRow" Height="230" MinHeight="95"/></Grid.RowDefinitions>
-            <StackPanel Margin="0,8,0,14">
-              <StackPanel Orientation="Horizontal"><Image x:Name="imgTitle" Width="38" Height="38" Margin="0,0,13,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock x:Name="txtTitle" FontSize="30" FontWeight="Bold" Foreground="#F0FCFF" VerticalAlignment="Center" Effect="{DynamicResource GlowT}"/></StackPanel>
-              <TextBlock x:Name="txtSub" FontSize="14" Foreground="#739CB2" Margin="0,4,0,0"/>
-            </StackPanel>
+        <!-- Lienzo principal derecho -->
+        <Grid Grid.Column="1" Background="#060B11">
+          <!-- Resplandor ambiental superior derecho sutil -->
+          <Ellipse Width="540" Height="320" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-130,-120,0" IsHitTestVisible="False" Opacity="0.32">
+            <Ellipse.Fill>
+              <RadialGradientBrush>
+                <GradientStop Color="#2E15B4D6" Offset="0"/>
+                <GradientStop Color="#0015B4D6" Offset="1"/>
+              </RadialGradientBrush>
+            </Ellipse.Fill>
+          </Ellipse>
+
+          <Grid Margin="28,18,24,16">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*" MinHeight="200"/>
+              <RowDefinition x:Name="logRow" Height="135" MinHeight="38"/>
+            </Grid.RowDefinitions>
+
+            <!-- Encabezado de pagina + pildora de estado + acciones rapidas -->
+            <Grid Margin="0,0,4,16">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <Image x:Name="imgTitle" Width="0" Height="0" Visibility="Collapsed"/>
+                  <TextBlock x:Name="txtTitle" FontSize="26" FontWeight="Bold" Foreground="#F3FBFF" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="txtSub" FontSize="13.5" Foreground="#7399AE" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                <Border x:Name="chipEngine" CornerRadius="16" Background="#09141E" BorderBrush="#142E40" BorderThickness="1" Padding="12,6" Margin="0,0,8,0" VerticalAlignment="Center" Cursor="Hand" ToolTip="Estado en vivo de GameEngine (clic para abrir)">
+                  <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="dotEngine" Width="8" Height="8" Fill="#4F6C7C" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="txtEngine" Text="GameEngine" FontSize="12" FontWeight="Medium" Foreground="#A7CCE0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <Button x:Name="btnRec" Content="Aplicar recomendados" Style="{StaticResource BtnAccent}" FontSize="12.5" Padding="14,7" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <Button x:Name="btnHeaderRefresh" Style="{StaticResource Btn}" Width="34" Height="34" Padding="0" VerticalAlignment="Center" ToolTip="Actualizar vista actual">
+                  <Path Data="M20,11 A8,8 0 1,0 18.2,16.5 M20,6 V11 H15" Stroke="#9AC5DA" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14"/>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <!-- Contenido desplazable de tarjetas -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-              <StackPanel x:Name="cards" Margin="8,4,16,8"/>
+              <StackPanel x:Name="cards" Margin="0,0,10,8"/>
             </ScrollViewer>
-            <Border Grid.Row="2" Margin="0,12,0,0" CornerRadius="10" BorderBrush="#15B4D6" BorderThickness="1.3" Opacity="0.6" IsHitTestVisible="False" Effect="{DynamicResource GlowL}"/>
-            <Border Grid.Row="2" Margin="0,12,0,0" Background="#02080D" BorderBrush="#15B4D6" BorderThickness="1.3" CornerRadius="10">
+
+            <!-- Consola en vivo inferior compacta y colapsable -->
+            <Border Grid.Row="2" Margin="0,10,4,0" Background="#070F17" BorderBrush="#122838" BorderThickness="1" CornerRadius="12">
               <DockPanel>
-                <Border DockPanel.Dock="Top" BorderBrush="#0B5C75" BorderThickness="0,0,0,1" Padding="14,6,8,6">
+                <Border DockPanel.Dock="Top" BorderBrush="#0E2130" BorderThickness="0,0,0,1" Padding="14,6,10,6">
                   <Grid>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image x:Name="imgLogTitle" Width="20" Height="20" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock x:Name="logTitle" FontSize="14" FontWeight="Bold" Foreground="#4CE0FF" VerticalAlignment="Center" Effect="{DynamicResource GlowS}"/></StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <Image x:Name="imgLogTitle" Width="0" Height="0" Visibility="Collapsed"/>
+                      <Ellipse Width="7" Height="7" Fill="#15B4D6" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="logTitle" FontSize="11.5" FontWeight="Bold" Foreground="#79A6BE" VerticalAlignment="Center"/>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                       <RadioButton x:Name="rbLogAll" GroupName="logfilter" Content="Todo" Style="{StaticResource Chip}" IsChecked="True"/>
                       <RadioButton x:Name="rbLogWarn" GroupName="logfilter" Content="Avisos" Style="{StaticResource Chip}"/>
-                      <RadioButton x:Name="rbLogErr" GroupName="logfilter" Content="Errores" Style="{StaticResource Chip}" Margin="0,0,12,0"/>
-                      <Button x:Name="btnCopyLog" Content="Copiar" Style="{StaticResource Btn}" FontSize="12.5" Padding="12,3" Margin="0,0,8,0"/>
-                      <Button x:Name="btnClearLog" Content="Limpiar" Style="{StaticResource Btn}" FontSize="12.5" Padding="12,3"/>
+                      <RadioButton x:Name="rbLogErr" GroupName="logfilter" Content="Errores" Style="{StaticResource Chip}" Margin="0,0,8,0"/>
+                      <Button x:Name="btnCopyLog" Content="Copiar" Style="{StaticResource Btn}" FontSize="11.5" Padding="10,2.5" Margin="0,0,6,0"/>
+                      <Button x:Name="btnClearLog" Content="Limpiar" Style="{StaticResource Btn}" FontSize="11.5" Padding="10,2.5" Margin="0,0,6,0"/>
+                      <Button x:Name="btnToggleLog" Content="&#9662;" Style="{StaticResource Btn}" FontSize="11.5" Width="26" Height="23" Padding="0" ToolTip="Minimizar o expandir consola"/>
                     </StackPanel>
                   </Grid>
                 </Border>
                 <RichTextBox x:Name="logBox" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Background="Transparent"
-                             Foreground="#C4E0EC" BorderThickness="0" FontFamily="Consolas" FontSize="14.5" Padding="12,8"/>
+                             Foreground="#B9D8E8" BorderThickness="0" FontFamily="Consolas" FontSize="13" Padding="12,6"/>
               </DockPanel>
             </Border>
           </Grid>
-        </Border>
+        </Grid>
       </Grid>
       <StackPanel x:Name="toastHost" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,28,0" IsHitTestVisible="False"/>
     </Grid>
@@ -10455,7 +10638,7 @@ if ($Silent) {
 
 $script:Window = [System.Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $script:Window.FontFamily = $script:UiFont
-foreach ($n in 'rootBorder','titleBar','appLogo','btnMin','btnMax','btnClose','btnRec','btnRestore','btnRevertAll','navPanel','txtTitle','txtSub','cards','logBox','logTitle','imgLogTitle','imgTitle','btnClearLog','status','logRow','chipEngine','dotEngine','txtEngine','txtPlan','txtTimer','btnNeon','rbLogAll','rbLogWarn','rbLogErr','btnCopyLog','toastHost') {
+foreach ($n in 'rootBorder','titleBar','titleLogo','appLogo','btnMin','btnMax','btnClose','btnRec','btnHeaderRefresh','btnRestore','btnRevertAll','navPanel','txtTitle','txtSub','cards','logBox','logTitle','imgLogTitle','imgTitle','btnClearLog','btnToggleLog','status','logRow','chipEngine','dotEngine','txtEngine','txtPlan','txtTimer','btnNeon','rbLogAll','rbLogWarn','rbLogErr','btnCopyLog','toastHost') {
     Set-Variable -Name "ui_$n" -Value $script:Window.FindName($n) -Scope Script
 }
 if (Test-Path $script:IconPath) {
@@ -10464,7 +10647,8 @@ if (Test-Path $script:IconPath) {
         $dec = [System.Windows.Media.Imaging.IconBitmapDecoder]::new($icoStream, [System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat, [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
         $bestFrame = $dec.Frames | Sort-Object PixelWidth -Descending | Select-Object -First 1
         $script:Window.Icon = $bestFrame
-        if ($script:ui_appLogo) { $script:ui_appLogo.Source = $bestFrame }
+        if ($script:ui_appLogo)   { $script:ui_appLogo.Source = $bestFrame }
+        if ($script:ui_titleLogo) { $script:ui_titleLogo.Source = $bestFrame }
     } catch { }
 }
 $script:ApplyTaskbarIcon = {
@@ -10479,57 +10663,100 @@ $script:Window.Add_SourceInitialized($script:ApplyTaskbarIcon)
 $script:Window.Add_ContentRendered($script:ApplyTaskbarIcon)
 $script:LogBox = $script:ui_logBox
 $script:LogBox.Document.Blocks.Clear()
-$script:ui_logTitle.Text = 'CONSOLA EN VIVO  -  lo que pasa por detras'
-$script:ui_imgLogTitle.Source = (Get-EmojiImage 0x1F4DF)
+$script:ui_logTitle.Text = 'ACTIVIDAD Y CONSOLA EN VIVO'
+$script:LogCollapsed = $false
 # ajustar el tamano a la pantalla (grande, pero sin pasarse del area util)
 $wa = [SystemParameters]::WorkArea
 $script:Window.Width  = [Math]::Min(1440, $wa.Width)
-$script:Window.Height = [Math]::Min(960, $wa.Height)
+$script:Window.Height = [Math]::Min(940, $wa.Height)
 
 # ---------------------------------------------------------------- UI helpers
-# Paleta NEON: los colores "apagados" de la version anterior se convierten en tonos neon oscuros
+# Paleta limpia estilo NEXA conservando el cian/turquesa y semanticos de PC Optimizer
 $script:NeonMap = @{
-    '#081924' = '#030A10'; '#0D2D3F' = '#0B5C75'; '#103D54' = '#0D6B88'; '#0C2738' = '#04202C'
-    '#040B11' = '#02080D'; '#0E3B50' = '#0E7C99'; '#071B27' = '#03111A'; '#0C2433' = '#04151E'
-    '#0D3448' = '#0E5A73'
+    '#081924' = '#0A131C'; '#0D2D3F' = '#132838'; '#103D54' = '#17364C'; '#0C2738' = '#0D2232'
+    '#040B11' = '#060E15'; '#0E3B50' = '#16354A'; '#071B27' = '#0B1824'; '#0C2433' = '#0E2130'
+    '#0D3448' = '#142E40'; '#05121B' = '#071018'; '#0C2A3B' = '#12293A'; '#041018' = '#060E15'
 }
+$script:BrushCache = @{}
 function Get-Brush($hex) {
+    if (-not $hex) { return [System.Windows.Media.Brushes]::Transparent }
     if ($script:NeonMap.ContainsKey($hex)) { $hex = $script:NeonMap[$hex] }
-    [BrushConverter]::new().ConvertFromString($hex)
+    if ($script:BrushCache.ContainsKey($hex)) { return $script:BrushCache[$hex] }
+    $b = [BrushConverter]::new().ConvertFromString($hex)
+    if ($b -and $b.CanFreeze) { $b.Freeze() }
+    $script:BrushCache[$hex] = $b
+    return $b
 }
 
-function New-GlowEffect([string]$hex = '#15B4D6', [double]$blur = 14, [double]$opacity = 0.9) {
+function New-GlowEffect([string]$hex = '#15B4D6', [double]$blur = 14, [double]$opacity = 0.45) {
     $e = [System.Windows.Media.Effects.DropShadowEffect]::new()
     $e.Color = [System.Windows.Media.ColorConverter]::ConvertFromString($hex)
     $e.BlurRadius = $blur; $e.ShadowDepth = 0; $e.Opacity = $opacity
     return $e
 }
 
-# Tarjeta con halo neon: una capa de resplandor va DETRAS de la tarjeta (asi el texto no pierde nitidez).
-# Se ve tenue siempre y se enciende al pasar el mouse.
-$script:NeonAmbient = 0.2
+function New-VectorIcon([string]$pathData, [string]$strokeHex = '#8AAEC2', [double]$size = 15, [double]$thickness = 1.7) {
+    $p = [System.Windows.Shapes.Path]::new()
+    $p.Data = [System.Windows.Media.Geometry]::Parse($pathData)
+    $p.Stroke = Get-Brush $strokeHex
+    $p.StrokeThickness = $thickness
+    $p.StrokeStartLineCap = 'Round'
+    $p.StrokeEndLineCap = 'Round'
+    $p.StrokeLineJoin = 'Round'
+    $p.Stretch = 'Uniform'
+    $p.Width = $size; $p.Height = $size
+    $p.VerticalAlignment = 'Center'; $p.HorizontalAlignment = 'Center'
+    return $p
+}
+
+function New-PillBadge([string]$text, [string]$fgHex = '#5CE1FF', [string]$bgHex = '#0C2536', [string]$bdHex = '#184461', [double]$fontSize = 11.5) {
+    $bd = [Border]::new()
+    $bd.Background = Get-Brush $bgHex
+    $bd.BorderBrush = Get-Brush $bdHex
+    $bd.BorderThickness = [Thickness]::new(1)
+    $bd.CornerRadius = [CornerRadius]::new(9)
+    $bd.Padding = [Thickness]::new(9, 2.5, 9, 2.5)
+    $bd.VerticalAlignment = 'Center'
+    $tb = [TextBlock]::new()
+    $tb.Text = $text
+    $tb.Foreground = Get-Brush $fgHex
+    $tb.FontSize = $fontSize
+    $tb.FontWeight = [FontWeights]::SemiBold
+    $bd.Child = $tb
+    return $bd
+}
+
+# Realce sutil al pasar el mouse sobre tarjetas (respeta modo Neon sin bordes recargados)
+$script:NeonAmbient = 0.0
 function New-NeonWrap($card) {
     $glow = [Border]::new()
     $glow.CornerRadius = $card.CornerRadius
     $glow.Margin = $card.Margin
-    $glow.BorderThickness = [Thickness]::new(1.4)
-    $glow.BorderBrush = [BrushConverter]::new().ConvertFromString('#15B4D6')
+    $glow.BorderThickness = [Thickness]::new(1)
+    $glow.BorderBrush = Get-Brush '#1D597A'
     $glow.IsHitTestVisible = $false
     $glow.Opacity = $script:NeonAmbient
-    $glow.SetResourceReference([UIElement]::EffectProperty, 'GlowM')
+    if ($script:NeonMode -ne 'Off') { $glow.SetResourceReference([UIElement]::EffectProperty, 'GlowS') }
     $bind = [System.Windows.Data.Binding]::new('Visibility'); $bind.Source = $card
     [void]$glow.SetBinding([UIElement]::VisibilityProperty, $bind)
-    $g = [Grid]::new(); $g.Tag = $glow
+    $g = [Grid]::new(); $g.Tag = @{ Glow = $glow; Card = $card; OrigBorder = $card.BorderBrush }
     [void]$g.Children.Add($glow); [void]$g.Children.Add($card)
-    $g.Add_MouseEnter({ param($s, $e) $s.Tag.Opacity = 0.95 })
-    $g.Add_MouseLeave({ param($s, $e) $s.Tag.Opacity = $script:NeonAmbient })
+    $g.Add_MouseEnter({
+        param($s, $e)
+        $s.Tag.Glow.Opacity = $(if ($script:NeonMode -eq 'Off') { 0.0 } elseif ($script:NeonMode -eq 'Suave') { 0.45 } else { 0.85 })
+        $s.Tag.Card.BorderBrush = Get-Brush '#1C4B68'
+    })
+    $g.Add_MouseLeave({
+        param($s, $e)
+        $s.Tag.Glow.Opacity = $script:NeonAmbient
+        $s.Tag.Card.BorderBrush = $s.Tag.OrigBorder
+    })
     return $g
 }
 function Apply-NeonToCards {
     try {
         $panel = $script:ui_cards
-        # con muchas tarjetas (ej. Programas) se baja el brillo permanente para cuidar la fluidez
-        $amb = $(if ($script:NeonMode -eq 'Off') { 0.0 } elseif ($script:NeonMode -eq 'Suave') { 0.1 } else { 0.2 })
+        $amb = $(if ($script:NeonMode -eq 'Completo') { 0.08 } else { 0.0 })
         $script:NeonAmbient = $(if ($panel.Children.Count -le 40) { $amb } else { 0.0 })
         for ($i = 0; $i -lt $panel.Children.Count; $i++) {
             $c = $panel.Children[$i]
@@ -10542,6 +10769,8 @@ function Apply-NeonToCards {
     } catch { }
 }
 $script:RiskColor = @{ 'Bajo' = '#3DDC97'; 'Medio' = '#FFB84D'; 'Alto' = '#FF5C7A' }
+$script:RiskBg    = @{ 'Bajo' = '#08231C'; 'Medio' = '#231A09'; 'Alto' = '#260E16' }
+$script:RiskBd    = @{ 'Bajo' = '#144D3B'; 'Medio' = '#4D3813'; 'Alto' = '#541D2D' }
 
 $script:RecHint = @{
     # Juego
@@ -10678,43 +10907,49 @@ function New-Card($t) {
     $card.Background = Get-Brush '#081924'
     $card.BorderBrush = Get-Brush '#0D2D3F'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(10)
-    $card.Padding = [Thickness]::new(18, 14, 18, 14)
-    $card.Margin = [Thickness]::new(0, 0, 0, 10)
+    $card.CornerRadius = [CornerRadius]::new(14)
+    $card.Padding = [Thickness]::new(20, 15, 20, 15)
+    $card.Margin = [Thickness]::new(0, 0, 0, 9)
 
     $g = [Grid]::new()
     $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(1, [GridUnitType]::Star)
     $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::Auto
     [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
 
-    $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 16, 0)
-    $row = [StackPanel]::new(); $row.Orientation = 'Horizontal'
-    $title = [TextBlock]::new(); $title.Text = $t.Name; $title.Foreground = Get-Brush '#F0F9FC'
-    $title.FontSize = 16; $title.FontWeight = [FontWeights]::SemiBold
+    $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 18, 0)
+    $row = [WrapPanel]::new(); $row.Orientation = 'Horizontal'
+    $title = [TextBlock]::new(); $title.Text = $t.Name; $title.Foreground = Get-Brush '#F2FAFD'
+    $title.FontSize = 15; $title.FontWeight = [FontWeights]::SemiBold; $title.VerticalAlignment = 'Center'; $title.Margin = [Thickness]::new(0, 0, 10, 0)
     [void]$row.Children.Add($title)
     if ($t.Cat -eq 'Defender') {
         $bgInfo = Get-DefItemBadge $t
-        $badge = [Border]::new(); $badge.Background = Get-Brush '#0C2738'; $badge.CornerRadius = [CornerRadius]::new(6)
-        $badge.Padding = [Thickness]::new(9, 3, 9, 3); $badge.Margin = [Thickness]::new(10, 0, 0, 0); $badge.VerticalAlignment = 'Center'
-        $bt = [TextBlock]::new(); $bt.Text = $bgInfo.Text; $bt.FontSize = 12.5; $bt.FontWeight = [FontWeights]::SemiBold
-        $bt.Foreground = Get-Brush $bgInfo.Color
-        $badge.Child = $bt
+        $badge = New-PillBadge $bgInfo.Text $bgInfo.Color '#0C1E2C' '#17374F' 11
+        $badge.Margin = [Thickness]::new(0, 0, 6, 0)
         [void]$row.Children.Add($badge)
-    } elseif (-not $t.IsDaily) {
-        $risk = [TextBlock]::new(); $risk.Text = "   Riesgo $($t.Risk)"; $risk.FontSize = 12.5
-        $risk.VerticalAlignment = 'Center'; $risk.Foreground = Get-Brush $script:RiskColor[$t.Risk]
-        [void]$row.Children.Add($risk)
+    } elseif (-not $t.IsDaily -and $t.Risk) {
+        $rkFg = if ($script:RiskColor.ContainsKey($t.Risk)) { $script:RiskColor[$t.Risk] } else { '#38D2F2' }
+        $rkBg = if ($script:RiskBg.ContainsKey($t.Risk))    { $script:RiskBg[$t.Risk] }    else { '#0C2536' }
+        $rkBd = if ($script:RiskBd.ContainsKey($t.Risk))    { $script:RiskBd[$t.Risk] }    else { '#184461' }
+        $riskBadge = New-PillBadge "Riesgo $($t.Risk)" $rkFg $rkBg $rkBd 11
+        $riskBadge.Margin = [Thickness]::new(0, 0, 6, 0)
+        [void]$row.Children.Add($riskBadge)
+    }
+    if ($t.Reboot) {
+        $rebPill = New-PillBadge 'Requiere reinicio' '#8FB3C7' '#0E1B27' '#172E40' 10.5
+        [void]$row.Children.Add($rebPill)
     }
 
-    $desc = $t.Desc
-    if ($t.Reboot) { $desc += '  (requiere reiniciar)' }
-    $d = [TextBlock]::new(); $d.Text = $desc; $d.TextWrapping = 'Wrap'
-    $d.Foreground = Get-Brush '#96B8C9'; $d.FontSize = 13.5; $d.Margin = [Thickness]::new(0, 5, 0, 0)
+    $d = [TextBlock]::new(); $d.Text = $t.Desc; $d.TextWrapping = 'Wrap'
+    $d.Foreground = Get-Brush '#82A6BA'; $d.FontSize = 12.8; $d.LineHeight = 18.5; $d.Margin = [Thickness]::new(0, 5, 0, 0)
     [void]$sp.Children.Add($row); [void]$sp.Children.Add($d)
-    $rh = if ($script:RecHint.ContainsKey($t.Id)) { $script:RecHint[$t.Id] } elseif ($t.Rec) { @{ Text = 'Recomendado: ON (mejor rendimiento)'; Color = '#3DDC97' } } else { @{ Text = 'Recomendado: Opcional (segun tu uso)'; Color = '#15B4D6' } }
+
+    $rh = if ($script:RecHint.ContainsKey($t.Id)) { $script:RecHint[$t.Id] } elseif ($t.Rec) { @{ Text = 'Recomendado: ON (mejor rendimiento)'; Color = '#3DDC97' } } else { @{ Text = 'Recomendado: Opcional (segun tu uso)'; Color = '#38D2F2' } }
+    $rhRow = [StackPanel]::new(); $rhRow.Orientation = 'Horizontal'; $rhRow.Margin = [Thickness]::new(0, 6, 0, 0)
+    $rhDot = [System.Windows.Shapes.Ellipse]::new(); $rhDot.Width = 5.5; $rhDot.Height = 5.5; $rhDot.Fill = Get-Brush $rh.Color; $rhDot.VerticalAlignment = 'Center'; $rhDot.Margin = [Thickness]::new(0, 0, 7, 0)
     $rtb = [TextBlock]::new(); $rtb.Text = $rh.Text; $rtb.TextWrapping = 'Wrap'
-    $rtb.Foreground = Get-Brush $rh.Color; $rtb.FontSize = 11.5; $rtb.FontWeight = [FontWeights]::SemiBold; $rtb.Margin = [Thickness]::new(0, 5, 0, 0)
-    [void]$sp.Children.Add($rtb)
+    $rtb.Foreground = Get-Brush $rh.Color; $rtb.FontSize = 11.5; $rtb.FontWeight = [FontWeights]::Medium
+    [void]$rhRow.Children.Add($rhDot); [void]$rhRow.Children.Add($rtb)
+    [void]$sp.Children.Add($rhRow)
     [void]$g.Children.Add($sp)
 
     if ($t.Type -eq 'Action') {
@@ -10774,8 +11009,8 @@ function New-IrqAffinityPanel {
     $card.Background = Get-Brush '#081924'
     $card.BorderBrush = Get-Brush '#0D2D3F'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(10)
-    $card.Padding = [Thickness]::new(18, 14, 18, 14)
+    $card.CornerRadius = [CornerRadius]::new(14)
+    $card.Padding = [Thickness]::new(20, 16, 20, 16)
     $card.Margin = [Thickness]::new(0, 4, 0, 10)
 
     $sp = [StackPanel]::new()
@@ -10783,58 +11018,53 @@ function New-IrqAffinityPanel {
     $smt = ($plan.Threads -ge ($plan.Cores * 2))
 
     $hdr = [TextBlock]::new()
-    $hdr.Text = "Asignacion actual de nucleos (IRQ Affinity)  |  CPU: $($plan.Cores) nucleos / $($plan.Threads) hilos"
-    $hdr.Foreground = Get-Brush '#F0F9FC'; $hdr.FontSize = 15; $hdr.FontWeight = [FontWeights]::SemiBold
+    $hdr.Text = "Asignacion actual de nucleos (IRQ Affinity)  $([char]0x00B7)  CPU: $($plan.Cores) nucleos / $($plan.Threads) hilos"
+    $hdr.Foreground = Get-Brush '#F2FAFD'; $hdr.FontSize = 15; $hdr.FontWeight = [FontWeights]::SemiBold
     [void]$sp.Children.Add($hdr)
 
     $sub = [TextBlock]::new()
     $sub.Text = if ($plan.Supported) { 'Nucleo 0 queda libre para Windows. Cada fila muestra a que nucleo esta asignado cada componente y si tiene Modo MSI activo.' } else { 'Tu CPU tiene 4 hilos o menos: no se recomienda separar IRQ manualmente.' }
-    $sub.Foreground = Get-Brush '#8FB3C6'; $sub.FontSize = 12.5; $sub.TextWrapping = 'Wrap'; $sub.Margin = [Thickness]::new(0, 3, 0, 10)
+    $sub.Foreground = Get-Brush '#7EA3B8'; $sub.FontSize = 12.5; $sub.TextWrapping = 'Wrap'; $sub.Margin = [Thickness]::new(0, 4, 0, 12)
     [void]$sp.Children.Add($sub)
 
     if (-not $plan.Devices -or @($plan.Devices).Count -eq 0) {
-        $emp = [TextBlock]::new(); $emp.Text = 'No se detectaron placas PCI compatibles (GPU, Red o USB).'; $emp.Foreground = Get-Brush '#8FB3C6'; $emp.FontSize = 13
+        $emp = [TextBlock]::new(); $emp.Text = 'No se detectaron placas PCI compatibles (GPU, Red o USB).'; $emp.Foreground = Get-Brush '#7EA3B8'; $emp.FontSize = 12.5
         [void]$sp.Children.Add($emp)
         $card.Child = $sp
         return $card
     }
 
-    $roleColors = @{ 'GPU' = '#15B4D6'; 'Red' = '#3DDC97'; 'USB' = '#FFB84D' }
+    $roleColors = @{ 'GPU' = '#4CE0FF'; 'Red' = '#3DDC97'; 'USB' = '#FFB84D' }
 
     foreach ($d in $plan.Devices) {
         $rowBorder = [Border]::new()
         $rowBorder.Background = Get-Brush '#05121B'
         $rowBorder.BorderBrush = Get-Brush '#0C2A3B'
         $rowBorder.BorderThickness = [Thickness]::new(1)
-        $rowBorder.CornerRadius = [CornerRadius]::new(7)
-        $rowBorder.Padding = [Thickness]::new(10, 7, 10, 7)
+        $rowBorder.CornerRadius = [CornerRadius]::new(10)
+        $rowBorder.Padding = [Thickness]::new(12, 8, 12, 8)
         $rowBorder.Margin = [Thickness]::new(0, 0, 0, 6)
 
         $g = [Grid]::new()
-        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(52)
+        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(56)
         $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::new(1, [GridUnitType]::Star)
         $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
         $c3 = [ColumnDefinition]::new(); $c3.Width = [GridLength]::Auto
         [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
         [void]$g.ColumnDefinitions.Add($c2); [void]$g.ColumnDefinitions.Add($c3)
 
-        # Badge de rol (GPU / Red / USB)
-        $rb = [Border]::new(); $rb.Background = Get-Brush '#0B2433'; $rb.CornerRadius = [CornerRadius]::new(5)
-        $rb.Padding = [Thickness]::new(6, 2, 6, 2); $rb.VerticalAlignment = 'Center'; $rb.HorizontalAlignment = 'Left'
-        $rt = [TextBlock]::new(); $rt.Text = $d.Role; $rt.FontSize = 11.5; $rt.FontWeight = [FontWeights]::Bold
-        $rt.Foreground = Get-Brush $(if ($roleColors.ContainsKey($d.Role)) { $roleColors[$d.Role] } else { '#7FE0F2' })
-        $rb.Child = $rt; [Grid]::SetColumn($rb, 0)
+        $rCol = $(if ($roleColors.ContainsKey($d.Role)) { $roleColors[$d.Role] } else { '#5CE1FF' })
+        $rb = New-PillBadge $d.Role $rCol '#0C2030' '#173A52' 11
+        $rb.HorizontalAlignment = 'Left'
+        [Grid]::SetColumn($rb, 0)
 
-        # Nombre del componente
-        $nt = [TextBlock]::new(); $nt.Text = $d.Name; $nt.Foreground = Get-Brush '#E6F5FA'; $nt.FontSize = 13
+        $nt = [TextBlock]::new(); $nt.Text = $d.Name; $nt.Foreground = Get-Brush '#E8F6FC'; $nt.FontSize = 12.8
         $nt.VerticalAlignment = 'Center'; $nt.TextTrimming = 'CharacterEllipsis'; $nt.Margin = [Thickness]::new(6, 0, 10, 0)
         $nt.ToolTip = $d.Name
         [Grid]::SetColumn($nt, 1)
 
-        # Estado real en Registro de Affinity Policy
         $assignedTxt = 'Automatico (Windows)'
-        $assignedBg  = '#0B1E2A'
-        $assignedFg  = '#8FB3C6'
+        $assignedBg  = '#0C1A26'; $assignedBd = '#162D3F'; $assignedFg = '#84A8BC'
         if (Test-Path $d.AffPath) {
             $ap = Get-ItemProperty -Path $d.AffPath -ErrorAction SilentlyContinue
             if ($ap -and $ap.DevicePolicy -eq 4 -and $null -ne $ap.AssignmentSetOverride) {
@@ -10847,23 +11077,17 @@ function New-IrqAffinityPanel {
                     } else {
                         $assignedTxt = 'Nucleos #' + ($cList -join ', #')
                     }
-                    $assignedBg = '#0C3442'
-                    $assignedFg = '#7FE0F2'
+                    $assignedBg = '#0C273A'; $assignedBd = '#1A4E70'; $assignedFg = '#5CE1FF'
                 }
             }
         }
-        $ab = [Border]::new(); $ab.Background = Get-Brush $assignedBg; $ab.CornerRadius = [CornerRadius]::new(5)
-        $ab.Padding = [Thickness]::new(8, 3, 8, 3); $ab.VerticalAlignment = 'Center'; $ab.Margin = [Thickness]::new(0, 0, 8, 0)
-        $at = [TextBlock]::new(); $at.Text = $assignedTxt; $at.FontSize = 12; $at.FontWeight = [FontWeights]::SemiBold; $at.Foreground = Get-Brush $assignedFg
-        $ab.Child = $at; [Grid]::SetColumn($ab, 2)
+        $ab = New-PillBadge $assignedTxt $assignedFg $assignedBg $assignedBd 11
+        $ab.Margin = [Thickness]::new(0, 0, 8, 0)
+        [Grid]::SetColumn($ab, 2)
 
-        # Badge MSI
         $msiTxt = if ($d.MsiOn) { 'MSI ON' } else { 'MSI OFF' }
-        $mb = [Border]::new(); $mb.Background = Get-Brush $(if ($d.MsiOn) { '#0F3D31' } else { '#2B1F16' }); $mb.CornerRadius = [CornerRadius]::new(5)
-        $mb.Padding = [Thickness]::new(7, 3, 7, 3); $mb.VerticalAlignment = 'Center'
-        $mt = [TextBlock]::new(); $mt.Text = $msiTxt; $mt.FontSize = 11.5; $mt.FontWeight = [FontWeights]::Bold
-        $mt.Foreground = Get-Brush $(if ($d.MsiOn) { '#3DDC97' } else { '#FFB84D' })
-        $mb.Child = $mt; [Grid]::SetColumn($mb, 3)
+        $mb = if ($d.MsiOn) { New-PillBadge $msiTxt '#3DDC97' '#09261E' '#144D3B' 11 } else { New-PillBadge $msiTxt '#FFB84D' '#241B0A' '#4D3813' 11 }
+        [Grid]::SetColumn($mb, 3)
 
         [void]$g.Children.Add($rb); [void]$g.Children.Add($nt); [void]$g.Children.Add($ab); [void]$g.Children.Add($mb)
         $rowBorder.Child = $g
@@ -10879,23 +11103,21 @@ function New-GamePanel {
     $card.Background = Get-Brush '#081924'
     $card.BorderBrush = Get-Brush '#0D2D3F'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(10)
-    $card.Padding = [Thickness]::new(18, 14, 18, 16)
+    $card.CornerRadius = [CornerRadius]::new(14)
+    $card.Padding = [Thickness]::new(20, 16, 20, 18)
     $card.Margin = [Thickness]::new(0, 0, 0, 10)
     $sp = [StackPanel]::new()
 
     $title = [TextBlock]::new(); $title.Text = 'Prioridad permanente para un ejecutable'
-    $title.Foreground = Get-Brush '#F0F9FC'; $title.FontSize = 16; $title.FontWeight = [FontWeights]::SemiBold
-    $d = [TextBlock]::new(); $d.TextWrapping = 'Wrap'; $d.FontSize = 13.5; $d.Foreground = Get-Brush '#96B8C9'
-    $d.Margin = [Thickness]::new(0, 4, 0, 10)
+    $title.Foreground = Get-Brush '#F2FAFD'; $title.FontSize = 15; $title.FontWeight = [FontWeights]::SemiBold
+    $d = [TextBlock]::new(); $d.TextWrapping = 'Wrap'; $d.FontSize = 12.8; $d.Foreground = Get-Brush '#82A6BA'
+    $d.Margin = [Thickness]::new(0, 4, 0, 12)
     $d.Text = 'Escribi el .exe del juego (ej. cs2.exe). Windows lo va a abrir siempre con prioridad Alta sin tener esta app abierta.'
     [void]$sp.Children.Add($title); [void]$sp.Children.Add($d)
 
     $row = [StackPanel]::new(); $row.Orientation = 'Horizontal'
-    $tb = [TextBox]::new(); $tb.Text = 'cs2.exe'; $tb.Width = 240; $tb.FontSize = 14; $tb.Padding = [Thickness]::new(10, 7, 10, 7)
-    $tb.Background = Get-Brush '#040B11'; $tb.Foreground = Get-Brush '#F0F9FC'; $tb.CaretBrush = Get-Brush '#15B4D6'
-    $tb.BorderBrush = Get-Brush '#0E3B50'; $tb.Margin = [Thickness]::new(0, 0, 10, 0)
-    $on = [Button]::new(); $on.Content = 'Fijar prioridad alta'; $on.Style = $script:Window.FindResource('Btn')
+    $tb = [TextBox]::new(); $tb.Text = 'cs2.exe'; $tb.Width = 240; $tb.Margin = [Thickness]::new(0, 0, 10, 0)
+    $on = [Button]::new(); $on.Content = 'Fijar prioridad alta'; $on.Style = $script:Window.FindResource('BtnAccent')
     $on.Margin = [Thickness]::new(0, 0, 8, 0); $on.Tag = @{ Box = $tb; On = $true }
     $off = [Button]::new(); $off.Content = 'Quitar'; $off.Style = $script:Window.FindResource('Btn'); $off.Tag = @{ Box = $tb; On = $false }
     foreach ($b in $on, $off) {
@@ -10922,14 +11144,18 @@ function Show-ProgramsPageCore {
     $script:AppCards = @()
     $script:AppHeaders = @()
 
-    # Barra superior de acciones + buscador rapido
-    $bar = [Grid]::new(); $bar.Margin = [Thickness]::new(0, 0, 0, 14)
+    # Barra superior de acciones + buscador rapido dentro de tarjeta limpia
+    $topBarCard = [Border]::new()
+    $topBarCard.Background = Get-Brush '#081924'; $topBarCard.BorderBrush = Get-Brush '#0D2D3F'; $topBarCard.BorderThickness = [Thickness]::new(1)
+    $topBarCard.CornerRadius = [CornerRadius]::new(14); $topBarCard.Padding = [Thickness]::new(18, 13, 18, 13); $topBarCard.Margin = [Thickness]::new(0, 0, 0, 12)
+
+    $bar = [Grid]::new()
     $bc0 = [ColumnDefinition]::new(); $bc0.Width = [GridLength]::Auto
     $bc1 = [ColumnDefinition]::new(); $bc1.Width = [GridLength]::new(1, [GridUnitType]::Star)
     [void]$bar.ColumnDefinitions.Add($bc0); [void]$bar.ColumnDefinitions.Add($bc1)
 
     $leftBtns = [StackPanel]::new(); $leftBtns.Orientation = 'Horizontal'
-    $btnAll = [Button]::new(); $btnAll.Content = 'Instalar seleccionados'; $btnAll.Style = $script:Window.FindResource('BtnAccent'); $btnAll.Margin = [Thickness]::new(0, 0, 10, 0)
+    $btnAll = [Button]::new(); $btnAll.Content = "Instalar seleccionados  $([char]0x2192)"; $btnAll.Style = $script:Window.FindResource('BtnAccent'); $btnAll.Margin = [Thickness]::new(0, 0, 8, 0)
     $btnAll.Add_Click({
         $sel = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
         if ($sel.Count -eq 0) { Log 'Marca al menos un programa para instalar.'; return }
@@ -10942,10 +11168,8 @@ function Show-ProgramsPageCore {
     [void]$bar.Children.Add($leftBtns)
 
     $searchWrap = [StackPanel]::new(); $searchWrap.Orientation = 'Horizontal'; $searchWrap.HorizontalAlignment = 'Right'; $searchWrap.VerticalAlignment = 'Center'
-    $lblFind = [TextBlock]::new(); $lblFind.Text = 'Buscar: '; $lblFind.Foreground = Get-Brush '#96B8C9'; $lblFind.FontSize = 14; $lblFind.VerticalAlignment = 'Center'; $lblFind.Margin = [Thickness]::new(0, 0, 8, 0)
-    $tbFind = [TextBox]::new(); $tbFind.Width = 240; $tbFind.Padding = [Thickness]::new(10, 6, 10, 6)
-    $tbFind.Background = Get-Brush '#040B11'; $tbFind.Foreground = Get-Brush '#F0F9FC'; $tbFind.CaretBrush = Get-Brush '#15B4D6'
-    $tbFind.BorderBrush = Get-Brush '#0E3B50'; $tbFind.FontSize = 14
+    $lblFind = [TextBlock]::new(); $lblFind.Text = 'Filtrar'; $lblFind.Foreground = Get-Brush '#6E95AA'; $lblFind.FontSize = 12.5; $lblFind.FontWeight = [FontWeights]::Medium; $lblFind.VerticalAlignment = 'Center'; $lblFind.Margin = [Thickness]::new(0, 0, 8, 0)
+    $tbFind = [TextBox]::new(); $tbFind.Width = 240
     $tbFind.Add_TextChanged({
         param($s, $e)
         $q = $s.Text.Trim().ToLower()
@@ -10963,12 +11187,15 @@ function Show-ProgramsPageCore {
     [void]$searchWrap.Children.Add($lblFind); [void]$searchWrap.Children.Add($tbFind)
     [Grid]::SetColumn($searchWrap, 1)
     [void]$bar.Children.Add($searchWrap)
-    [void]$script:ui_cards.Children.Add($bar)
+    $topBarCard.Child = $bar
+    [void]$script:ui_cards.Children.Add($topBarCard)
 
     $groups = @('Gaming y Drivers','Utilidades y Captura','Navegadores','Oficina y Desarrollo','Comunicacion y Multimedia')
     foreach ($grp in $groups) {
-        $hdr = New-IconLabel ($script:GroupIcon[$grp]) ($grp.ToUpper()) 22 '#15B4D6' 15 $true
-        $hdr.Margin = [Thickness]::new(2, 12, 0, 8)
+        $hdr = [StackPanel]::new(); $hdr.Orientation = 'Horizontal'; $hdr.Margin = [Thickness]::new(4, 14, 0, 8)
+        $hDot = [System.Windows.Shapes.Ellipse]::new(); $hDot.Width = 6; $hDot.Height = 6; $hDot.Fill = Get-Brush '#38D2F2'; $hDot.VerticalAlignment = 'Center'; $hDot.Margin = [Thickness]::new(0, 0, 8, 0)
+        $hTxt = [TextBlock]::new(); $hTxt.Text = $grp.ToUpper(); $hTxt.FontSize = 11; $hTxt.FontWeight = [FontWeights]::Bold; $hTxt.Foreground = Get-Brush '#6E95AA'; $hTxt.VerticalAlignment = 'Center'
+        [void]$hdr.Children.Add($hDot); [void]$hdr.Children.Add($hTxt)
         $script:AppHeaders += [pscustomobject]@{ Group = $grp; Header = $hdr }
         [void]$script:ui_cards.Children.Add($hdr)
 
@@ -10977,9 +11204,9 @@ function Show-ProgramsPageCore {
             $card.Background = Get-Brush '#081924'
             $card.BorderBrush = Get-Brush '#0D2D3F'
             $card.BorderThickness = [Thickness]::new(1)
-            $card.CornerRadius = [CornerRadius]::new(10)
-            $card.Padding = [Thickness]::new(16, 12, 16, 12)
-            $card.Margin = [Thickness]::new(0, 0, 0, 8)
+            $card.CornerRadius = [CornerRadius]::new(13)
+            $card.Padding = [Thickness]::new(18, 12, 18, 12)
+            $card.Margin = [Thickness]::new(0, 0, 0, 7)
 
             $g = [Grid]::new()
             $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::Auto
@@ -10987,14 +11214,14 @@ function Show-ProgramsPageCore {
             $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
             [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
 
-            $cb = [CheckBox]::new(); $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 12, 0); $cb.Tag = $app
+            $cb = [CheckBox]::new(); $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 14, 0); $cb.Tag = $app
             $script:AppCheckboxes += $cb
             [Grid]::SetColumn($cb, 0)
             [void]$g.Children.Add($cb)
 
             $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 14, 0)
-            $t = [TextBlock]::new(); $t.Text = $app.Name; $t.Foreground = Get-Brush '#F0F9FC'; $t.FontSize = 16; $t.FontWeight = [FontWeights]::SemiBold
-            $d = [TextBlock]::new(); $d.Text = $app.Desc; $d.Foreground = Get-Brush '#96B8C9'; $d.FontSize = 13.5; $d.TextWrapping = 'Wrap'
+            $t = [TextBlock]::new(); $t.Text = $app.Name; $t.Foreground = Get-Brush '#F2FAFD'; $t.FontSize = 14.5; $t.FontWeight = [FontWeights]::SemiBold
+            $d = [TextBlock]::new(); $d.Text = $app.Desc; $d.Foreground = Get-Brush '#82A6BA'; $d.FontSize = 12.5; $d.TextWrapping = 'Wrap'; $d.Margin = [Thickness]::new(0, 2, 0, 0)
             [void]$sp.Children.Add($t); [void]$sp.Children.Add($d)
             [Grid]::SetColumn($sp, 1)
             [void]$g.Children.Add($sp)
@@ -11758,32 +11985,29 @@ function Show-UpdatesPageCore {
     $top.Background = Get-Brush '#081924'
     $top.BorderBrush = Get-Brush '#0D2D3F'
     $top.BorderThickness = [Thickness]::new(1)
-    $top.CornerRadius = [CornerRadius]::new(10)
-    $top.Padding = [Thickness]::new(18, 14, 18, 16)
+    $top.CornerRadius = [CornerRadius]::new(15)
+    $top.Padding = [Thickness]::new(20, 16, 20, 18)
     $top.Margin = [Thickness]::new(0, 0, 0, 12)
     $tsp = [StackPanel]::new()
 
-    $hdr = [TextBlock]::new(); $hdr.TextWrapping = 'Wrap'; $hdr.FontSize = 14.5; $hdr.FontWeight = [FontWeights]::SemiBold
-    $hdr.Foreground = Get-Brush '#F0F9FC'; $hdr.Margin = [Thickness]::new(0, 0, 0, 6)
-    $hdr.Text = "Tu sistema: $($vi.Os) $($vi.DisplayVersion) ($($vi.Arch))  |  Compilacion $($vi.Build)"
+    $hdr = [TextBlock]::new(); $hdr.TextWrapping = 'Wrap'; $hdr.FontSize = 15; $hdr.FontWeight = [FontWeights]::SemiBold
+    $hdr.Foreground = Get-Brush '#F2FAFD'; $hdr.Margin = [Thickness]::new(0, 0, 0, 5)
+    $hdr.Text = "Tu sistema: $($vi.Os) $($vi.DisplayVersion) ($($vi.Arch))  $([char]0x00B7)  Compilacion $($vi.Build)"
     [void]$tsp.Children.Add($hdr)
 
     $note = [TextBlock]::new(); $note.TextWrapping = 'Wrap'; $note.FontSize = 12.5
-    $note.Foreground = Get-Brush '#8FB3C6'; $note.Margin = [Thickness]::new(0, 0, 0, 12)
+    $note.Foreground = Get-Brush '#7EA3B8'; $note.Margin = [Thickness]::new(0, 0, 0, 13)
     $note.Text = 'Descarga e instala actualizaciones acumulativas o de .NET directo del Catalogo oficial de Microsoft. Verifica firma digital antes de instalar y te deja reiniciar una sola vez al final.'
     [void]$tsp.Children.Add($note)
 
     # Fila de busqueda por KB o texto
-    $searchGrid = [Grid]::new(); $searchGrid.Margin = [Thickness]::new(0, 0, 0, 10)
+    $searchGrid = [Grid]::new(); $searchGrid.Margin = [Thickness]::new(0, 0, 0, 11)
     $sc0 = [ColumnDefinition]::new(); $sc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
     $sc1 = [ColumnDefinition]::new(); $sc1.Width = [GridLength]::Auto
     [void]$searchGrid.ColumnDefinitions.Add($sc0); [void]$searchGrid.ColumnDefinitions.Add($sc1)
 
     $tbSearch = [TextBox]::new()
     $tbSearch.Text = $script:UpdLastQuery
-    $tbSearch.Background = Get-Brush '#041018'; $tbSearch.Foreground = Get-Brush '#F0F9FC'
-    $tbSearch.BorderBrush = Get-Brush '#15B4D6'; $tbSearch.BorderThickness = [Thickness]::new(1)
-    $tbSearch.Padding = [Thickness]::new(10, 7, 10, 7); $tbSearch.FontSize = 13.5
     $tbSearch.Margin = [Thickness]::new(0, 0, 8, 0)
     $tbSearch.ToolTip = 'Escribi un codigo KB (ej: KB5048667) o deja vacio para buscar acumulativas de tu Windows'
     $tbSearch.Add_KeyDown({ param($s,$e) if ($e.Key -eq [System.Windows.Input.Key]::Return) { Start-UpdateCatalogSearch $s.Text } })
@@ -11835,10 +12059,10 @@ function Show-UpdatesPageCore {
     [void]$quickRow.Children.Add($bLocal)
 
     $chkLatest = [CheckBox]::new()
-    $chkLatest.Content = 'Solo mostrar la mas nueva (ocultar viejas)'
+    $chkLatest.Content = 'Solo mostrar la mas nueva'
     $chkLatest.IsChecked = $script:UpdOnlyLatest
-    $chkLatest.Foreground = Get-Brush '#C4E0EC'; $chkLatest.FontSize = 13; $chkLatest.VerticalAlignment = 'Center'
-    $chkLatest.Margin = [Thickness]::new(6, 0, 12, 6)
+    $chkLatest.Foreground = Get-Brush '#B8D5E5'; $chkLatest.FontSize = 12.5; $chkLatest.VerticalAlignment = 'Center'
+    $chkLatest.Margin = [Thickness]::new(6, 0, 14, 6)
     $chkLatest.Add_Checked({ $script:UpdOnlyLatest = $true })
     $chkLatest.Add_Unchecked({ $script:UpdOnlyLatest = $false })
     [void]$quickRow.Children.Add($chkLatest)
@@ -11846,7 +12070,7 @@ function Show-UpdatesPageCore {
     $chkPrev = [CheckBox]::new()
     $chkPrev.Content = 'Ocultar versiones Preview'
     $chkPrev.IsChecked = $script:UpdHidePreview
-    $chkPrev.Foreground = Get-Brush '#C4E0EC'; $chkPrev.FontSize = 13; $chkPrev.VerticalAlignment = 'Center'
+    $chkPrev.Foreground = Get-Brush '#B8D5E5'; $chkPrev.FontSize = 12.5; $chkPrev.VerticalAlignment = 'Center'
     $chkPrev.Margin = [Thickness]::new(0, 0, 0, 6)
     $chkPrev.Add_Checked({ $script:UpdHidePreview = $true })
     $chkPrev.Add_Unchecked({ $script:UpdHidePreview = $false })
@@ -11880,7 +12104,7 @@ function Show-UpdatesPageCore {
 
     [void]$tsp.Children.Add($actRow)
 
-    $stTb = [TextBlock]::new(); $stTb.FontSize = 12.5; $stTb.Foreground = Get-Brush '#7FE0F2'; $stTb.Margin = [Thickness]::new(0, 10, 0, 0)
+    $stTb = [TextBlock]::new(); $stTb.FontSize = 12; $stTb.Foreground = Get-Brush '#5CE1FF'; $stTb.Margin = [Thickness]::new(0, 10, 0, 0)
     $stTb.Text = if ($running) { 'Instalacion en curso en segundo plano... Mira la consola abajo.' } elseif ($script:UpdResults.Count -gt 0) { "Resultados mostrados: $($script:UpdResults.Count). Solo se muestran los parches mas nuevos necesarios." } else { 'Toca "Chequear necesarias (FACEIT / Seguridad)" para verificar si te falta algun parche importante.' }
     $script:UpdStatusTb = $stTb
     [void]$tsp.Children.Add($stTb)
@@ -11891,14 +12115,14 @@ function Show-UpdatesPageCore {
     # Banner de estado (al dia / pendiente)
     if (-not [string]::IsNullOrWhiteSpace($script:UpdBannerText)) {
         $bn = [Border]::new()
-        $bn.Background = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#0B2D24' } else { '#2B220B' })
-        $bn.BorderBrush = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#3DDC97' } else { '#FFB84D' })
+        $bn.Background = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#08231C' } else { '#231A09' })
+        $bn.BorderBrush = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#185944' } else { '#523C14' })
         $bn.BorderThickness = [Thickness]::new(1)
-        $bn.CornerRadius = [CornerRadius]::new(9)
-        $bn.Padding = [Thickness]::new(14, 10, 14, 10)
+        $bn.CornerRadius = [CornerRadius]::new(12)
+        $bn.Padding = [Thickness]::new(16, 11, 16, 11)
         $bn.Margin = [Thickness]::new(0, 0, 0, 10)
         $btb = [TextBlock]::new()
-        $btb.Text = $script:UpdBannerText; $btb.TextWrapping = 'Wrap'; $btb.FontSize = 13.5; $btb.FontWeight = [FontWeights]::SemiBold
+        $btb.Text = $script:UpdBannerText; $btb.TextWrapping = 'Wrap'; $btb.FontSize = 13; $btb.FontWeight = [FontWeights]::SemiBold
         $btb.Foreground = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#3DDC97' } else { '#FFB84D' })
         $bn.Child = $btb
         [void]$script:ui_cards.Children.Add($bn)
@@ -11908,10 +12132,10 @@ function Show-UpdatesPageCore {
     foreach ($u in $script:UpdResults) {
         $card = [Border]::new()
         $card.Background = Get-Brush '#081924'
-        $card.BorderBrush = Get-Brush $(if ($u.Installed) { '#1C5B4A' } else { '#0D2D3F' })
+        $card.BorderBrush = Get-Brush $(if ($u.Installed) { '#174A3B' } else { '#0D2D3F' })
         $card.BorderThickness = [Thickness]::new(1)
-        $card.CornerRadius = [CornerRadius]::new(9)
-        $card.Padding = [Thickness]::new(14, 10, 14, 10)
+        $card.CornerRadius = [CornerRadius]::new(13)
+        $card.Padding = [Thickness]::new(16, 12, 16, 12)
         $card.Margin = [Thickness]::new(0, 0, 0, 8)
 
         $g = [Grid]::new()
@@ -11921,7 +12145,7 @@ function Show-UpdatesPageCore {
         [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
 
         $cb = [CheckBox]::new()
-        $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 12, 0)
+        $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 14, 0)
         $cb.IsEnabled = (-not $u.Installed)
         if (-not $u.Installed -and $script:UpdOnlyLatest) { $cb.IsChecked = $true }
         $cb.Tag = [pscustomobject]@{ Title = $u.Title; Guid = $u.Guid; KB = $u.KB; LocalPath = '' }
@@ -11930,18 +12154,17 @@ function Show-UpdatesPageCore {
 
         $sp = [StackPanel]::new()
         $t1 = [TextBlock]::new(); $t1.Text = $u.Title; $t1.TextWrapping = 'Wrap'; $t1.FontSize = 13.5; $t1.FontWeight = [FontWeights]::SemiBold
-        $t1.Foreground = Get-Brush '#F0F9FC'
-        $t2 = [TextBlock]::new(); $t2.FontSize = 12; $t2.Foreground = Get-Brush '#8FB3C6'; $t2.Margin = [Thickness]::new(0, 3, 0, 0)
-        $kbPart = if ($u.KB) { "$($u.KB)   |   " } else { '' }
-        $t2.Text = "$kbPart$($u.Classification)   |   Fecha: $($u.Date)   |   Tamano: $($u.Size)"
+        $t1.Foreground = Get-Brush '#F2FAFD'
+        $t2 = [TextBlock]::new(); $t2.FontSize = 12; $t2.Foreground = Get-Brush '#7EA3B8'; $t2.Margin = [Thickness]::new(0, 3, 0, 0)
+        $kbPart = if ($u.KB) { "$($u.KB)  $([char]0x00B7)  " } else { '' }
+        $t2.Text = "$kbPart$($u.Classification)  $([char]0x00B7)  Fecha: $($u.Date)  $([char]0x00B7)  Tamano: $($u.Size)"
         [void]$sp.Children.Add($t1); [void]$sp.Children.Add($t2)
         [Grid]::SetColumn($sp, 1)
 
         if ($u.Installed) {
-            $bd = [Border]::new(); $bd.Background = Get-Brush '#0F3D31'; $bd.CornerRadius = [CornerRadius]::new(5)
-            $bd.Padding = [Thickness]::new(8, 3, 8, 3); $bd.VerticalAlignment = 'Center'; $bd.Margin = [Thickness]::new(10, 0, 0, 0)
-            $bt = [TextBlock]::new(); $bt.Text = 'YA INSTALADO'; $bt.FontSize = 11; $bt.FontWeight = [FontWeights]::Bold; $bt.Foreground = Get-Brush '#3DDC97'
-            $bd.Child = $bt; [Grid]::SetColumn($bd, 2); [void]$g.Children.Add($bd)
+            $bd = New-PillBadge 'Instalado' '#3DDC97' '#09261E' '#144D3B' 11
+            $bd.Margin = [Thickness]::new(10, 0, 0, 0)
+            [Grid]::SetColumn($bd, 2); [void]$g.Children.Add($bd)
         }
 
         [void]$g.Children.Add($cb); [void]$g.Children.Add($sp)
@@ -11972,38 +12195,38 @@ function Show-CleanPageCore {
     $top.Background = Get-Brush '#081924'
     $top.BorderBrush = Get-Brush '#0D2D3F'
     $top.BorderThickness = [Thickness]::new(1)
-    $top.CornerRadius = [CornerRadius]::new(10)
-    $top.Padding = [Thickness]::new(18, 14, 18, 16)
+    $top.CornerRadius = [CornerRadius]::new(15)
+    $top.Padding = [Thickness]::new(20, 16, 20, 18)
     $top.Margin = [Thickness]::new(0, 0, 0, 12)
     $tsp = [StackPanel]::new()
 
-    $info = [TextBlock]::new(); $info.TextWrapping = 'Wrap'; $info.FontSize = 14.5; $info.FontWeight = [FontWeights]::SemiBold
-    $info.Foreground = Get-Brush '#F0F9FC'; $info.Margin = [Thickness]::new(0, 0, 0, 12)
-    $info.Text = "Espacio recuperable detectado: " + (Format-BytesClean $totB) + " ($totF archivos)   |   Solo recomendados: " + (Format-BytesClean $recB)
+    $info = [TextBlock]::new(); $info.TextWrapping = 'Wrap'; $info.FontSize = 15; $info.FontWeight = [FontWeights]::SemiBold
+    $info.Foreground = Get-Brush '#F2FAFD'; $info.Margin = [Thickness]::new(0, 0, 0, 12)
+    $info.Text = "Espacio recuperable detectado: " + (Format-BytesClean $totB) + " ($totF archivos)   $([char]0x00B7)   Solo recomendados: " + (Format-BytesClean $recB)
     [void]$tsp.Children.Add($info)
 
-    $btnRow = [StackPanel]::new(); $btnRow.Orientation = 'Horizontal'
+    $btnRow = [WrapPanel]::new(); $btnRow.Orientation = 'Horizontal'
 
-    $bClean = [Button]::new(); $bClean.Content = 'Limpiar seleccionados'; $bClean.Style = $script:Window.FindResource('BtnAccent'); $bClean.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bClean = [Button]::new(); $bClean.Content = "Limpiar seleccionados  $([char]0x2192)"; $bClean.Style = $script:Window.FindResource('BtnAccent'); $bClean.Margin = [Thickness]::new(0, 0, 8, 4)
     $bClean.Add_Click({
         $sel = @($script:CleanCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
         Invoke-CleanItems $sel
         Show-CleanPage
     })
 
-    $bScan = [Button]::new(); $bScan.Content = 'Analizar espacio'; $bScan.Style = $script:Window.FindResource('Btn'); $bScan.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bScan = [Button]::new(); $bScan.Content = 'Analizar espacio'; $bScan.Style = $script:Window.FindResource('Btn'); $bScan.Margin = [Thickness]::new(0, 0, 8, 4)
     $bScan.Add_Click({
         Update-CleanScan $true
         Show-CleanPage
     })
 
-    $bRec = [Button]::new(); $bRec.Content = 'Marcar recomendados'; $bRec.Style = $script:Window.FindResource('Btn'); $bRec.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bRec = [Button]::new(); $bRec.Content = 'Marcar recomendados'; $bRec.Style = $script:Window.FindResource('Btn'); $bRec.Margin = [Thickness]::new(0, 0, 8, 4)
     $bRec.Add_Click({ foreach ($cb in $script:CleanCheckboxes) { $cb.IsChecked = [bool]$cb.Tag.Rec } })
 
-    $bAll = [Button]::new(); $bAll.Content = 'Marcar todo'; $bAll.Style = $script:Window.FindResource('Btn'); $bAll.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bAll = [Button]::new(); $bAll.Content = 'Marcar todo'; $bAll.Style = $script:Window.FindResource('Btn'); $bAll.Margin = [Thickness]::new(0, 0, 8, 4)
     $bAll.Add_Click({ foreach ($cb in $script:CleanCheckboxes) { $cb.IsChecked = $true } })
 
-    $bNone = [Button]::new(); $bNone.Content = 'Desmarcar'; $bNone.Style = $script:Window.FindResource('Btn')
+    $bNone = [Button]::new(); $bNone.Content = 'Desmarcar'; $bNone.Style = $script:Window.FindResource('Btn'); $bNone.Margin = [Thickness]::new(0, 0, 0, 4)
     $bNone.Add_Click({ foreach ($cb in $script:CleanCheckboxes) { $cb.IsChecked = $false } })
 
     foreach ($bt in $bClean, $bScan, $bRec, $bAll, $bNone) { [void]$btnRow.Children.Add($bt) }
@@ -12016,14 +12239,16 @@ function Show-CleanPageCore {
         $st = $script:CleanScanCache[$it.Id]
         $szTxt = if ($st) { Format-BytesClean $st.Bytes } else { '0 MB' }
         $cntTxt = if ($st) { "$($st.Files) archivos" } else { '0 archivos' }
-        $szColor = if ($st -and $st.Bytes -ge 100MB) { '#FFB84D' } elseif ($st -and $st.Bytes -gt 0) { '#7FE0F2' } else { '#3DDC97' }
+        $szFg = if ($st -and $st.Bytes -ge 100MB) { '#FFB84D' } elseif ($st -and $st.Bytes -gt 0) { '#5CE1FF' } else { '#3DDC97' }
+        $szBg = if ($st -and $st.Bytes -ge 100MB) { '#241B0A' } elseif ($st -and $st.Bytes -gt 0) { '#0C2536' } else { '#09261E' }
+        $szBd = if ($st -and $st.Bytes -ge 100MB) { '#4D3813' } elseif ($st -and $st.Bytes -gt 0) { '#184461' } else { '#144D3B' }
 
         $card = [Border]::new()
         $card.Background = Get-Brush '#081924'
         $card.BorderBrush = Get-Brush '#0D2D3F'
         $card.BorderThickness = [Thickness]::new(1)
-        $card.CornerRadius = [CornerRadius]::new(10)
-        $card.Padding = [Thickness]::new(16, 12, 16, 12)
+        $card.CornerRadius = [CornerRadius]::new(14)
+        $card.Padding = [Thickness]::new(18, 14, 18, 14)
         $card.Margin = [Thickness]::new(0, 0, 0, 8)
 
         $g = [Grid]::new()
@@ -12032,7 +12257,7 @@ function Show-CleanPageCore {
         $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
         [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
 
-        $cb = [CheckBox]::new(); $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 12, 0)
+        $cb = [CheckBox]::new(); $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 14, 0)
         $cb.IsChecked = if ($script:CleanCheckedState.ContainsKey($it.Id)) { [bool]$script:CleanCheckedState[$it.Id] } else { [bool]$it.Rec }
         $cb.Tag = $it
         $cb.Add_Checked({ param($s, $e) $script:CleanCheckedState[$s.Tag.Id] = $true })
@@ -12042,20 +12267,17 @@ function Show-CleanPageCore {
         [void]$g.Children.Add($cb)
 
         $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 14, 0)
-        $hdrRow = [StackPanel]::new(); $hdrRow.Orientation = 'Horizontal'
-        $t = [TextBlock]::new(); $t.Text = $it.Name; $t.Foreground = Get-Brush '#F0F9FC'; $t.FontSize = 15.5; $t.FontWeight = [FontWeights]::SemiBold; $t.VerticalAlignment = 'Center'
+        $hdrRow = [WrapPanel]::new(); $hdrRow.Orientation = 'Horizontal'
+        $t = [TextBlock]::new(); $t.Text = $it.Name; $t.Foreground = Get-Brush '#F2FAFD'; $t.FontSize = 14.8; $t.FontWeight = [FontWeights]::SemiBold; $t.VerticalAlignment = 'Center'; $t.Margin = [Thickness]::new(0, 0, 10, 0)
         [void]$hdrRow.Children.Add($t)
 
-        $pill = [Border]::new(); $pill.Background = Get-Brush '#0C2433'; $pill.CornerRadius = [CornerRadius]::new(5)
-        $pill.Padding = [Thickness]::new(7, 2, 7, 2); $pill.Margin = [Thickness]::new(10, 0, 0, 0); $pill.VerticalAlignment = 'Center'
-        $pt = [TextBlock]::new(); $pt.Text = "$szTxt ($cntTxt)"; $pt.FontSize = 12; $pt.FontWeight = [FontWeights]::SemiBold; $pt.Foreground = Get-Brush $szColor
-        $pill.Child = $pt
+        $pill = New-PillBadge "$szTxt ($cntTxt)" $szFg $szBg $szBd 11
         [void]$hdrRow.Children.Add($pill)
 
-        $d = [TextBlock]::new(); $d.Text = $it.Desc; $d.Foreground = Get-Brush '#96B8C9'; $d.FontSize = 13.5; $d.TextWrapping = 'Wrap'; $d.Margin = [Thickness]::new(0, 4, 0, 0)
+        $d = [TextBlock]::new(); $d.Text = $it.Desc; $d.Foreground = Get-Brush '#82A6BA'; $d.FontSize = 12.6; $d.TextWrapping = 'Wrap'; $d.Margin = [Thickness]::new(0, 4, 0, 0)
         $rhTxt = if ($it.Rec) { 'Recomendado: Seguro de limpiar siempre' } else { 'Opcional: Marca esta casilla solo si queres vaciarlo' }
         $rhCol = if ($it.Rec) { '#3DDC97' } else { '#FFB84D' }
-        $rh = [TextBlock]::new(); $rh.Text = $rhTxt; $rh.Foreground = Get-Brush $rhCol; $rh.FontSize = 12.5; $rh.Margin = [Thickness]::new(0, 3, 0, 0)
+        $rh = [TextBlock]::new(); $rh.Text = $rhTxt; $rh.Foreground = Get-Brush $rhCol; $rh.FontSize = 11.5; $rh.FontWeight = [FontWeights]::Medium; $rh.Margin = [Thickness]::new(0, 5, 0, 0)
 
         [void]$sp.Children.Add($hdrRow); [void]$sp.Children.Add($d); [void]$sp.Children.Add($rh)
         [Grid]::SetColumn($sp, 1)
@@ -12080,13 +12302,13 @@ function Show-CleanPageCore {
     $extra.Background = Get-Brush '#081924'
     $extra.BorderBrush = Get-Brush '#0D2D3F'
     $extra.BorderThickness = [Thickness]::new(1)
-    $extra.CornerRadius = [CornerRadius]::new(10)
-    $extra.Padding = [Thickness]::new(18, 14, 18, 16)
+    $extra.CornerRadius = [CornerRadius]::new(14)
+    $extra.Padding = [Thickness]::new(20, 15, 20, 17)
     $extra.Margin = [Thickness]::new(0, 6, 0, 8)
     $esp = [StackPanel]::new()
 
-    $et = [TextBlock]::new(); $et.Text = 'Herramientas extra de mantenimiento'; $et.Foreground = Get-Brush '#F0F9FC'; $et.FontSize = 15.5; $et.FontWeight = [FontWeights]::SemiBold
-    $ed = [TextBlock]::new(); $ed.Text = 'Acciones rapidas para refrescar la red (cache DNS) o reducir el tamano de la carpeta WinSxS de Windows (DISM).'; $ed.Foreground = Get-Brush '#96B8C9'; $ed.FontSize = 13.5; $ed.TextWrapping = 'Wrap'; $ed.Margin = [Thickness]::new(0, 4, 0, 12)
+    $et = [TextBlock]::new(); $et.Text = 'Herramientas extra de mantenimiento'; $et.Foreground = Get-Brush '#F2FAFD'; $et.FontSize = 15; $et.FontWeight = [FontWeights]::SemiBold
+    $ed = [TextBlock]::new(); $ed.Text = 'Acciones rapidas para refrescar la red (cache DNS) o reducir el tamano de la carpeta WinSxS de Windows (DISM).'; $ed.Foreground = Get-Brush '#82A6BA'; $ed.FontSize = 12.6; $ed.TextWrapping = 'Wrap'; $ed.Margin = [Thickness]::new(0, 4, 0, 12)
     $erow = [StackPanel]::new(); $erow.Orientation = 'Horizontal'
 
     $bDns = [Button]::new(); $bDns.Content = 'Limpiar cache DNS'; $bDns.Style = $script:Window.FindResource('Btn'); $bDns.Margin = [Thickness]::new(0, 0, 8, 0)
@@ -12145,26 +12367,31 @@ function New-DefenderHeader {
     $card.Background = Get-Brush '#081924'
     $card.BorderBrush = Get-Brush '#0D2D3F'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(10)
-    $card.Padding = [Thickness]::new(18, 14, 18, 16)
+    $card.CornerRadius = [CornerRadius]::new(15)
+    $card.Padding = [Thickness]::new(20, 16, 20, 18)
     $card.Margin = [Thickness]::new(0, 0, 0, 12)
     $sp = [StackPanel]::new()
 
     $tp = $null
     try { $tp = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Features' -Name 'TamperProtection' -ErrorAction SilentlyContinue).TamperProtection } catch { }
-    $tpText = if ($tp -eq 5 -or $tp -eq 1) { 'ACTIVADA (puede bloquear servicios)' } else { 'Desactivada' }
+    $tpActive = ($tp -eq 5 -or $tp -eq 1)
+    $tpText = if ($tpActive) { 'Activada (puede bloquear servicios)' } else { 'Desactivada' }
     $running = @(Get-Process -Name 'MsMpEng','MpDefenderCoreService','NisSrv','SecurityHealthService','SecurityHealthSystray' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ProcessName -Unique)
     $runText = if ($running.Count -gt 0) { ($running -join ', ') } else { 'Ninguno corriendo' }
 
-    $info = [TextBlock]::new(); $info.TextWrapping = 'Wrap'; $info.FontSize = 14; $info.Foreground = Get-Brush '#C4E0EC'; $info.Margin = [Thickness]::new(0, 0, 0, 12)
-    $info.Text = "Tamper Protection: $tpText   |   Procesos en RAM ahora: $runText"
-    [void]$sp.Children.Add($info)
+    $stRow = [WrapPanel]::new(); $stRow.Margin = [Thickness]::new(0, 0, 0, 12)
+    $tpPill = if ($tpActive) { New-PillBadge "Tamper Protection: $tpText" '#FFB84D' '#241B0A' '#4D3813' 11.5 } else { New-PillBadge "Tamper Protection: $tpText" '#3DDC97' '#09261E' '#144D3B' 11.5 }
+    $tpPill.Margin = [Thickness]::new(0, 0, 8, 6)
+    $prPill = if ($running.Count -gt 0) { New-PillBadge "Procesos en RAM: $runText" '#5CE1FF' '#0C2536' '#184461' 11.5 } else { New-PillBadge 'Procesos en RAM: Ninguno' '#3DDC97' '#09261E' '#144D3B' 11.5 }
+    $prPill.Margin = [Thickness]::new(0, 0, 0, 6)
+    [void]$stRow.Children.Add($tpPill); [void]$stRow.Children.Add($prPill)
+    [void]$sp.Children.Add($stRow)
 
     $row = [WrapPanel]::new()
-    $btnAuto = [Button]::new(); $btnAuto.Content = 'Apagar completo (Modo Seguro auto)'; $btnAuto.Style = $script:Window.FindResource('BtnAccent'); $btnAuto.Margin = [Thickness]::new(0, 0, 8, 6)
+    $btnAuto = [Button]::new(); $btnAuto.Content = "Apagar completo (Modo Seguro auto)  $([char]0x2192)"; $btnAuto.Style = $script:Window.FindResource('BtnAccent'); $btnAuto.Margin = [Thickness]::new(0, 0, 8, 4)
     $btnAuto.Add_Click({ Invoke-DefenderSafeModeAuto })
 
-    $btnAll = [Button]::new(); $btnAll.Content = 'Desactivar todo (en vivo)'; $btnAll.Style = $script:Window.FindResource('Btn'); $btnAll.Margin = [Thickness]::new(0, 0, 8, 6)
+    $btnAll = [Button]::new(); $btnAll.Content = 'Desactivar todo (en vivo)'; $btnAll.Style = $script:Window.FindResource('Btn'); $btnAll.Margin = [Thickness]::new(0, 0, 8, 4)
     $btnAll.Add_Click({
         Log '--- Chequeando y desactivando cada modulo de Windows Defender ---'
         $okCount = 0; $failCount = 0
@@ -12195,7 +12422,7 @@ function New-DefenderHeader {
         }
     })
 
-    $btnChk = [Button]::new(); $btnChk.Content = 'Verificar estado'; $btnChk.Style = $script:Window.FindResource('Btn'); $btnChk.Margin = [Thickness]::new(0, 0, 8, 6)
+    $btnChk = [Button]::new(); $btnChk.Content = 'Verificar estado'; $btnChk.Style = $script:Window.FindResource('Btn'); $btnChk.Margin = [Thickness]::new(0, 0, 8, 4)
     $btnChk.Add_Click({
         Log '--- Estado actual de Windows Defender ---'
         foreach ($t in ($script:Tweaks | Where-Object { $_.Cat -eq 'Defender' })) {
@@ -12205,7 +12432,7 @@ function New-DefenderHeader {
         Show-Page 'Defender'
     })
 
-    $btnSec = [Button]::new(); $btnSec.Content = 'Seguridad de Windows'; $btnSec.Style = $script:Window.FindResource('Btn'); $btnSec.Margin = [Thickness]::new(0, 0, 0, 6)
+    $btnSec = [Button]::new(); $btnSec.Content = 'Seguridad de Windows'; $btnSec.Style = $script:Window.FindResource('Btn'); $btnSec.Margin = [Thickness]::new(0, 0, 0, 4)
     $btnSec.Add_Click({
         try { Start-Process 'windowsdefender://threatsettings'; Log 'Abriendo Seguridad de Windows (Proteccion contra alteraciones)...' }
         catch { Log 'No se pudo abrir Seguridad de Windows.' }
@@ -12223,8 +12450,8 @@ function New-GeOptionSwitch($titleText, $descText, [bool]$isChecked, [scriptbloc
     $card.Background = Get-Brush '#081924'
     $card.BorderBrush = Get-Brush '#0D2D3F'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(10)
-    $card.Padding = [Thickness]::new(16, 12, 16, 12)
+    $card.CornerRadius = [CornerRadius]::new(14)
+    $card.Padding = [Thickness]::new(18, 13, 18, 13)
     $card.Margin = [Thickness]::new(0, 0, 0, 8)
 
     $g = [Grid]::new()
@@ -12232,13 +12459,16 @@ function New-GeOptionSwitch($titleText, $descText, [bool]$isChecked, [scriptbloc
     $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::Auto
     [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
 
-    $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 14, 0)
-    $t = [TextBlock]::new(); $t.Text = $titleText; $t.Foreground = Get-Brush '#F0F9FC'; $t.FontSize = 15.5; $t.FontWeight = [FontWeights]::SemiBold
-    $d = [TextBlock]::new(); $d.Text = $descText; $d.Foreground = Get-Brush '#96B8C9'; $d.FontSize = 13; $d.TextWrapping = 'Wrap'; $d.Margin = [Thickness]::new(0, 3, 0, 0)
+    $sp = [StackPanel]::new(); $sp.Margin = [Thickness]::new(0, 0, 16, 0)
+    $t = [TextBlock]::new(); $t.Text = $titleText; $t.Foreground = Get-Brush '#F2FAFD'; $t.FontSize = 14.8; $t.FontWeight = [FontWeights]::SemiBold
+    $d = [TextBlock]::new(); $d.Text = $descText; $d.Foreground = Get-Brush '#82A6BA'; $d.FontSize = 12.6; $d.TextWrapping = 'Wrap'; $d.Margin = [Thickness]::new(0, 3, 0, 0)
     [void]$sp.Children.Add($t); [void]$sp.Children.Add($d)
     if ($recText) {
-        $rt = [TextBlock]::new(); $rt.Text = $recText; $rt.Foreground = Get-Brush $recColor; $rt.FontSize = 11.5; $rt.FontWeight = [FontWeights]::SemiBold; $rt.TextWrapping = 'Wrap'; $rt.Margin = [Thickness]::new(0, 4, 0, 0)
-        [void]$sp.Children.Add($rt)
+        $rhRow = [StackPanel]::new(); $rhRow.Orientation = 'Horizontal'; $rhRow.Margin = [Thickness]::new(0, 5, 0, 0)
+        $dot = [System.Windows.Shapes.Ellipse]::new(); $dot.Width = 5.5; $dot.Height = 5.5; $dot.Fill = Get-Brush $recColor; $dot.VerticalAlignment = 'Center'; $dot.Margin = [Thickness]::new(0, 0, 7, 0)
+        $rt = [TextBlock]::new(); $rt.Text = $recText; $rt.Foreground = Get-Brush $recColor; $rt.FontSize = 11.5; $rt.FontWeight = [FontWeights]::Medium; $rt.TextWrapping = 'Wrap'
+        [void]$rhRow.Children.Add($dot); [void]$rhRow.Children.Add($rt)
+        [void]$sp.Children.Add($rhRow)
     }
     [void]$g.Children.Add($sp)
 
@@ -12259,14 +12489,14 @@ function Show-GameEnginePageCore {
     # Panel superior: Estado en vivo + controles Instalar / Iniciar / Detener / Guardar
     $top = [Border]::new()
     $top.Background = Get-Brush '#081924'
-    $top.BorderBrush = Get-Brush '#0E97B6'
+    $top.BorderBrush = Get-Brush '#183C54'
     $top.BorderThickness = [Thickness]::new(1)
-    $top.CornerRadius = [CornerRadius]::new(10)
-    $top.Padding = [Thickness]::new(18, 14, 18, 14)
+    $top.CornerRadius = [CornerRadius]::new(15)
+    $top.Padding = [Thickness]::new(20, 16, 20, 16)
     $top.Margin = [Thickness]::new(0, 0, 0, 12)
     $tsp = [StackPanel]::new()
 
-    $stRow = [Grid]::new(); $stRow.Margin = [Thickness]::new(0, 0, 0, 10)
+    $stRow = [Grid]::new(); $stRow.Margin = [Thickness]::new(0, 0, 0, 12)
     $sc0 = [ColumnDefinition]::new(); $sc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
     $sc1 = [ColumnDefinition]::new(); $sc1.Width = [GridLength]::Auto
     [void]$stRow.ColumnDefinitions.Add($sc0); [void]$stRow.ColumnDefinitions.Add($sc1)
@@ -12278,7 +12508,7 @@ function Show-GameEnginePageCore {
     [void]$stRow.Children.Add($stTxt)
 
     $autoWrap = [StackPanel]::new(); $autoWrap.Orientation = 'Horizontal'; $autoWrap.VerticalAlignment = 'Center'
-    $autoLbl = [TextBlock]::new(); $autoLbl.Text = 'Iniciar con Windows '; $autoLbl.Foreground = Get-Brush '#C4E0EC'; $autoLbl.FontSize = 13.5; $autoLbl.VerticalAlignment = 'Center'; $autoLbl.Margin = [Thickness]::new(10, 0, 8, 0)
+    $autoLbl = [TextBlock]::new(); $autoLbl.Text = 'Iniciar con Windows'; $autoLbl.Foreground = Get-Brush '#B8D5E5'; $autoLbl.FontSize = 12.8; $autoLbl.VerticalAlignment = 'Center'; $autoLbl.Margin = [Thickness]::new(10, 0, 9, 0)
     $autoSw = [ToggleButton]::new(); $autoSw.Style = $script:Window.FindResource('Switch'); $autoSw.IsChecked = (Test-GeAutoStart); $autoSw.VerticalAlignment = 'Center'
     $autoSw.Add_Click({ param($s, $e) Set-GeAutoStart ([bool]$s.IsChecked); Show-GameEnginePage })
     [void]$autoWrap.Children.Add($autoLbl); [void]$autoWrap.Children.Add($autoSw)
@@ -12286,21 +12516,21 @@ function Show-GameEnginePageCore {
     [void]$stRow.Children.Add($autoWrap)
     [void]$tsp.Children.Add($stRow)
 
-    $btnRow = [StackPanel]::new(); $btnRow.Orientation = 'Horizontal'
+    $btnRow = [WrapPanel]::new(); $btnRow.Orientation = 'Horizontal'
     $bInst = [Button]::new(); $bInst.Content = $(if (Test-Path $script:GeExe) { 'Actualizar motor' } else { 'Instalar motor' })
-    $bInst.Style = $script:Window.FindResource('BtnAccent'); $bInst.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bInst.Style = $script:Window.FindResource('BtnAccent'); $bInst.Margin = [Thickness]::new(0, 0, 8, 4)
     $bInst.Add_Click({ [void](Install-GameEngine); Show-GameEnginePage })
 
-    $bStart = [Button]::new(); $bStart.Content = 'Iniciar'; $bStart.Style = $script:Window.FindResource('Btn'); $bStart.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bStart = [Button]::new(); $bStart.Content = 'Iniciar'; $bStart.Style = $script:Window.FindResource('Btn'); $bStart.Margin = [Thickness]::new(0, 0, 8, 4)
     $bStart.Add_Click({ Start-GameEngine; Show-GameEnginePage })
 
-    $bStop = [Button]::new(); $bStop.Content = 'Detener'; $bStop.Style = $script:Window.FindResource('Btn'); $bStop.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bStop = [Button]::new(); $bStop.Content = 'Detener'; $bStop.Style = $script:Window.FindResource('Btn'); $bStop.Margin = [Thickness]::new(0, 0, 8, 4)
     $bStop.Add_Click({ Stop-GameEngine; Show-GameEnginePage })
 
-    $bSave = [Button]::new(); $bSave.Content = 'Guardar y aplicar'; $bSave.Style = $script:Window.FindResource('BtnAccent'); $bSave.Margin = [Thickness]::new(0, 0, 8, 0)
+    $bSave = [Button]::new(); $bSave.Content = 'Guardar y aplicar'; $bSave.Style = $script:Window.FindResource('BtnAccent'); $bSave.Margin = [Thickness]::new(0, 0, 8, 4)
     $bSave.Add_Click({ Save-GeConfig $true; Show-GameEnginePage })
 
-    $bLog = [Button]::new(); $bLog.Content = 'Ver log del motor'; $bLog.Style = $script:Window.FindResource('Btn')
+    $bLog = [Button]::new(); $bLog.Content = 'Ver log del motor'; $bLog.Style = $script:Window.FindResource('Btn'); $bLog.Margin = [Thickness]::new(0, 0, 0, 4)
     $bLog.Add_Click({
         if (Test-Path $script:GeLogPath) {
             $tail = @(Get-Content -Path $script:GeLogPath -Tail 12 -Encoding UTF8 -ErrorAction SilentlyContinue)
@@ -12332,22 +12562,22 @@ function Show-GameEnginePageCore {
 
     # ===== SUB-PESTANA GENERAL =====
     if ($script:GeSubTab -eq 'General') {
-        $h1 = [TextBlock]::new(); $h1.Text = 'OPCIONES PARA EL JUEGO'; $h1.Foreground = Get-Brush '#15B4D6'; $h1.FontSize = 14; $h1.FontWeight = [FontWeights]::Bold; $h1.SetResourceReference([UIElement]::EffectProperty, 'GlowS'); $h1.Margin = [Thickness]::new(2, 4, 0, 8)
+        $h1 = [TextBlock]::new(); $h1.Text = 'OPCIONES PARA EL JUEGO'; $h1.Foreground = Get-Brush '#6E95AA'; $h1.FontSize = 11; $h1.FontWeight = [FontWeights]::Bold; $h1.Margin = [Thickness]::new(4, 4, 0, 8)
         [void]$script:ui_cards.Children.Add($h1)
 
         # Prioridad del juego (ComboBox)
         $pCard = [Border]::new(); $pCard.Background = Get-Brush '#081924'; $pCard.BorderBrush = Get-Brush '#0D2D3F'; $pCard.BorderThickness = [Thickness]::new(1)
-        $pCard.CornerRadius = [CornerRadius]::new(10); $pCard.Padding = [Thickness]::new(16, 12, 16, 12); $pCard.Margin = [Thickness]::new(0, 0, 0, 8)
+        $pCard.CornerRadius = [CornerRadius]::new(14); $pCard.Padding = [Thickness]::new(18, 13, 18, 13); $pCard.Margin = [Thickness]::new(0, 0, 0, 8)
         $pg = [Grid]::new()
         $pc0 = [ColumnDefinition]::new(); $pc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
         $pc1 = [ColumnDefinition]::new(); $pc1.Width = [GridLength]::Auto
         [void]$pg.ColumnDefinitions.Add($pc0); [void]$pg.ColumnDefinitions.Add($pc1)
         $psp = [StackPanel]::new(); $psp.Margin = [Thickness]::new(0, 0, 14, 0)
-        $pt = [TextBlock]::new(); $pt.Text = 'Prioridad de CPU del juego'; $pt.Foreground = Get-Brush '#F0F9FC'; $pt.FontSize = 15.5; $pt.FontWeight = [FontWeights]::SemiBold
-        $pd = [TextBlock]::new(); $pd.Text = 'En juegos con Modo Seguro Anti-Cheat se aplica de forma segura por registro IFEO al guardar; en los demas se aplica al proceso en vivo.'; $pd.Foreground = Get-Brush '#96B8C9'; $pd.FontSize = 13; $pd.TextWrapping = 'Wrap'; $pd.Margin = [Thickness]::new(0, 3, 0, 0)
-        $pr = [TextBlock]::new(); $pr.Text = 'Recomendado: High (prioridad alta por defecto para juegos)'; $pr.Foreground = Get-Brush '#3DDC97'; $pr.FontSize = 11.5; $pr.FontWeight = [FontWeights]::SemiBold; $pr.Margin = [Thickness]::new(0, 4, 0, 0)
+        $pt = [TextBlock]::new(); $pt.Text = 'Prioridad de CPU del juego'; $pt.Foreground = Get-Brush '#F2FAFD'; $pt.FontSize = 14.8; $pt.FontWeight = [FontWeights]::SemiBold
+        $pd = [TextBlock]::new(); $pd.Text = 'En juegos con Modo Seguro Anti-Cheat se aplica de forma segura por registro IFEO al guardar; en los demas se aplica al proceso en vivo.'; $pd.Foreground = Get-Brush '#82A6BA'; $pd.FontSize = 12.6; $pd.TextWrapping = 'Wrap'; $pd.Margin = [Thickness]::new(0, 3, 0, 0)
+        $pr = [TextBlock]::new(); $pr.Text = 'Recomendado: High (prioridad alta por defecto para juegos)'; $pr.Foreground = Get-Brush '#3DDC97'; $pr.FontSize = 11.5; $pr.FontWeight = [FontWeights]::Medium; $pr.Margin = [Thickness]::new(0, 5, 0, 0)
         [void]$psp.Children.Add($pt); [void]$psp.Children.Add($pd); [void]$psp.Children.Add($pr); [void]$pg.Children.Add($psp)
-        $cbPrio = [ComboBox]::new(); $cbPrio.Width = 200; $cbPrio.VerticalAlignment = 'Center'
+        $cbPrio = [ComboBox]::new(); $cbPrio.Width = 190; $cbPrio.VerticalAlignment = 'Center'
         foreach ($opt in @('High','AboveNormal','Normal')) { [void]$cbPrio.Items.Add($opt) }
         $cbPrio.SelectedItem = $script:GeConfig.GamePriority
         $cbPrio.Add_SelectionChanged({ param($s, $e) if ($s.SelectedItem) { $script:GeConfig.GamePriority = [string]$s.SelectedItem } })
@@ -12360,10 +12590,10 @@ function Show-GameEnginePageCore {
         [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Audio de baja latencia (audiodg.exe)' 'Opcional (OFF recomendado). Sube audiodg.exe a Por encima de lo normal durante la partida sin quitarle nucleos al juego.' $script:GeConfig.LowLatencyAudio { param($v) $script:GeConfig.LowLatencyAudio = $v } 'Recomendado: OFF (ON solo si escuchas cortes de audio)' '#FFB84D'))
         [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Prioridad Alta para DWM (dwm.exe)' 'Opcional (OFF recomendado). Subir DWM a prioridad Alta puede competir con el juego y sumar micro-tirones.' $script:GeConfig.BoostDwm { param($v) $script:GeConfig.BoostDwm = $v } 'Recomendado: OFF (puede competir con el juego)' '#FFB84D'))
         [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Timer del sistema al minimo (0.5 ms) en partida' 'Activa la resolucion de timer minima apenas abre el juego y la suelta al cerrar.' $script:GeConfig.TimerMin { param($v) $script:GeConfig.TimerMin = $v } 'Recomendado: ON (activa 0.5 ms solo mientras jugas)' '#3DDC97'))
-[void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Modo juego en vivo (ventana activa)' 'Sube a prioridad Alta la ventana que estas usando (si no esta en la lista de juegos) y restaura la anterior. Sigue activo aunque cierres PC Optimizer.' $script:GeConfig.LiveGameMode { param($v) $script:GeConfig.LiveGameMode = $v } 'Recomendado: ON (optimiza juegos fuera de la lista)' '#3DDC97'))
+        [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Modo juego en vivo (ventana activa)' 'Sube a prioridad Alta la ventana que estas usando (si no esta en la lista de juegos) y restaura la anterior. Sigue activo aunque cierres PC Optimizer.' $script:GeConfig.LiveGameMode { param($v) $script:GeConfig.LiveGameMode = $v } 'Recomendado: ON (optimiza juegos fuera de la lista)' '#3DDC97'))
         [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Cerrar Explorer (explorer.exe) mientras jugas' 'Cierra el escritorio/barra al abrir el juego para ahorrar RAM/CPU y lo reabre solo al terminar.' $script:GeConfig.CloseExplorer { param($v) $script:GeConfig.CloseExplorer = $v } 'Recomendado: OFF (ON solo si te falta RAM/CPU)' '#FFB84D'))
 
-        $h2 = [TextBlock]::new(); $h2.Text = 'LIMITES PARA APPS EN SEGUNDO PLANO'; $h2.Foreground = Get-Brush '#15B4D6'; $h2.FontSize = 14; $h2.FontWeight = [FontWeights]::Bold; $h2.SetResourceReference([UIElement]::EffectProperty, 'GlowS'); $h2.Margin = [Thickness]::new(2, 12, 0, 8)
+        $h2 = [TextBlock]::new(); $h2.Text = 'LIMITES PARA APPS EN SEGUNDO PLANO'; $h2.Foreground = Get-Brush '#6E95AA'; $h2.FontSize = 11; $h2.FontWeight = [FontWeights]::Bold; $h2.Margin = [Thickness]::new(4, 14, 0, 8)
         [void]$script:ui_cards.Children.Add($h2)
 
         [void]$script:ui_cards.Children.Add((New-GeOptionSwitch 'Activar EcoQoS (Modo Eficiencia de Windows 11)' 'Reduce el consumo de CPU de navegadores y apps en segundo plano mientras jugas.' $script:GeConfig.BgEcoQoS { param($v) $script:GeConfig.BgEcoQoS = $v } 'Recomendado: ON (reduce CPU de apps en segundo plano)' '#3DDC97'))
@@ -12377,11 +12607,10 @@ function Show-GameEnginePageCore {
     # ===== SUB-PESTANA APPS DE FONDO =====
     if ($script:GeSubTab -eq 'BgApps') {
         $addCard = [Border]::new(); $addCard.Background = Get-Brush '#081924'; $addCard.BorderBrush = Get-Brush '#0D2D3F'; $addCard.BorderThickness = [Thickness]::new(1)
-        $addCard.CornerRadius = [CornerRadius]::new(10); $addCard.Padding = [Thickness]::new(14, 12, 14, 12); $addCard.Margin = [Thickness]::new(0, 0, 0, 12)
+        $addCard.CornerRadius = [CornerRadius]::new(14); $addCard.Padding = [Thickness]::new(16, 13, 16, 13); $addCard.Margin = [Thickness]::new(0, 0, 0, 12)
         $ar = [StackPanel]::new(); $ar.Orientation = 'Horizontal'
-        $tbExe = [TextBox]::new(); $tbExe.Width = 220; $tbExe.FontSize = 14; $tbExe.Padding = [Thickness]::new(10, 6, 10, 6); $tbExe.Text = 'obs64.exe'
-        $tbExe.Background = Get-Brush '#040B11'; $tbExe.Foreground = Get-Brush '#F0F9FC'; $tbExe.CaretBrush = Get-Brush '#15B4D6'; $tbExe.BorderBrush = Get-Brush '#0E3B50'; $tbExe.Margin = [Thickness]::new(0, 0, 10, 0)
-        $cbAct = [ComboBox]::new(); $cbAct.Width = 230; $cbAct.Margin = [Thickness]::new(0, 0, 10, 0)
+        $tbExe = [TextBox]::new(); $tbExe.Width = 220; $tbExe.Text = 'obs64.exe'; $tbExe.Margin = [Thickness]::new(0, 0, 10, 0)
+        $cbAct = [ComboBox]::new(); $cbAct.Width = 240; $cbAct.Margin = [Thickness]::new(0, 0, 10, 0)
         $actMap = [ordered]@{ 'Limit' = 'Limitar (EcoQoS + Baja + Pin)'; 'LowPrio' = 'Solo bajar prioridad'; 'Suspend' = 'Suspender (pausar)'; 'Ignore' = 'Ignorar' }
         foreach ($v in $actMap.Values) { [void]$cbAct.Items.Add($v) }
         $cbAct.SelectedIndex = 0
@@ -12406,14 +12635,14 @@ function Show-GameEnginePageCore {
         $actMap = [ordered]@{ 'Limit' = 'Limitar (EcoQoS + Baja + Pin)'; 'LowPrio' = 'Solo bajar prioridad'; 'Suspend' = 'Suspender (pausar)'; 'Ignore' = 'Ignorar' }
         foreach ($app in @($script:GeConfig.BgApps)) {
             $card = [Border]::new(); $card.Background = Get-Brush '#081924'; $card.BorderBrush = Get-Brush '#0D2D3F'; $card.BorderThickness = [Thickness]::new(1)
-            $card.CornerRadius = [CornerRadius]::new(10); $card.Padding = [Thickness]::new(16, 10, 16, 10); $card.Margin = [Thickness]::new(0, 0, 0, 8)
+            $card.CornerRadius = [CornerRadius]::new(13); $card.Padding = [Thickness]::new(18, 11, 18, 11); $card.Margin = [Thickness]::new(0, 0, 0, 8)
             $g = [Grid]::new()
             $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(1, [GridUnitType]::Star)
             $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::Auto
             $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
             [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
 
-            $t = [TextBlock]::new(); $t.Text = $app.Exe; $t.Foreground = Get-Brush '#F0F9FC'; $t.FontSize = 15.5; $t.FontWeight = [FontWeights]::SemiBold; $t.VerticalAlignment = 'Center'
+            $t = [TextBlock]::new(); $t.Text = $app.Exe; $t.Foreground = Get-Brush '#F2FAFD'; $t.FontSize = 14.5; $t.FontWeight = [FontWeights]::SemiBold; $t.VerticalAlignment = 'Center'
             [void]$g.Children.Add($t)
 
             $cb = [ComboBox]::new(); $cb.Width = 240; $cb.Margin = [Thickness]::new(0, 0, 10, 0); $cb.VerticalAlignment = 'Center'
@@ -12439,12 +12668,10 @@ function Show-GameEnginePageCore {
     # ===== SUB-PESTANA JUEGOS =====
     if ($script:GeSubTab -eq 'Games') {
         $addCard = [Border]::new(); $addCard.Background = Get-Brush '#081924'; $addCard.BorderBrush = Get-Brush '#0D2D3F'; $addCard.BorderThickness = [Thickness]::new(1)
-        $addCard.CornerRadius = [CornerRadius]::new(10); $addCard.Padding = [Thickness]::new(14, 12, 14, 12); $addCard.Margin = [Thickness]::new(0, 0, 0, 12)
+        $addCard.CornerRadius = [CornerRadius]::new(14); $addCard.Padding = [Thickness]::new(16, 13, 16, 13); $addCard.Margin = [Thickness]::new(0, 0, 0, 12)
         $ar = [StackPanel]::new(); $ar.Orientation = 'Horizontal'
-        $tbName = [TextBox]::new(); $tbName.Width = 210; $tbName.FontSize = 14; $tbName.Padding = [Thickness]::new(10, 6, 10, 6); $tbName.Text = 'Mi Juego'
-        $tbName.Background = Get-Brush '#040B11'; $tbName.Foreground = Get-Brush '#F0F9FC'; $tbName.CaretBrush = Get-Brush '#15B4D6'; $tbName.BorderBrush = Get-Brush '#0E3B50'; $tbName.Margin = [Thickness]::new(0, 0, 10, 0)
-        $tbGExe = [TextBox]::new(); $tbGExe.Width = 230; $tbGExe.FontSize = 14; $tbGExe.Padding = [Thickness]::new(10, 6, 10, 6); $tbGExe.Text = 'juego.exe'
-        $tbGExe.Background = Get-Brush '#040B11'; $tbGExe.Foreground = Get-Brush '#F0F9FC'; $tbGExe.CaretBrush = Get-Brush '#15B4D6'; $tbGExe.BorderBrush = Get-Brush '#0E3B50'; $tbGExe.Margin = [Thickness]::new(0, 0, 10, 0)
+        $tbName = [TextBox]::new(); $tbName.Width = 210; $tbName.Text = 'Mi Juego'; $tbName.Margin = [Thickness]::new(0, 0, 10, 0)
+        $tbGExe = [TextBox]::new(); $tbGExe.Width = 230; $tbGExe.Text = 'juego.exe'; $tbGExe.Margin = [Thickness]::new(0, 0, 10, 0)
         $btnAddG = [Button]::new(); $btnAddG.Content = 'Agregar juego'; $btnAddG.Style = $script:Window.FindResource('BtnAccent')
         $btnAddG.Tag = @{ NameBox = $tbName; ExeBox = $tbGExe }
         $btnAddG.Add_Click({
@@ -12468,10 +12695,10 @@ function Show-GameEnginePageCore {
 
         foreach ($gm in @($script:GeConfig.Games)) {
             $card = [Border]::new(); $card.Background = Get-Brush '#081924'; $card.BorderBrush = Get-Brush '#0D2D3F'; $card.BorderThickness = [Thickness]::new(1)
-            $card.CornerRadius = [CornerRadius]::new(10); $card.Padding = [Thickness]::new(16, 12, 16, 12); $card.Margin = [Thickness]::new(0, 0, 0, 10)
+            $card.CornerRadius = [CornerRadius]::new(14); $card.Padding = [Thickness]::new(18, 13, 18, 13); $card.Margin = [Thickness]::new(0, 0, 0, 10)
             $sp = [StackPanel]::new()
 
-            $topG = [Grid]::new(); $topG.Margin = [Thickness]::new(0, 0, 0, 8)
+            $topG = [Grid]::new(); $topG.Margin = [Thickness]::new(0, 0, 0, 9)
             $tc0 = [ColumnDefinition]::new(); $tc0.Width = [GridLength]::Auto
             $tc1 = [ColumnDefinition]::new(); $tc1.Width = [GridLength]::new(1, [GridUnitType]::Star)
             $tc2 = [ColumnDefinition]::new(); $tc2.Width = [GridLength]::Auto
@@ -12482,8 +12709,8 @@ function Show-GameEnginePageCore {
             [void]$topG.Children.Add($swOn)
 
             $titWrap = [StackPanel]::new(); $titWrap.Orientation = 'Horizontal'; $titWrap.VerticalAlignment = 'Center'
-            $tn = [TextBlock]::new(); $tn.Text = $gm.Name; $tn.Foreground = Get-Brush '#F0F9FC'; $tn.FontSize = 15.5; $tn.FontWeight = [FontWeights]::SemiBold
-            $te = [TextBlock]::new(); $te.Text = "  ($($gm.Exe))"; $te.Foreground = Get-Brush '#739CB2'; $te.FontSize = 13.5; $te.VerticalAlignment = 'Center'
+            $tn = [TextBlock]::new(); $tn.Text = $gm.Name; $tn.Foreground = Get-Brush '#F2FAFD'; $tn.FontSize = 14.8; $tn.FontWeight = [FontWeights]::SemiBold
+            $te = [TextBlock]::new(); $te.Text = "  ($($gm.Exe))"; $te.Foreground = Get-Brush '#6E95AA'; $te.FontSize = 12.8; $te.VerticalAlignment = 'Center'
             [void]$titWrap.Children.Add($tn); [void]$titWrap.Children.Add($te)
             [Grid]::SetColumn($titWrap, 1); [void]$topG.Children.Add($titWrap)
 
@@ -12492,10 +12719,9 @@ function Show-GameEnginePageCore {
             [Grid]::SetColumn($bDel, 2); [void]$topG.Children.Add($bDel)
             [void]$sp.Children.Add($topG)
 
-            $optsRow = [StackPanel]::new(); $optsRow.Orientation = 'Horizontal'
-            $cbAc = [CheckBox]::new(); $cbAc.IsChecked = $gm.SafeAntiCheat; $cbAc.VerticalAlignment = 'Center'; $cbAc.Margin = [Thickness]::new(0, 0, 6, 0); $cbAc.Tag = $gm
+            $optsRow = [WrapPanel]::new(); $optsRow.Orientation = 'Horizontal'
+            $cbAc = [CheckBox]::new(); $cbAc.Content = 'Seguro Anti-Cheat'; $cbAc.IsChecked = $gm.SafeAntiCheat; $cbAc.Foreground = Get-Brush '#3DDC97'; $cbAc.FontSize = 12.5; $cbAc.VerticalAlignment = 'Center'; $cbAc.Margin = [Thickness]::new(0, 0, 16, 0); $cbAc.Tag = $gm
             $cbAc.Add_Click({ param($s, $e) $s.Tag.SafeAntiCheat = [bool]$s.IsChecked })
-            $lblAc = [TextBlock]::new(); $lblAc.Text = 'Seguro Anti-Cheat'; $lblAc.Foreground = Get-Brush '#3DDC97'; $lblAc.FontSize = 13; $lblAc.VerticalAlignment = 'Center'; $lblAc.Margin = [Thickness]::new(0, 0, 16, 0)
 
             $cbCpu = [ComboBox]::new(); $cbCpu.Width = 215; $cbCpu.Margin = [Thickness]::new(0, 0, 10, 0)
             foreach ($v in $cpuMap.Values) { [void]$cbCpu.Items.Add($v) }
@@ -12517,7 +12743,7 @@ function Show-GameEnginePageCore {
                 foreach ($k in $s.Tag.Map.Keys) { if ($s.Tag.Map[$k] -eq $lbl) { $s.Tag.Item.FramePreset = $k; break } }
             })
 
-            foreach ($el in $cbAc, $lblAc, $cbCpu, $cbPre) { [void]$optsRow.Children.Add($el) }
+            foreach ($el in $cbAc, $cbCpu, $cbPre) { [void]$optsRow.Children.Add($el) }
             [void]$sp.Children.Add($optsRow)
 
             $card.Child = $sp; [void]$script:ui_cards.Children.Add($card)
@@ -12836,12 +13062,12 @@ function Get-MyPcLiveMetrics {
     }
 }
 
-function New-MyPcProgressBar([double]$pct, [string]$barColor = '#15B4D6') {
+function New-MyPcProgressBar([double]$pct, [string]$barColor = '#29C5E8', [double]$height = 5.5) {
     $bg = [Border]::new()
-    $bg.Height = 8
-    $bg.CornerRadius = [CornerRadius]::new(4)
-    $bg.Background = Get-Brush '#0C2433'
-    $bg.Margin = [Thickness]::new(0, 8, 0, 0)
+    $bg.Height = $height
+    $bg.CornerRadius = [CornerRadius]::new($height / 2.0)
+    $bg.Background = Get-Brush '#102332'
+    $bg.Margin = [Thickness]::new(0, 7, 0, 0)
 
     $grid = [Grid]::new()
     $clamped = [math]::Max(0, [math]::Min(100, $pct))
@@ -12850,7 +13076,7 @@ function New-MyPcProgressBar([double]$pct, [string]$barColor = '#15B4D6') {
     [void]$grid.ColumnDefinitions.Add($c0); [void]$grid.ColumnDefinitions.Add($c1)
 
     $fill = [Border]::new()
-    $fill.CornerRadius = [CornerRadius]::new(4)
+    $fill.CornerRadius = [CornerRadius]::new($height / 2.0)
     $fill.Background = Get-Brush $barColor
     [void]$grid.Children.Add($fill)
     $bg.Child = $grid
@@ -12866,65 +13092,155 @@ function Set-MyPcBarValue($barObj, [double]$pct, [string]$barColor) {
     $barObj.Fill.Background = Get-Brush $barColor
 }
 
-function New-MyPcKpiCard([int]$iconCp, [string]$titleText, [string]$bigVal, [string]$subVal, [double]$pct, [string]$colorHex) {
-    $card = [Border]::new()
-    $card.Background = Get-Brush '#081924'
-    $card.BorderBrush = Get-Brush '#103D54'
-    $card.BorderThickness = [Thickness]::new(1.2)
-    $card.CornerRadius = [CornerRadius]::new(12)
-    $card.Padding = [Thickness]::new(18, 14, 18, 14)
+function Get-MyPcHardwareProfile($info) {
+    # Puntuacion orientativa real (0-100) basada en componentes detectados
+    $cpuScore = 68
+    if ($info.CpuCores -ge 12 -or $info.CpuThreads -ge 20) { $cpuScore = 95 }
+    elseif ($info.CpuCores -ge 8 -or $info.CpuThreads -ge 16) { $cpuScore = 88 }
+    elseif ($info.CpuCores -ge 6 -or $info.CpuThreads -ge 12) { $cpuScore = 78 }
+    elseif ($info.CpuCores -ge 4 -and $info.CpuThreads -ge 8) { $cpuScore = 66 }
+    elseif ($info.CpuCores -gt 0) { $cpuScore = 52 }
+    if ($info.CpuL3MB -ge 64) { $cpuScore = [Math]::Min(99, $cpuScore + 6) }
 
-    $sp = [StackPanel]::new()
-    $hdr = New-IconLabel $iconCp $titleText 20 '#96B8C9' 13.5 $true
-    [void]$sp.Children.Add($hdr)
+    $vramNum = 0.0
+    if ($info.GpuVramGB -match '([\d\.]+)') { [void][double]::TryParse($Matches[1], [System.Globalization.CultureInfo]::InvariantCulture, [ref]$vramNum) }
+    $isIntegrated = ($info.GpuName -match '(?i)Intel\(R\)\s*(UHD|HD|Iris)|Radeon\(TM\)\s*Graphics|Vega\s*\d|Basic')
+    $gpuScore = 70
+    if ($isIntegrated -and $vramNum -lt 4) { $gpuScore = 46 }
+    elseif ($vramNum -ge 16) { $gpuScore = 96 }
+    elseif ($vramNum -ge 12) { $gpuScore = 90 }
+    elseif ($vramNum -ge 8)  { $gpuScore = 82 }
+    elseif ($vramNum -ge 6)  { $gpuScore = 74 }
+    elseif ($vramNum -ge 4)  { $gpuScore = 64 }
+    elseif ($info.GpuName -match '(?i)RTX|RX\s*[6789]\d{2}') { $gpuScore = 82 }
 
-    $tbBig = [TextBlock]::new()
-    $tbBig.Text = $bigVal
-    $tbBig.Foreground = Get-Brush $colorHex
-    $tbBig.FontSize = 26
-    $tbBig.FontWeight = [FontWeights]::Bold
-    $tbBig.Margin = [Thickness]::new(0, 6, 0, 2)
-    [void]$sp.Children.Add($tbBig)
+    $singleStick = ($info.RamSticks -match '^1\s*x\s*')
+    $ramScore = 72
+    if ($info.RamTotalGB -ge 32) { $ramScore = $(if ($singleStick) { 86 } else { 95 }) }
+    elseif ($info.RamTotalGB -ge 16) { $ramScore = $(if ($singleStick) { 80 } else { 88 }) }
+    elseif ($info.RamTotalGB -ge 12) { $ramScore = 68 }
+    elseif ($info.RamTotalGB -ge 8)  { $ramScore = 56 }
+    else { $ramScore = 42 }
 
-    $tbSub = [TextBlock]::new()
-    $tbSub.Text = $subVal
-    $tbSub.Foreground = Get-Brush '#B7D4E3'
-    $tbSub.FontSize = 13
-    $tbSub.TextWrapping = 'Wrap'
-    [void]$sp.Children.Add($tbSub)
+    $hasNvme = [bool]($info.PhysDisks | Where-Object { $_.Media -match 'NVMe' })
+    $hasSsd  = [bool]($info.PhysDisks | Where-Object { $_.Media -match 'SSD' })
+    $hasHdd  = [bool]($info.PhysDisks | Where-Object { $_.Media -match 'HDD' })
+    $diskScore = if ($hasNvme) { 95 } elseif ($hasSsd) { 88 } elseif ($hasHdd) { 52 } else { 82 }
+    $sysVol = $info.Volumes | Select-Object -First 1
+    if ($sysVol -and $sysVol.UsedPct -ge 92) { $diskScore = [Math]::Max(45, $diskScore - 14) }
 
-    $bar = $null
-    if ($pct -ge 0) {
-        $bar = New-MyPcProgressBar $pct $colorHex
-        [void]$sp.Children.Add($bar.Root)
+    $overall = [int][Math]::Round(($gpuScore * 0.34) + ($cpuScore * 0.28) + ($ramScore * 0.20) + ($diskScore * 0.18))
+    if ($overall -ge 80) {
+        $tier = 'Gama alta'; $suffix = 'para gaming'
+        $summary = "Equipo de alto rendimiento ($($info.ComputerName)) con margen para gaming competitivo: GameEngine y los ajustes recomendados exprimen cada FPS."
+    } elseif ($overall -ge 67) {
+        $tier = 'Gama media-alta'; $suffix = 'para gaming'
+        $summary = "Base solida en $($info.ComputerName): reducir procesos en segundo plano y afinar latencia dara FPS mas estables y mejores 1% lows."
+    } elseif ($overall -ge 54) {
+        $tier = 'Gama media'; $suffix = 'equilibrada'
+        $summary = "Equipo equilibrado ($($info.ComputerName)): limpiar servicios pesados y activar GameEngine libera CPU y RAM clave durante las partidas."
+    } else {
+        $tier = 'Equipo base'; $suffix = 'optimizable'
+        $summary = "Cada recurso cuenta en $($info.ComputerName): desactivar carga en segundo plano y efectos visuales dara mucha mas fluidez."
     }
 
-    $card.Child = $sp
-    return [pscustomobject]@{ Card = $card; Big = $tbBig; Sub = $tbSub; Bar = $bar }
+    # Diagnostico de equilibrio / cuello de botella
+    $bottleBadge = 'Equilibrado'; $bottleGood = $true
+    $bottleTitle = 'Hardware equilibrado'
+    $bottleDesc  = 'No se detecta un cuello de botella grave. Las mayores mejoras vendran de ajustes finos de latencia, servicios limpios y drivers al dia.'
+    if ($hasHdd -and -not $hasNvme -and -not $hasSsd) {
+        $bottleBadge = 'Disco lento'; $bottleGood = $false
+        $bottleTitle = 'Almacenamiento mecanico'
+        $bottleDesc  = 'Un SSD o NVMe aceleraria drasticamente el arranque de Windows, la carga de mapas y eliminaria tirones por lectura.'
+    } elseif ($info.RamTotalGB -le 8) {
+        $bottleBadge = 'RAM justa'; $bottleGood = $false
+        $bottleTitle = 'Margen de RAM ajustado'
+        $bottleDesc  = "Con $($info.RamTotalGB) GB conviene cerrar apps de fondo con GameEngine y aplicar optimizaciones de procesos y memoria."
+    } elseif ([Math]::Abs($gpuScore - $cpuScore) -ge 24) {
+        $bottleBadge = 'Asimetrico'; $bottleGood = $false
+        $bottleTitle = $(if ($gpuScore -gt $cpuScore) { 'Limitado por CPU en eSports' } else { 'Margen extra de procesador' })
+        $bottleDesc  = $(if ($gpuScore -gt $cpuScore) { 'En juegos competitivos a altos FPS conviene bajar procesos de fondo y activar prioridad alta en CPU.' } else { 'Tu procesador rinde muy holgado; el perfil NVIDIA y ajustes graficos daran la mayor ganancia de FPS.' })
+    }
+
+    return [pscustomobject]@{
+        Overall     = $overall
+        GpuScore    = $gpuScore
+        CpuScore    = $cpuScore
+        RamScore    = $ramScore
+        DiskScore   = $diskScore
+        SingleStick = $singleStick
+        Tier        = $tier
+        Suffix      = $suffix
+        Summary     = $summary
+        BottleBadge = $bottleBadge
+        BottleGood  = $bottleGood
+        BottleTitle = $bottleTitle
+        BottleDesc  = $bottleDesc
+    }
 }
 
-function New-MyPcInfoCard([int]$iconCp, [string]$titleText, [array]$rows) {
+function Select-NavCategory([string]$targetCat) {
+    foreach ($ch in $script:ui_navPanel.Children) {
+        if ($ch -is [RadioButton] -and $ch.Tag -eq $targetCat) { $ch.IsChecked = $true; return }
+    }
+    Show-Page $targetCat
+}
+
+function Invoke-AllRecommendedPlan {
+    $safeRecs = @($script:Tweaks | Where-Object { $_.Rec -and $_.Type -eq 'Switch' -and -not $_.Disabled -and -not $_.IsDaily -and $_.Cat -ne 'Defender' })
+    $pending = @()
+    foreach ($t in $safeRecs) {
+        try { if (-not (Test-Tweak $t)) { $pending += $t } } catch { }
+    }
+    if ($pending.Count -eq 0) {
+        Show-Toast 'Ya tenes todos los ajustes recomendados activos' 'ok'
+        Log 'OK: El plan recomendado ya estaba completamente aplicado en tu PC.'
+        return
+    }
+    $ans = $script:Dlg.Show("Se van a aplicar $($pending.Count) ajustes seguros recomendados (energia, latencia, red, RAM, input y procesos) guardando respaldo automatico de cada valor anterior.`n`n¿Aplicar plan recomendado ahora?", 'Preparar plan recomendado', 'YesNo', 'Question')
+    if ($ans -ne 'Yes') { return }
+
+    $ordered = @($pending | Where-Object { $_.Id -eq 'ultimate' }) + @($pending | Where-Object { $_.Id -ne 'ultimate' })
+    $script:ToastSuppress = $true; $nOk = 0; $nErr = 0
+    try {
+        foreach ($t in $ordered) {
+            try { Invoke-Tweak $t $true; Log "APLICADO: $($t.Name)"; $nOk++ }
+            catch { Log "ERROR en '$($t.Name)': $($_.Exception.Message)"; $nErr++ }
+        }
+    } finally { $script:ToastSuppress = $false }
+    foreach ($cc in $script:CountCats) { Request-NavCountUpdate $cc }
+    if ($nErr -gt 0) { Show-Toast "Plan aplicado: $nOk cambios ($nErr con aviso)" 'warn' }
+    else { Show-Toast "Plan recomendado aplicado ($nOk ajustes)" 'ok' }
+    Show-MyPcPage $false
+}
+
+function New-MyPcInfoCard([string]$iconPath, [string]$titleText, [array]$rows) {
     $card = [Border]::new()
-    $card.Background = Get-Brush '#081924'
-    $card.BorderBrush = Get-Brush '#0D2D3F'
+    $card.Background = Get-Brush '#0A131C'
+    $card.BorderBrush = Get-Brush '#132838'
     $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(12)
-    $card.Padding = [Thickness]::new(18, 14, 18, 14)
-    $card.Margin = [Thickness]::new(0, 0, 0, 10)
+    $card.CornerRadius = [CornerRadius]::new(14)
+    $card.Padding = [Thickness]::new(18, 15, 18, 15)
+    $card.Margin = [Thickness]::new(0, 0, 0, 12)
 
     $sp = [StackPanel]::new()
-    $hdr = New-IconLabel $iconCp $titleText 22 '#15B4D6' 15.5 $true
-    $hdr.Margin = [Thickness]::new(0, 0, 0, 10)
-    [void]$sp.Children.Add($hdr)
+    $hdrRow = [StackPanel]::new(); $hdrRow.Orientation = 'Horizontal'; $hdrRow.Margin = [Thickness]::new(0, 0, 0, 11)
+    $icBox = [Border]::new(); $icBox.Width = 26; $icBox.Height = 26; $icBox.CornerRadius = [CornerRadius]::new(7)
+    $icBox.Background = Get-Brush '#0D2435'; $icBox.BorderBrush = Get-Brush '#173E59'; $icBox.BorderThickness = [Thickness]::new(1)
+    $icBox.Margin = [Thickness]::new(0, 0, 9, 0)
+    $icBox.Child = (New-VectorIcon $iconPath '#38D2F2' 13 1.7)
+    $ht = [TextBlock]::new(); $ht.Text = $titleText; $ht.Foreground = Get-Brush '#EAF7FC'; $ht.FontSize = 14.5; $ht.FontWeight = [FontWeights]::SemiBold; $ht.VerticalAlignment = 'Center'
+    [void]$hdrRow.Children.Add($icBox); [void]$hdrRow.Children.Add($ht)
+    [void]$sp.Children.Add($hdrRow)
 
     foreach ($r in $rows) {
-        $g = [Grid]::new(); $g.Margin = [Thickness]::new(0, 0, 0, 5)
-        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(135)
+        $g = [Grid]::new(); $g.Margin = [Thickness]::new(0, 0, 0, 6)
+        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(118)
         $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::new(1, [GridUnitType]::Star)
         [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
 
-        $k = [TextBlock]::new(); $k.Text = $r.K; $k.Foreground = Get-Brush '#7FA6BA'; $k.FontSize = 13.5
-        $v = [TextBlock]::new(); $v.Text = [string]$r.V; $v.Foreground = Get-Brush '#F0F9FC'; $v.FontSize = 13.5; $v.FontWeight = [FontWeights]::SemiBold; $v.TextWrapping = 'Wrap'
+        $k = [TextBlock]::new(); $k.Text = $r.K; $k.Foreground = Get-Brush '#698FA3'; $k.FontSize = 12.5
+        $v = [TextBlock]::new(); $v.Text = [string]$r.V; $v.Foreground = Get-Brush '#E8F6FC'; $v.FontSize = 12.5; $v.FontWeight = [FontWeights]::Medium; $v.TextWrapping = 'Wrap'
         [Grid]::SetColumn($v, 1)
         [void]$g.Children.Add($k); [void]$g.Children.Add($v)
         [void]$sp.Children.Add($g)
@@ -12939,50 +13255,90 @@ function Update-MyPcLiveUi {
     try {
         $lv = Get-MyPcLiveMetrics
         $ui = $script:MyPcLiveUi
+        $st = $script:MyPcStatic
 
-        # CPU
-        $cpuCol = if ($lv.CpuPct -ge 85) { '#FF5C7A' } elseif ($lv.CpuPct -ge 65) { '#FFB84D' } else { '#15B4D6' }
-        $cpuTempTxt = if ($null -ne $lv.CpuTempC) { "Temp: $($lv.CpuTempC) $([char]0x00B0)C" } else { "$($script:MyPcStatic.CpuCores)N / $($script:MyPcStatic.CpuThreads)H" }
-        $ui.Cpu.Big.Text = "$($lv.CpuPct)%"
-        $ui.Cpu.Big.Foreground = Get-Brush $cpuCol
-        $ui.Cpu.Sub.Text = "$cpuTempTxt  |  $($script:MyPcStatic.CpuMaxMHz) MHz"
-        Set-MyPcBarValue $ui.Cpu.Bar $lv.CpuPct $cpuCol
-
-        # GPU
-        if ($lv.GpuLive) {
-            $tVal = 0; [void][int]::TryParse($lv.GpuLive.TempC, [ref]$tVal)
-            $uVal = 0; [void][int]::TryParse($lv.GpuLive.UtilPct, [ref]$uVal)
-            $gpuCol = if ($tVal -ge 78) { '#FF5C7A' } elseif ($tVal -ge 65) { '#FFB84D' } else { '#3DDC97' }
-            $ui.Gpu.Big.Text = "$($lv.GpuLive.TempC) $([char]0x00B0)C"
-            $ui.Gpu.Big.Foreground = Get-Brush $gpuCol
-            $fanTxt = if ($lv.GpuLive.FanPct) { "  |  Fan $($lv.GpuLive.FanPct)%" } else { '' }
-            $ui.Gpu.Sub.Text = "Uso: $($lv.GpuLive.UtilPct)%  |  VRAM: $($lv.GpuLive.MemUsed)/$($lv.GpuLive.MemTotal) MB$fanTxt"
-            Set-MyPcBarValue $ui.Gpu.Bar $uVal $gpuCol
-        } else {
-            $ui.Gpu.Big.Text = if ($script:MyPcStatic.GpuVramGB) { $script:MyPcStatic.GpuVramGB } else { 'Activa' }
-            $ui.Gpu.Big.Foreground = Get-Brush '#3DDC97'
-            $ui.Gpu.Sub.Text = "Driver $($script:MyPcStatic.GpuDriver)"
+        # Subtitulo en vivo CPU
+        if ($ui.CpuSub) {
+            $tempPart = if ($null -ne $lv.CpuTempC) { " $([char]0x00B7) $($lv.CpuTempC) $([char]0x00B0)C" } else { '' }
+            $ui.CpuSub.Text = "$($st.CpuName) $([char]0x00B7) Uso $($lv.CpuPct)%$tempPart"
         }
 
-        # RAM
-        $ramCol = if ($lv.RamPct -ge 85) { '#FF5C7A' } elseif ($lv.RamPct -ge 70) { '#FFB84D' } else { '#15B4D6' }
-        $ui.Ram.Big.Text = "$($lv.RamUsedGB) / $($script:MyPcStatic.RamTotalGB) GB"
-        $ui.Ram.Big.Foreground = Get-Brush $ramCol
-        $spd = if ($script:MyPcStatic.RamSpeed) { "  |  $($script:MyPcStatic.RamSpeed)" } else { '' }
-        $ui.Ram.Sub.Text = "En uso: $($lv.RamPct)%  |  Libre: $($lv.RamFreeGB) GB$spd"
-        Set-MyPcBarValue $ui.Ram.Bar $lv.RamPct $ramCol
+        # Subtitulo en vivo GPU
+        if ($ui.GpuSub) {
+            if ($lv.GpuLive) {
+                $ui.GpuSub.Text = "$($st.GpuName) $([char]0x00B7) $($lv.GpuLive.TempC) $([char]0x00B0)C ($([string]$lv.GpuLive.UtilPct)%)"
+            } else {
+                $vram = if ($st.GpuVramGB) { " $([char]0x00B7) $($st.GpuVramGB)" } else { '' }
+                $ui.GpuSub.Text = "$($st.GpuName)$vram"
+            }
+        }
 
-        # Estado sistema / GameEngine
-        $geCol = if ($lv.GeRunning) { '#3DDC97' } else { '#FFB84D' }
-        $ui.Sys.Big.Text = $lv.GeState
-        $ui.Sys.Big.Foreground = Get-Brush $geCol
-        $ui.Sys.Sub.Text = "Timer: $($lv.TimerMs) ms  |  Procesos: $($lv.Procs)`nPlan: $($lv.PowerPlan)"
+        # Subtitulo en vivo RAM
+        if ($ui.RamSub) {
+            $modTxt = if ($st.RamSticks) { "$($st.RamSticks) $([char]0x00B7) " } else { '' }
+            $ui.RamSub.Text = "$($st.RamTotalGB) GB $([char]0x00B7) ${modTxt}En uso $($lv.RamUsedGB) GB ($($lv.RamPct)%)"
+        }
 
-        # Banner uptime
-        if ($ui.Uptime) {
-            $ui.Uptime.Text = "$($script:MyPcStatic.ComputerName)  |  $($script:MyPcStatic.OsName) $($script:MyPcStatic.OsVersion)  |  Encendida hace: $($lv.Uptime)"
+        # Cajas en vivo del Plan Recomendado (Timer + GameEngine)
+        if ($ui.TimerVal) {
+            $ui.TimerVal.Text = "$($lv.TimerMs) ms"
+            $ui.TimerVal.Foreground = Get-Brush $(if ($lv.TimerMs -le 0.6) { '#4CE0FF' } elseif ($lv.TimerMs -le 1.05) { '#7FE0F2' } else { '#FFB84D' })
+        }
+        if ($ui.ProcsVal) {
+            $ui.ProcsVal.Text = "$($lv.Procs) procesos en ejecucion"
+        }
+        if ($ui.GeVal) {
+            $ui.GeVal.Text = $(if ($lv.GeRunning) { 'Activo' } elseif (Test-Path $script:GeExe) { 'Detenido' } else { 'Inactivo' })
+            $ui.GeVal.Foreground = Get-Brush $(if ($lv.GeRunning) { '#3DDC97' } else { '#FFB84D' })
+        }
+        if ($ui.PlanVal) {
+            $ui.PlanVal.Text = "Plan: $($lv.PowerPlan)"
+        }
+        if ($ui.UptimeTb) {
+            $ui.UptimeTb.Text = "Encendida: $($lv.Uptime)"
         }
     } catch { }
+}
+
+function New-ComponentScoreCell([string]$label, [string]$subText, [int]$score) {
+    $sp = [StackPanel]::new()
+    $lbl = [TextBlock]::new()
+    $lbl.Text = $label
+    $lbl.Foreground = Get-Brush '#C7E2F0'
+    $lbl.FontSize = 11
+    $lbl.FontWeight = [FontWeights]::Bold
+    [void]$sp.Children.Add($lbl)
+
+    $row = [Grid]::new(); $row.Margin = [Thickness]::new(0, 3, 0, 0)
+    $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::Auto
+    [void]$row.ColumnDefinitions.Add($c0); [void]$row.ColumnDefinitions.Add($c1)
+
+    $sub = [TextBlock]::new()
+    $sub.Text = $subText
+    $sub.Foreground = Get-Brush '#6C92A6'
+    $sub.FontSize = 12
+    $sub.TextTrimming = 'CharacterEllipsis'
+    $sub.ToolTip = $subText
+    $sub.VerticalAlignment = 'Bottom'
+    $sub.Margin = [Thickness]::new(0, 0, 10, 0)
+    [void]$row.Children.Add($sub)
+
+    $scWrap = [TextBlock]::new(); $scWrap.VerticalAlignment = 'Bottom'
+    $rBig = [System.Windows.Documents.Run]::new("$score")
+    $rBig.Foreground = Get-Brush '#F2FBFF'; $rBig.FontSize = 15.5; $rBig.FontWeight = [FontWeights]::Bold
+    $rMax = [System.Windows.Documents.Run]::new('/100')
+    $rMax.Foreground = Get-Brush '#54788C'; $rMax.FontSize = 11
+    [void]$scWrap.Inlines.Add($rBig); [void]$scWrap.Inlines.Add($rMax)
+    [Grid]::SetColumn($scWrap, 1)
+    [void]$row.Children.Add($scWrap)
+    [void]$sp.Children.Add($row)
+
+    $barCol = $(if ($score -ge 75) { '#29C5E8' } elseif ($score -ge 55) { '#15B4D6' } else { '#FFB84D' })
+    $bar = New-MyPcProgressBar $score $barCol 5
+    [void]$sp.Children.Add($bar.Root)
+
+    return [pscustomobject]@{ Root = $sp; Sub = $sub; Bar = $bar }
 }
 
 function Show-MyPcPageCore([bool]$forceRefresh = $false) {
@@ -12990,44 +13346,262 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
     $script:MyPcLiveUi = $null
 
     $info = Get-MyPcStaticInfo $forceRefresh
-    $lv = Get-MyPcLiveMetrics
+    $lv   = Get-MyPcLiveMetrics
+    $prof = Get-MyPcHardwareProfile $info
 
-    # 1. Banner introductorio de bienvenida + accesos rapidos
-    $hero = [Border]::new()
-    $hero.Background = Get-Brush '#071B27'
-    $hero.BorderBrush = Get-Brush '#0E97B6'
-    $hero.BorderThickness = [Thickness]::new(1.3)
-    $hero.CornerRadius = [CornerRadius]::new(12)
-    $hero.Padding = [Thickness]::new(20, 15, 20, 15)
-    $hero.Margin = [Thickness]::new(0, 0, 0, 14)
+    # ================================================================
+    # FILA 1: Bento Hero Asimetrico (Diagnostico izquierda + Plan derecha)
+    # ================================================================
+    $heroGrid = [Grid]::new(); $heroGrid.Margin = [Thickness]::new(0, 0, 0, 14)
+    $hCol0 = [ColumnDefinition]::new(); $hCol0.Width = [GridLength]::new(1.62, [GridUnitType]::Star)
+    $hCol1 = [ColumnDefinition]::new(); $hCol1.Width = [GridLength]::new(14)
+    $hCol2 = [ColumnDefinition]::new(); $hCol2.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    [void]$heroGrid.ColumnDefinitions.Add($hCol0); [void]$heroGrid.ColumnDefinitions.Add($hCol1); [void]$heroGrid.ColumnDefinitions.Add($hCol2)
 
-    $hg = [Grid]::new()
-    $hc0 = [ColumnDefinition]::new(); $hc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
-    $hc1 = [ColumnDefinition]::new(); $hc1.Width = [GridLength]::Auto
-    [void]$hg.ColumnDefinitions.Add($hc0); [void]$hg.ColumnDefinitions.Add($hc1)
+    # --- Tarjeta Izquierda: DIAGNOSTICO ---
+    $diagCard = [Border]::new()
+    $diagCard.Background = Get-Brush '#0A131C'
+    $diagCard.BorderBrush = Get-Brush '#132838'
+    $diagCard.BorderThickness = [Thickness]::new(1)
+    $diagCard.CornerRadius = [CornerRadius]::new(16)
+    $diagCard.Padding = [Thickness]::new(24, 22, 24, 18)
+    $diagSp = [StackPanel]::new()
 
-    $hLeft = [StackPanel]::new(); $hLeft.VerticalAlignment = 'Center'
-    $hTitle = [TextBlock]::new()
-    $hTitle.Text = "Hola, $($info.UserName) - Resumen de tu PC"
-    $hTitle.Foreground = Get-Brush '#F0F9FC'
-    $hTitle.FontSize = 20
-    $hTitle.FontWeight = [FontWeights]::Bold
+    $topDiag = [Grid]::new()
+    $td0 = [ColumnDefinition]::new(); $td0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $td1 = [ColumnDefinition]::new(); $td1.Width = [GridLength]::Auto
+    [void]$topDiag.ColumnDefinitions.Add($td0); [void]$topDiag.ColumnDefinitions.Add($td1)
 
-    $hSub = [TextBlock]::new()
-    $hSub.Text = "$($info.ComputerName)  |  $($info.OsName) $($info.OsVersion)  |  Encendida hace: $($lv.Uptime)"
-    $hSub.Foreground = Get-Brush '#8CC7DB'
-    $hSub.FontSize = 13.5
-    $hSub.Margin = [Thickness]::new(0, 4, 0, 0)
-    [void]$hLeft.Children.Add($hTitle); [void]$hLeft.Children.Add($hSub)
-    [void]$hg.Children.Add($hLeft)
+    $dLeft = [StackPanel]::new(); $dLeft.Margin = [Thickness]::new(0, 0, 18, 0)
+    $ovRow = [StackPanel]::new(); $ovRow.Orientation = 'Horizontal'; $ovRow.Margin = [Thickness]::new(0, 0, 0, 8)
+    $ovDot = [System.Windows.Shapes.Ellipse]::new(); $ovDot.Width = 7; $ovDot.Height = 7; $ovDot.Fill = Get-Brush '#38D2F2'; $ovDot.VerticalAlignment = 'Center'; $ovDot.Margin = [Thickness]::new(0, 0, 7, 0)
+    $ovTxt = [TextBlock]::new(); $ovTxt.Text = 'DIAGNOSTICO PC OPTIMIZER'; $ovTxt.FontSize = 11; $ovTxt.FontWeight = [FontWeights]::Bold; $ovTxt.Foreground = Get-Brush '#6E95AA'
+    [void]$ovRow.Children.Add($ovDot); [void]$ovRow.Children.Add($ovTxt)
+    [void]$dLeft.Children.Add($ovRow)
 
-    $hBtns = [StackPanel]::new(); $hBtns.Orientation = 'Horizontal'; $hBtns.VerticalAlignment = 'Center'
+    $tierTb = [TextBlock]::new(); $tierTb.TextWrapping = 'Wrap'
+    $rTier = [System.Windows.Documents.Run]::new($prof.Tier)
+    $rTier.FontSize = 29; $rTier.FontWeight = [FontWeights]::Bold; $rTier.Foreground = Get-Brush '#4CE0FF'
+    $rSuf = [System.Windows.Documents.Run]::new('  ' + $prof.Suffix)
+    $rSuf.FontSize = 17; $rSuf.Foreground = Get-Brush '#6F95AA'
+    [void]$tierTb.Inlines.Add($rTier); [void]$tierTb.Inlines.Add($rSuf)
+    [void]$dLeft.Children.Add($tierTb)
 
-    $bRef = [Button]::new(); $bRef.Content = 'Actualizar'; $bRef.Style = $script:Window.FindResource('BtnAccent'); $bRef.Margin = [Thickness]::new(0, 0, 8, 0)
-    $bRef.Add_Click({ Show-MyPcPage $true; Log 'Informacion de Mi PC actualizada.' })
+    $sumTb = [TextBlock]::new()
+    $sumTb.Text = $prof.Summary
+    $sumTb.Foreground = Get-Brush '#B5D2E2'
+    $sumTb.FontSize = 13
+    $sumTb.LineHeight = 19
+    $sumTb.TextWrapping = 'Wrap'
+    $sumTb.Margin = [Thickness]::new(0, 8, 0, 12)
+    [void]$dLeft.Children.Add($sumTb)
 
-    $bCopy = [Button]::new(); $bCopy.Content = 'Copiar specs'; $bCopy.Style = $script:Window.FindResource('Btn'); $bCopy.Margin = [Thickness]::new(0, 0, 8, 0)
-    $bCopy.Add_Click({
+    $pillsWrap = [WrapPanel]::new()
+    $pTier = New-PillBadge $prof.Tier '#5CE1FF' '#0C273A' '#1A4E70' 11.5
+    $pTier.Margin = [Thickness]::new(0, 0, 7, 5)
+    [void]$pillsWrap.Children.Add($pTier)
+
+    $osShort = ("$($info.OsName) $($info.OsVersion)" -replace 'Microsoft\s+', '').Trim()
+    $pOs = New-PillBadge $osShort '#B9D6E6' '#0E1A26' '#172E40' 11.5
+    $pOs.Margin = [Thickness]::new(0, 0, 7, 5)
+    [void]$pillsWrap.Children.Add($pOs)
+
+    $hwChipTxt = if ($info.GpuVramGB) { "$($info.GpuVramGB) VRAM" } else { "$($info.CpuCores) nucleos" }
+    $pVram = New-PillBadge $hwChipTxt '#B9D6E6' '#0E1A26' '#172E40' 11.5
+    $pVram.Margin = [Thickness]::new(0, 0, 7, 5)
+    [void]$pillsWrap.Children.Add($pVram)
+
+    $pUp = New-PillBadge "Encendida: $($lv.Uptime)" '#8FB3C7' '#0E1A26' '#172E40' 11.5
+    $pUp.Margin = [Thickness]::new(0, 0, 0, 5)
+    [void]$pillsWrap.Children.Add($pUp)
+    [void]$dLeft.Children.Add($pillsWrap)
+    [void]$topDiag.Children.Add($dLeft)
+
+    # Anillo circular de puntuacion (derecha)
+    $ringBox = [Grid]::new(); $ringBox.Width = 112; $ringBox.Height = 112; $ringBox.VerticalAlignment = 'Top'; $ringBox.Margin = [Thickness]::new(4, 2, 0, 0)
+    $rTrack = [System.Windows.Shapes.Ellipse]::new(); $rTrack.Width = 100; $rTrack.Height = 100
+    $rTrack.Stroke = Get-Brush '#112738'; $rTrack.StrokeThickness = 8.5
+    $rArc = [System.Windows.Shapes.Path]::new(); $rArc.Width = 100; $rArc.Height = 100
+    $rArc.Stroke = Get-Brush '#38D2F2'; $rArc.StrokeThickness = 8.5
+    $rArc.StrokeStartLineCap = 'Round'; $rArc.StrokeEndLineCap = 'Round'
+    $rArc.SetResourceReference([UIElement]::EffectProperty, 'GlowM')
+    Set-RingArc $rArc ($prof.Overall / 100.0)
+    $rCenter = [StackPanel]::new(); $rCenter.VerticalAlignment = 'Center'; $rCenter.HorizontalAlignment = 'Center'
+    $rBigNum = [TextBlock]::new(); $rBigNum.Text = "$($prof.Overall)"; $rBigNum.FontSize = 27; $rBigNum.FontWeight = [FontWeights]::Bold; $rBigNum.Foreground = Get-Brush '#F4FCFF'; $rBigNum.HorizontalAlignment = 'Center'
+    $rDenom  = [TextBlock]::new(); $rDenom.Text = '/ 100'; $rDenom.FontSize = 11; $rDenom.Foreground = Get-Brush '#668BA0'; $rDenom.HorizontalAlignment = 'Center'; $rDenom.Margin = [Thickness]::new(0, -2, 0, 0)
+    [void]$rCenter.Children.Add($rBigNum); [void]$rCenter.Children.Add($rDenom)
+    foreach ($el in $rTrack, $rArc, $rCenter) { [void]$ringBox.Children.Add($el) }
+    [Grid]::SetColumn($ringBox, 1); [void]$topDiag.Children.Add($ringBox)
+    [void]$diagSp.Children.Add($topDiag)
+
+    # Grilla 2x2 de componentes (GPU, CPU, RAM, ALMACENAMIENTO)
+    $comp2x2 = [Grid]::new(); $comp2x2.Margin = [Thickness]::new(0, 18, 0, 16)
+    $cg0 = [ColumnDefinition]::new(); $cg0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $cg1 = [ColumnDefinition]::new(); $cg1.Width = [GridLength]::new(24)
+    $cg2 = [ColumnDefinition]::new(); $cg2.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    [void]$comp2x2.ColumnDefinitions.Add($cg0); [void]$comp2x2.ColumnDefinitions.Add($cg1); [void]$comp2x2.ColumnDefinitions.Add($cg2)
+    [void]$comp2x2.RowDefinitions.Add([RowDefinition]::new())
+    $rgGap = [RowDefinition]::new(); $rgGap.Height = [GridLength]::new(14); [void]$comp2x2.RowDefinitions.Add($rgGap)
+    [void]$comp2x2.RowDefinitions.Add([RowDefinition]::new())
+
+    $gpuSubInit = if ($lv.GpuLive) { "$($info.GpuName) $([char]0x00B7) $($lv.GpuLive.TempC) $([char]0x00B0)C ($($lv.GpuLive.UtilPct)%)" } else { "$($info.GpuName)" }
+    $cellGpu = New-ComponentScoreCell 'GPU' $gpuSubInit $prof.GpuScore
+    [Grid]::SetColumn($cellGpu.Root, 0); [Grid]::SetRow($cellGpu.Root, 0); [void]$comp2x2.Children.Add($cellGpu.Root)
+
+    $cellCpu = New-ComponentScoreCell 'CPU' "$($info.CpuName) $([char]0x00B7) Uso $($lv.CpuPct)%" $prof.CpuScore
+    [Grid]::SetColumn($cellCpu.Root, 2); [Grid]::SetRow($cellCpu.Root, 0); [void]$comp2x2.Children.Add($cellCpu.Root)
+
+    $ramModTxt = if ($info.RamSticks) { "$($info.RamSticks) $([char]0x00B7) " } else { '' }
+    $cellRam = New-ComponentScoreCell 'RAM' "$($info.RamTotalGB) GB $([char]0x00B7) ${ramModTxt}En uso $($lv.RamUsedGB) GB ($($lv.RamPct)%)" $prof.RamScore
+    [Grid]::SetColumn($cellRam.Root, 0); [Grid]::SetRow($cellRam.Root, 2); [void]$comp2x2.Children.Add($cellRam.Root)
+
+    $firstDisk = $info.PhysDisks | Select-Object -First 1
+    $firstVol  = $info.Volumes | Select-Object -First 1
+    $diskDesc  = if ($firstDisk -and $firstVol) { "$($firstDisk.Media) $([char]0x00B7) $($firstVol.FreeGB) GB libres en $($firstVol.Drive)" } elseif ($firstDisk) { "$($firstDisk.Media) $([char]0x00B7) $($firstDisk.SizeGB) GB" } else { 'Unidad principal activa' }
+    $cellDisk = New-ComponentScoreCell 'ALMACENAMIENTO' $diskDesc $prof.DiskScore
+    [Grid]::SetColumn($cellDisk.Root, 2); [Grid]::SetRow($cellDisk.Root, 2); [void]$comp2x2.Children.Add($cellDisk.Root)
+    [void]$diagSp.Children.Add($comp2x2)
+
+    # Consejo inferior contextual (estilo NEXA)
+    $tipBorder = [Border]::new()
+    $tipBorder.BorderBrush = Get-Brush '#122636'
+    $tipBorder.BorderThickness = [Thickness]::new(0, 1, 0, 0)
+    $tipBorder.Padding = [Thickness]::new(0, 12, 0, 0)
+    $tipGrid = [Grid]::new()
+    $tg0 = [ColumnDefinition]::new(); $tg0.Width = [GridLength]::Auto
+    $tg1 = [ColumnDefinition]::new(); $tg1.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    [void]$tipGrid.ColumnDefinitions.Add($tg0); [void]$tipGrid.ColumnDefinitions.Add($tg1)
+
+    $tipText = if ($prof.SingleStick) {
+        "Detectamos un solo modulo de RAM ($($info.RamSticks)): sumar otro modulo igual activaria Dual Channel y mejoraria los FPS en juegos competitivos."
+    } elseif (-not $lv.GeRunning) {
+        'GameEngine esta inactivo: instalalo o inicialo para priorizar tus juegos al instante y limitar apps abiertas en segundo plano.'
+    } elseif ($lv.TimerMs -gt 0.65) {
+        "El timer actual del sistema esta en $($lv.TimerMs) ms: con GameEngine activo baja a 0.5 ms automaticamente al abrir cualquier juego."
+    } else {
+        'Memoria, almacenamiento y motor en estado optimo. Recorda limpiar archivos temporales periodicamente para sostener la fluidez.'
+    }
+    $tipColor = if ($prof.SingleStick -or -not $lv.GeRunning) { '#FFB84D' } else { '#38D2F2' }
+    $tipIcon = New-VectorIcon 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M12,16 V12 M12,8 H12.01' $tipColor 15 1.8
+    $tipIcon.Margin = [Thickness]::new(0, 2, 10, 0); $tipIcon.VerticalAlignment = 'Top'
+    $tipTb = [TextBlock]::new(); $tipTb.Text = $tipText; $tipTb.Foreground = Get-Brush '#B6D2E2'; $tipTb.FontSize = 12.5; $tipTb.TextWrapping = 'Wrap'; $tipTb.LineHeight = 18
+    [Grid]::SetColumn($tipTb, 1)
+    [void]$tipGrid.Children.Add($tipIcon); [void]$tipGrid.Children.Add($tipTb)
+    $tipBorder.Child = $tipGrid
+    [void]$diagSp.Children.Add($tipBorder)
+
+    $diagCard.Child = $diagSp
+    [Grid]::SetColumn($diagCard, 0)
+    [void]$heroGrid.Children.Add($diagCard)
+
+    # --- Tarjeta Derecha: PLAN RECOMENDADO PARA TU PC ---
+    $planCard = [Border]::new()
+    $planGrad = [LinearGradientBrush]::new([System.Windows.Point]::new(1, 0), [System.Windows.Point]::new(0, 1))
+    [void]$planGrad.GradientStops.Add([GradientStop]::new([ColorConverter]::ConvertFromString('#0E2333'), 0.0))
+    [void]$planGrad.GradientStops.Add([GradientStop]::new([ColorConverter]::ConvertFromString('#0A131C'), 0.58))
+    $planCard.Background = $planGrad
+    $planCard.BorderBrush = Get-Brush '#183B52'
+    $planCard.BorderThickness = [Thickness]::new(1)
+    $planCard.CornerRadius = [CornerRadius]::new(16)
+    $planCard.Padding = [Thickness]::new(22, 22, 22, 20)
+
+    $planDock = [DockPanel]::new()
+    $ctaBtn = [Button]::new()
+    $ctaBtn.Content = "Preparar plan recomendado  $([char]0x2192)"
+    $ctaBtn.Style = $script:Window.FindResource('BtnAccent')
+    $ctaBtn.FontSize = 13.5
+    $ctaBtn.Padding = [Thickness]::new(16, 11, 16, 11)
+    $ctaBtn.HorizontalAlignment = 'Stretch'
+    $ctaBtn.Add_Click({ Invoke-AllRecommendedPlan })
+    [DockPanel]::SetDock($ctaBtn, 'Bottom')
+    [void]$planDock.Children.Add($ctaBtn)
+
+    $planSp = [StackPanel]::new()
+    $pOv = [TextBlock]::new(); $pOv.Text = 'PLAN RECOMENDADO PARA TU PC'; $pOv.FontSize = 10.5; $pOv.FontWeight = [FontWeights]::Bold; $pOv.Foreground = Get-Brush '#6E95AA'; $pOv.Margin = [Thickness]::new(0, 0, 0, 12)
+    [void]$planSp.Children.Add($pOv)
+
+    $pHead = [Grid]::new()
+    $ph0 = [ColumnDefinition]::new(); $ph0.Width = [GridLength]::Auto
+    $ph1 = [ColumnDefinition]::new(); $ph1.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    [void]$pHead.ColumnDefinitions.Add($ph0); [void]$pHead.ColumnDefinitions.Add($ph1)
+
+    $pBadge = [Border]::new(); $pBadge.Width = 42; $pBadge.Height = 42; $pBadge.CornerRadius = [CornerRadius]::new(11)
+    $pBadge.Background = Get-Brush '#11334A'; $pBadge.BorderBrush = Get-Brush '#1F5A7E'; $pBadge.BorderThickness = [Thickness]::new(1)
+    $pBadge.Margin = [Thickness]::new(0, 0, 13, 0); $pBadge.VerticalAlignment = 'Center'
+    $pBadge.Child = (New-VectorIcon 'M4.5,16.5 C3,18 3,21 3,21 C3,21 6,21 7.5,19.5 C8.3,18.7 8.3,17.3 7.5,16.5 C6.7,15.7 5.3,15.7 4.5,16.5 Z M12,15 L9,12 C10.5,7.5 14.5,4 20,3 C19,8.5 15.5,12.5 12,15 Z M9,12 L5,11 L7,8.5 L10.5,9.5 M12,15 L13,19 L15.5,17 L14.5,13.5' '#4CE0FF' 19 1.75)
+    [void]$pHead.Children.Add($pBadge)
+
+    $pTitSp = [StackPanel]::new(); $pTitSp.VerticalAlignment = 'Center'
+    $pTit = [TextBlock]::new(); $pTit.Text = 'FPS Competitivo'; $pTit.FontSize = 20; $pTit.FontWeight = [FontWeights]::Bold; $pTit.Foreground = Get-Brush '#F4FCFF'
+    $pSub = [TextBlock]::new(); $pSub.Text = 'Maximo rendimiento'; $pSub.FontSize = 12.5; $pSub.FontWeight = [FontWeights]::SemiBold; $pSub.Foreground = Get-Brush '#38D2F2'; $pSub.Margin = [Thickness]::new(0, 1, 0, 0)
+    [void]$pTitSp.Children.Add($pTit); [void]$pTitSp.Children.Add($pSub)
+    [Grid]::SetColumn($pTitSp, 1); [void]$pHead.Children.Add($pTitSp)
+    [void]$planSp.Children.Add($pHead)
+
+    $pDesc = [TextBlock]::new()
+    $pDesc.Text = 'Empuja cada recurso hacia el juego: menos carga en segundo plano, menor latencia de red/input y toda la CPU/GPU disponible.'
+    $pDesc.Foreground = Get-Brush '#90B3C6'; $pDesc.FontSize = 12.5; $pDesc.LineHeight = 18.5; $pDesc.TextWrapping = 'Wrap'; $pDesc.Margin = [Thickness]::new(0, 13, 0, 14)
+    [void]$planSp.Children.Add($pDesc)
+
+    # 2 subtarjetas de metricas en vivo (Timer + GameEngine)
+    $mGrid = [Grid]::new()
+    $mc0 = [ColumnDefinition]::new(); $mc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $mc1 = [ColumnDefinition]::new(); $mc1.Width = [GridLength]::new(10)
+    $mc2 = [ColumnDefinition]::new(); $mc2.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    [void]$mGrid.ColumnDefinitions.Add($mc0); [void]$mGrid.ColumnDefinitions.Add($mc1); [void]$mGrid.ColumnDefinitions.Add($mc2)
+
+    $mBox1 = [Border]::new(); $mBox1.Background = Get-Brush '#070F17'; $mBox1.BorderBrush = Get-Brush '#122737'; $mBox1.BorderThickness = [Thickness]::new(1); $mBox1.CornerRadius = [CornerRadius]::new(11); $mBox1.Padding = [Thickness]::new(13, 11, 13, 11)
+    $mSp1 = [StackPanel]::new()
+    $mLbl1 = [TextBlock]::new(); $mLbl1.Text = 'LATENCIA TIMER'; $mLbl1.FontSize = 10; $mLbl1.FontWeight = [FontWeights]::Bold; $mLbl1.Foreground = Get-Brush '#678CA1'
+    $mVal1 = [TextBlock]::new(); $mVal1.Text = "$($lv.TimerMs) ms"; $mVal1.FontSize = 20; $mVal1.FontWeight = [FontWeights]::Bold; $mVal1.Foreground = Get-Brush '#4CE0FF'; $mVal1.Margin = [Thickness]::new(0, 4, 0, 2)
+    $mCap1 = [TextBlock]::new(); $mCap1.Text = "$($lv.Procs) procesos en ejecucion"; $mCap1.FontSize = 11; $mCap1.Foreground = Get-Brush '#698FA4'; $mCap1.TextTrimming = 'CharacterEllipsis'
+    [void]$mSp1.Children.Add($mLbl1); [void]$mSp1.Children.Add($mVal1); [void]$mSp1.Children.Add($mCap1)
+    $mBox1.Child = $mSp1; [Grid]::SetColumn($mBox1, 0); [void]$mGrid.Children.Add($mBox1)
+
+    $mBox2 = [Border]::new(); $mBox2.Background = Get-Brush '#070F17'; $mBox2.BorderBrush = Get-Brush '#122737'; $mBox2.BorderThickness = [Thickness]::new(1); $mBox2.CornerRadius = [CornerRadius]::new(11); $mBox2.Padding = [Thickness]::new(13, 11, 13, 11)
+    $mSp2 = [StackPanel]::new()
+    $mLbl2 = [TextBlock]::new(); $mLbl2.Text = 'GAMEENGINE'; $mLbl2.FontSize = 10; $mLbl2.FontWeight = [FontWeights]::Bold; $mLbl2.Foreground = Get-Brush '#678CA1'
+    $geShort = $(if ($lv.GeRunning) { 'Activo' } elseif (Test-Path $script:GeExe) { 'Detenido' } else { 'Inactivo' })
+    $mVal2 = [TextBlock]::new(); $mVal2.Text = $geShort; $mVal2.FontSize = 20; $mVal2.FontWeight = [FontWeights]::Bold; $mVal2.Foreground = Get-Brush $(if ($lv.GeRunning) { '#3DDC97' } else { '#FFB84D' }); $mVal2.Margin = [Thickness]::new(0, 4, 0, 2)
+    $mCap2 = [TextBlock]::new(); $mCap2.Text = "Plan: $($lv.PowerPlan)"; $mCap2.FontSize = 11; $mCap2.Foreground = Get-Brush '#698FA4'; $mCap2.TextTrimming = 'CharacterEllipsis'; $mCap2.ToolTip = $lv.PowerPlan
+    [void]$mSp2.Children.Add($mLbl2); [void]$mSp2.Children.Add($mVal2); [void]$mSp2.Children.Add($mCap2)
+    $mBox2.Child = $mSp2; [Grid]::SetColumn($mBox2, 2); [void]$mGrid.Children.Add($mBox2)
+    [void]$planSp.Children.Add($mGrid)
+
+    # Franja de estado de recomendados pendientes
+    $pendStrip = [Border]::new(); $pendStrip.Background = Get-Brush '#071018'; $pendStrip.BorderBrush = Get-Brush '#122737'; $pendStrip.BorderThickness = [Thickness]::new(1)
+    $pendStrip.CornerRadius = [CornerRadius]::new(9); $pendStrip.Padding = [Thickness]::new(11, 8, 11, 8); $pendStrip.Margin = [Thickness]::new(0, 10, 0, 12)
+    $pendRow = [StackPanel]::new(); $pendRow.Orientation = 'Horizontal'
+    $pendIcon = New-VectorIcon 'M3,17 L9,11 L13,15 L21,7 M15,7 H21 V13' '#FFB84D' 14 1.8
+    $pendIcon.Margin = [Thickness]::new(0, 0, 8, 0)
+    $pendTb = [TextBlock]::new(); $pendTb.Text = 'Analizando ajustes recomendados...'; $pendTb.FontSize = 12; $pendTb.Foreground = Get-Brush '#BDD8E7'; $pendTb.VerticalAlignment = 'Center'
+    [void]$pendRow.Children.Add($pendIcon); [void]$pendRow.Children.Add($pendTb)
+    $pendStrip.Child = $pendRow
+    [void]$planSp.Children.Add($pendStrip)
+
+    [void]$planDock.Children.Add($planSp)
+    $planCard.Child = $planDock
+    [Grid]::SetColumn($planCard, 2)
+    [void]$heroGrid.Children.Add($planCard)
+    [void]$script:ui_cards.Children.Add($heroGrid)
+
+    # ================================================================
+    # FILA 2: 3 Tarjetas Bento (Cuello de botella | Ajustes activos | Copia y herramientas)
+    # ================================================================
+    $midGrid = [Grid]::new(); $midGrid.Margin = [Thickness]::new(0, 0, 0, 14)
+    $mg0 = [ColumnDefinition]::new(); $mg0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $mg1 = [ColumnDefinition]::new(); $mg1.Width = [GridLength]::new(14)
+    $mg2 = [ColumnDefinition]::new(); $mg2.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $mg3 = [ColumnDefinition]::new(); $mg3.Width = [GridLength]::new(14)
+    $mg4 = [ColumnDefinition]::new(); $mg4.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    foreach ($cd in $mg0, $mg1, $mg2, $mg3, $mg4) { [void]$midGrid.ColumnDefinitions.Add($cd) }
+
+    # --- Bento 1: CUELLO DE BOTELLA ---
+    $b1 = [Border]::new(); $b1.Background = Get-Brush '#0A131C'; $b1.BorderBrush = Get-Brush '#132838'; $b1.BorderThickness = [Thickness]::new(1); $b1.CornerRadius = [CornerRadius]::new(15); $b1.Padding = [Thickness]::new(20, 18, 20, 16)
+    $b1Dock = [DockPanel]::new()
+    $b1Links = [StackPanel]::new(); $b1Links.Orientation = 'Horizontal'; $b1Links.Margin = [Thickness]::new(0, 12, 0, 0)
+    $lnkCopy = [Button]::new(); $lnkCopy.Content = "Copiar specs $([char]0x2192)"; $lnkCopy.Style = $script:Window.FindResource('BtnLink'); $lnkCopy.Margin = [Thickness]::new(0, 0, 16, 0)
+    $lnkCopy.Add_Click({
         $i = $script:MyPcStatic
         $disksTxt = ($i.PhysDisks | ForEach-Object { "$($_.Name) ($($_.SizeGB) GB $($_.Media))" }) -join '; '
         $txt = @(
@@ -13041,63 +13615,117 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
             "Sistema: $($i.OsName) $($i.OsVersion) (Build $($i.OsBuild))",
             "Red: $($i.NetName) | $($i.NetSpeed) | IP $($i.NetIp)"
         ) -join "`r`n"
-        try { [System.Windows.Clipboard]::SetText($txt); Log 'Resumen de specs copiado al portapapeles.' } catch { Log 'No se pudo copiar al portapapeles.' }
+        try { [System.Windows.Clipboard]::SetText($txt); Log 'Resumen de specs copiado al portapapeles.'; Show-Toast 'Specs copiadas al portapapeles' 'info' } catch { Log 'No se pudo copiar al portapapeles.' }
     })
+    $lnkTask = [Button]::new(); $lnkTask.Content = "Admin. tareas $([char]0x2192)"; $lnkTask.Style = $script:Window.FindResource('BtnLink')
+    $lnkTask.Add_Click({ Start-Process 'taskmgr.exe' })
+    [void]$b1Links.Children.Add($lnkCopy); [void]$b1Links.Children.Add($lnkTask)
+    [DockPanel]::SetDock($b1Links, 'Bottom'); [void]$b1Dock.Children.Add($b1Links)
 
-    $bTask = [Button]::new(); $bTask.Content = 'Admin. tareas'; $bTask.Style = $script:Window.FindResource('Btn'); $bTask.Margin = [Thickness]::new(0, 0, 8, 0)
-    $bTask.Add_Click({ Start-Process 'taskmgr.exe' })
+    $b1Sp = [StackPanel]::new()
+    $b1Top = [Grid]::new(); $b1Top.Margin = [Thickness]::new(0, 0, 0, 10)
+    [void]$b1Top.ColumnDefinitions.Add([ColumnDefinition]::new())
+    $b1c1 = [ColumnDefinition]::new(); $b1c1.Width = [GridLength]::Auto; [void]$b1Top.ColumnDefinitions.Add($b1c1)
+    $b1Ov = [TextBlock]::new(); $b1Ov.Text = 'CUELLO DE BOTELLA'; $b1Ov.FontSize = 10.5; $b1Ov.FontWeight = [FontWeights]::Bold; $b1Ov.Foreground = Get-Brush '#698FA3'; $b1Ov.VerticalAlignment = 'Center'
+    $b1Pill = if ($prof.BottleGood) { New-PillBadge $prof.BottleBadge '#3DDC97' '#09261E' '#144D3B' 11 } else { New-PillBadge $prof.BottleBadge '#FFB84D' '#241B0A' '#4D3813' 11 }
+    [Grid]::SetColumn($b1Pill, 1); [void]$b1Top.Children.Add($b1Ov); [void]$b1Top.Children.Add($b1Pill)
+    $b1Tit = [TextBlock]::new(); $b1Tit.Text = $prof.BottleTitle; $b1Tit.FontSize = 16.5; $b1Tit.FontWeight = [FontWeights]::Bold; $b1Tit.Foreground = Get-Brush '#F2FAFD'; $b1Tit.Margin = [Thickness]::new(0, 0, 0, 6)
+    $b1Desc = [TextBlock]::new(); $b1Desc.Text = $prof.BottleDesc; $b1Desc.FontSize = 12.5; $b1Desc.Foreground = Get-Brush '#7EA2B6'; $b1Desc.TextWrapping = 'Wrap'; $b1Desc.LineHeight = 18
+    [void]$b1Sp.Children.Add($b1Top); [void]$b1Sp.Children.Add($b1Tit); [void]$b1Sp.Children.Add($b1Desc)
+    [void]$b1Dock.Children.Add($b1Sp); $b1.Child = $b1Dock
+    [Grid]::SetColumn($b1, 0); [void]$midGrid.Children.Add($b1)
 
-    $bGe = [Button]::new(); $bGe.Content = 'Ir a GameEngine'; $bGe.Style = $script:Window.FindResource('Btn')
-    $bGe.Add_Click({
-        foreach ($ch in $script:ui_navPanel.Children) {
-            if ($ch -is [RadioButton] -and $ch.Tag -eq 'GameEngine') { $ch.IsChecked = $true; break }
-        }
-    })
+    # --- Bento 2: AJUSTES ACTIVOS ---
+    $b2 = [Border]::new(); $b2.Background = Get-Brush '#0A131C'; $b2.BorderBrush = Get-Brush '#132838'; $b2.BorderThickness = [Thickness]::new(1); $b2.CornerRadius = [CornerRadius]::new(15); $b2.Padding = [Thickness]::new(20, 18, 20, 16)
+    $b2Dock = [DockPanel]::new()
+    $lnkRev = [Button]::new(); $lnkRev.Content = "Revisar ajustes $([char]0x2192)"; $lnkRev.Style = $script:Window.FindResource('BtnLink'); $lnkRev.HorizontalAlignment = 'Left'; $lnkRev.Margin = [Thickness]::new(0, 12, 0, 0)
+    $lnkRev.Add_Click({ Select-NavCategory 'Sistema' })
+    [DockPanel]::SetDock($lnkRev, 'Bottom'); [void]$b2Dock.Children.Add($lnkRev)
 
-    foreach ($bt in $bRef, $bCopy, $bTask, $bGe) { [void]$hBtns.Children.Add($bt) }
-    [Grid]::SetColumn($hBtns, 1)
-    [void]$hg.Children.Add($hBtns)
-    $hero.Child = $hg
-    [void]$script:ui_cards.Children.Add($hero)
-    [void]$script:ui_cards.Children.Add((New-TweakSummaryCard))
-
-    # 2. Fila de 4 tarjetas KPI en vivo (CPU, GPU/Temp, RAM, Estado/GameEngine)
-    $kpiGrid = [Grid]::new(); $kpiGrid.Margin = [Thickness]::new(0, 0, 0, 14)
-    for ($k = 0; $k -lt 4; $k++) {
-        $cd = [ColumnDefinition]::new(); $cd.Width = [GridLength]::new(1, [GridUnitType]::Star)
-        [void]$kpiGrid.ColumnDefinitions.Add($cd)
+    $b2Sp = [StackPanel]::new()
+    $b2Top = [Grid]::new(); $b2Top.Margin = [Thickness]::new(0, 0, 0, 10)
+    [void]$b2Top.ColumnDefinitions.Add([ColumnDefinition]::new())
+    $b2c1 = [ColumnDefinition]::new(); $b2c1.Width = [GridLength]::Auto; [void]$b2Top.ColumnDefinitions.Add($b2c1)
+    $b2Ov = [TextBlock]::new(); $b2Ov.Text = 'AJUSTES ACTIVOS'; $b2Ov.FontSize = 10.5; $b2Ov.FontWeight = [FontWeights]::Bold; $b2Ov.Foreground = Get-Brush '#698FA3'; $b2Ov.VerticalAlignment = 'Center'
+    $b2Ic = New-VectorIcon 'M4,6 H20 M4,12 H20 M4,18 H20 M8,4 V8 M16,10 V14 M11,16 V20' '#5F8498' 15 1.7
+    [Grid]::SetColumn($b2Ic, 1); [void]$b2Top.Children.Add($b2Ov); [void]$b2Top.Children.Add($b2Ic)
+    $b2CountTb = [TextBlock]::new(); $b2CountTb.Text = 'Calculando ajustes...'; $b2CountTb.FontSize = 16.5; $b2CountTb.FontWeight = [FontWeights]::Bold; $b2CountTb.Foreground = Get-Brush '#F2FAFD'; $b2CountTb.Margin = [Thickness]::new(0, 0, 0, 10)
+    $b2Chips = [WrapPanel]::new()
+    $appliedIds = @($script:Store.Applied.Keys | Where-Object { $script:Store.Applied[$_] -and $_ -notlike 'ifeo:*' })
+    $sampleTweaks = @()
+    if ($appliedIds.Count -gt 0) {
+        $sampleTweaks = @($script:Tweaks | Where-Object { $appliedIds -contains $_.Id } | Select-Object -First 3)
     }
+    if ($sampleTweaks.Count -eq 0) {
+        $sampleTweaks = @($script:Tweaks | Where-Object { $_.Rec -and $_.Type -eq 'Switch' } | Select-Object -First 3)
+    }
+    foreach ($stTw in $sampleTweaks) {
+        $cp = New-PillBadge $stTw.Name '#B8D5E5' '#0E1B27' '#172E40' 11
+        $cp.Margin = [Thickness]::new(0, 0, 6, 6)
+        [void]$b2Chips.Children.Add($cp)
+    }
+    $b2MoreChip = New-PillBadge '+0' '#5CE1FF' '#0C283B' '#194B6B' 11
+    $b2MoreChip.Margin = [Thickness]::new(0, 0, 0, 6); $b2MoreChip.Visibility = 'Collapsed'
+    [void]$b2Chips.Children.Add($b2MoreChip)
+    [void]$b2Sp.Children.Add($b2Top); [void]$b2Sp.Children.Add($b2CountTb); [void]$b2Sp.Children.Add($b2Chips)
+    [void]$b2Dock.Children.Add($b2Sp); $b2.Child = $b2Dock
+    [Grid]::SetColumn($b2, 2); [void]$midGrid.Children.Add($b2)
 
-    $cpuCard = New-MyPcKpiCard 0x26A1 'PROCESADOR (CPU)' "$($lv.CpuPct)%" 'Leyendo...' $lv.CpuPct '#15B4D6'
-    $cpuCard.Card.Margin = [Thickness]::new(0, 0, 10, 0)
-    [Grid]::SetColumn($cpuCard.Card, 0); [void]$kpiGrid.Children.Add($cpuCard.Card)
+    # --- Bento 3: ULTIMA COPIA / RESPALDO ---
+    $b3 = [Border]::new(); $b3.Background = Get-Brush '#0A131C'; $b3.BorderBrush = Get-Brush '#132838'; $b3.BorderThickness = [Thickness]::new(1); $b3.CornerRadius = [CornerRadius]::new(15); $b3.Padding = [Thickness]::new(20, 18, 20, 16)
+    $b3Dock = [DockPanel]::new()
+    $b3Links = [StackPanel]::new(); $b3Links.Orientation = 'Horizontal'; $b3Links.Margin = [Thickness]::new(0, 12, 0, 0)
+    $lnkGe = [Button]::new(); $lnkGe.Content = "Ir a GameEngine $([char]0x2192)"; $lnkGe.Style = $script:Window.FindResource('BtnLink'); $lnkGe.Margin = [Thickness]::new(0, 0, 16, 0)
+    $lnkGe.Add_Click({ Select-NavCategory 'GameEngine' })
+    $lnkRest = [Button]::new(); $lnkRest.Content = 'Crear copia ahora'; $lnkRest.Style = $script:Window.FindResource('BtnLink')
+    $lnkRest.Add_Click({ $script:ui_btnRestore.RaiseEvent([System.Windows.RoutedEventArgs]::new([Button]::ClickEvent)) })
+    [void]$b3Links.Children.Add($lnkGe); [void]$b3Links.Children.Add($lnkRest)
+    [DockPanel]::SetDock($b3Links, 'Bottom'); [void]$b3Dock.Children.Add($b3Links)
 
-    $gpuInitBig = if ($lv.GpuLive) { "$($lv.GpuLive.TempC) $([char]0x00B0)C" } else { if ($info.GpuVramGB) { $info.GpuVramGB } else { 'Activa' } }
-    $gpuInitPct = if ($lv.GpuLive -and $lv.GpuLive.UtilPct -match '^\d+$') { [double]$lv.GpuLive.UtilPct } else { -1 }
-    $gpuCard = New-MyPcKpiCard 0x1F5A5 'GPU / TEMPERATURA' $gpuInitBig 'Leyendo...' $gpuInitPct '#3DDC97'
-    $gpuCard.Card.Margin = [Thickness]::new(0, 0, 10, 0)
-    [Grid]::SetColumn($gpuCard.Card, 1); [void]$kpiGrid.Children.Add($gpuCard.Card)
+    $b3Sp = [StackPanel]::new()
+    $b3Top = [Grid]::new(); $b3Top.Margin = [Thickness]::new(0, 0, 0, 10)
+    [void]$b3Top.ColumnDefinitions.Add([ColumnDefinition]::new())
+    $b3c1 = [ColumnDefinition]::new(); $b3c1.Width = [GridLength]::Auto; [void]$b3Top.ColumnDefinitions.Add($b3c1)
+    $b3Ov = [TextBlock]::new(); $b3Ov.Text = 'RESPALDO Y SEGURIDAD'; $b3Ov.FontSize = 10.5; $b3Ov.FontWeight = [FontWeights]::Bold; $b3Ov.Foreground = Get-Brush '#698FA3'; $b3Ov.VerticalAlignment = 'Center'
+    $b3Ic = New-VectorIcon 'M3,12 A9,9 0 1,0 6,5.3 L3,8 M3,3 V8 H8 M12,7 V12 L15,14' '#5F8498' 15 1.7
+    [Grid]::SetColumn($b3Ic, 1); [void]$b3Top.Children.Add($b3Ov); [void]$b3Top.Children.Add($b3Ic)
+    $bakCount = if ($script:Store -and $script:Store.Backup) { $script:Store.Backup.Count } else { 0 }
+    $appCount = if ($script:Store -and $script:Store.Applied) { @($script:Store.Applied.Values | Where-Object { $_ }).Count } else { 0 }
+    $b3Tit = [TextBlock]::new(); $b3Tit.Text = $(if ($bakCount -gt 0) { 'Estado previo respaldado' } else { 'Listo para respaldar' }); $b3Tit.FontSize = 16.5; $b3Tit.FontWeight = [FontWeights]::Bold; $b3Tit.Foreground = Get-Brush '#F2FAFD'; $b3Tit.Margin = [Thickness]::new(0, 0, 0, 6)
+    $b3Desc = [TextBlock]::new(); $b3Desc.Text = "$bakCount claves originales guardadas $([char]0x00B7) $appCount cambios registrados en store.xml. Podes revertir cualquier ajuste cuando quieras."; $b3Desc.FontSize = 12.5; $b3Desc.Foreground = Get-Brush '#7EA2B6'; $b3Desc.TextWrapping = 'Wrap'; $b3Desc.LineHeight = 18
+    [void]$b3Sp.Children.Add($b3Top); [void]$b3Sp.Children.Add($b3Tit); [void]$b3Sp.Children.Add($b3Desc)
+    [void]$b3Dock.Children.Add($b3Sp); $b3.Child = $b3Dock
+    [Grid]::SetColumn($b3, 4); [void]$midGrid.Children.Add($b3)
 
-    $ramCard = New-MyPcKpiCard 0x1F9E0 'MEMORIA RAM' "$($lv.RamUsedGB) / $($info.RamTotalGB) GB" 'Leyendo...' $lv.RamPct '#15B4D6'
-    $ramCard.Card.Margin = [Thickness]::new(0, 0, 10, 0)
-    [Grid]::SetColumn($ramCard.Card, 2); [void]$kpiGrid.Children.Add($ramCard.Card)
+    [void]$script:ui_cards.Children.Add($midGrid)
 
-    $sysCard = New-MyPcKpiCard 0x1F680 'GAMEENGINE / ESTADO' $lv.GeState 'Leyendo...' -1 '#3DDC97'
-    $sysCard.Big.FontSize = 19
-    [Grid]::SetColumn($sysCard.Card, 3); [void]$kpiGrid.Children.Add($sysCard.Card)
-
-    [void]$script:ui_cards.Children.Add($kpiGrid)
+    # ================================================================
+    # FILA 3: Tarjeta ancha de Modulos de Optimizacion (estilo "Asi deberia moverse tu PC")
+    # ================================================================
+    $sumCard = New-TweakSummaryCard
+    if ($script:SummaryUi) {
+        $script:SummaryUi.ActiveBentoCount = $b2CountTb
+        $script:SummaryUi.ActiveMoreChip   = $b2MoreChip
+        $script:SummaryUi.PlanHintTb       = $pendTb
+        Update-SummaryUi
+    }
+    [void]$script:ui_cards.Children.Add($sumCard)
 
     $script:MyPcLiveUi = [pscustomobject]@{
-        Cpu    = $cpuCard
-        Gpu    = $gpuCard
-        Ram    = $ramCard
-        Sys    = $sysCard
-        Uptime = $hSub
+        CpuSub   = $cellCpu.Sub
+        GpuSub   = $cellGpu.Sub
+        RamSub   = $cellRam.Sub
+        TimerVal = $mVal1
+        ProcsVal = $mCap1
+        GeVal    = $mVal2
+        PlanVal  = $mCap2
+        UptimeTb = $pUp.Child
     }
     Update-MyPcLiveUi
 
-    # 3. Grilla de 2 columnas con los componentes detallados
+    # ================================================================
+    # FILA 4: Especificaciones completas del equipo en 2 columnas
+    # ================================================================
     $compGrid = [Grid]::new()
     $cc0 = [ColumnDefinition]::new(); $cc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
     $cc1 = [ColumnDefinition]::new(); $cc1.Width = [GridLength]::new(14)
@@ -13108,73 +13736,75 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
     $colR = [StackPanel]::new()
     [Grid]::SetColumn($colL, 0); [Grid]::SetColumn($colR, 2)
 
-    # Columna izquierda: CPU, RAM, Discos
     $l3Txt = if ($info.CpuL3MB -gt 0) { "$($info.CpuL3MB) MB" } else { '-' }
-    [void]$colL.Children.Add((New-MyPcInfoCard 0x26A1 'Procesador (CPU)' @(
+    [void]$colL.Children.Add((New-MyPcInfoCard 'M4,4 H20 V20 H4 Z M9,9 H15 V15 H9 Z M9,1 V4 M15,1 V4 M9,20 V23 M15,20 V23 M20,9 H23 M20,15 H23 M1,9 H4 M1,15 H4' 'Procesador (CPU)' @(
         @{ K = 'Modelo';     V = $info.CpuName }
         @{ K = 'Nucleos';    V = "$($info.CpuCores) fisicos / $($info.CpuThreads) hilos logicos" }
         @{ K = 'Reloj base'; V = "$($info.CpuMaxMHz) MHz  |  Cache L3: $l3Txt" }
     )))
 
     $ramMakerStr = if ($info.RamMaker) { " ($($info.RamMaker))" } else { '' }
-    [void]$colL.Children.Add((New-MyPcInfoCard 0x1F9E0 'Memoria RAM' @(
+    [void]$colL.Children.Add((New-MyPcInfoCard 'M3,7 H21 V17 H3 Z M7,10 V14 M11,10 V14 M15,10 V14 M19,10 V14 M6,17 V20 M12,17 V20 M18,17 V20' 'Memoria RAM' @(
         @{ K = 'Capacidad';  V = "$($info.RamTotalGB) GB" }
         @{ K = 'Modulos';    V = if ($info.RamSticks) { $info.RamSticks } else { '-' } }
         @{ K = 'Velocidad';  V = if ($info.RamSpeed) { "$($info.RamSpeed)$ramMakerStr" } else { '-' } }
     )))
 
     $diskCard = [Border]::new()
-    $diskCard.Background = Get-Brush '#081924'
-    $diskCard.BorderBrush = Get-Brush '#0D2D3F'
+    $diskCard.Background = Get-Brush '#0A131C'
+    $diskCard.BorderBrush = Get-Brush '#132838'
     $diskCard.BorderThickness = [Thickness]::new(1)
-    $diskCard.CornerRadius = [CornerRadius]::new(12)
-    $diskCard.Padding = [Thickness]::new(18, 14, 18, 14)
-    $diskCard.Margin = [Thickness]::new(0, 0, 0, 10)
+    $diskCard.CornerRadius = [CornerRadius]::new(14)
+    $diskCard.Padding = [Thickness]::new(18, 15, 18, 15)
+    $diskCard.Margin = [Thickness]::new(0, 0, 0, 12)
     $dsp = [StackPanel]::new()
-    $dhdr = New-IconLabel 0x1F4E6 'Almacenamiento y Discos' 22 '#15B4D6' 15.5 $true
-    $dhdr.Margin = [Thickness]::new(0, 0, 0, 10)
-    [void]$dsp.Children.Add($dhdr)
+    $dHdrRow = [StackPanel]::new(); $dHdrRow.Orientation = 'Horizontal'; $dHdrRow.Margin = [Thickness]::new(0, 0, 0, 11)
+    $dIcBox = [Border]::new(); $dIcBox.Width = 26; $dIcBox.Height = 26; $dIcBox.CornerRadius = [CornerRadius]::new(7)
+    $dIcBox.Background = Get-Brush '#0D2435'; $dIcBox.BorderBrush = Get-Brush '#173E59'; $dIcBox.BorderThickness = [Thickness]::new(1); $dIcBox.Margin = [Thickness]::new(0, 0, 9, 0)
+    $dIcBox.Child = (New-VectorIcon 'M3,6 H21 V18 H3 Z M7,12 H7.01 M11,12 H17' '#38D2F2' 13 1.7)
+    $dHt = [TextBlock]::new(); $dHt.Text = 'Almacenamiento y Discos'; $dHt.Foreground = Get-Brush '#EAF7FC'; $dHt.FontSize = 14.5; $dHt.FontWeight = [FontWeights]::SemiBold; $dHt.VerticalAlignment = 'Center'
+    [void]$dHdrRow.Children.Add($dIcBox); [void]$dHdrRow.Children.Add($dHt)
+    [void]$dsp.Children.Add($dHdrRow)
 
     foreach ($pd in $info.PhysDisks) {
         $tStr = if ($null -ne $pd.TempC) { "  |  $($pd.TempC) $([char]0x00B0)C" } else { '' }
         $tb = [TextBlock]::new()
-        $tb.Text = "- $($pd.Name)  -  $($pd.SizeGB) GB ($($pd.Media))$tStr"
-        $tb.Foreground = Get-Brush '#EBF7FA'
-        $tb.FontSize = 13.5
+        $tb.Text = "$([char]0x2022)  $($pd.Name)  $([char]0x00B7)  $($pd.SizeGB) GB ($($pd.Media))$tStr"
+        $tb.Foreground = Get-Brush '#E6F4FB'
+        $tb.FontSize = 12.5
         $tb.TextWrapping = 'Wrap'
-        $tb.Margin = [Thickness]::new(0, 0, 0, 4)
+        $tb.Margin = [Thickness]::new(0, 0, 0, 5)
         [void]$dsp.Children.Add($tb)
     }
     foreach ($vol in $info.Volumes) {
-        $vCol = if ($vol.UsedPct -ge 90) { '#FF5C7A' } elseif ($vol.UsedPct -ge 75) { '#FFB84D' } else { '#15B4D6' }
+        $vCol = if ($vol.UsedPct -ge 90) { '#FF5C7A' } elseif ($vol.UsedPct -ge 75) { '#FFB84D' } else { '#29C5E8' }
         $vl = [TextBlock]::new()
-        $vl.Text = "$($vol.Drive) ($($vol.Label)) - Libres: $($vol.FreeGB) GB de $($vol.TotalGB) GB ($($vol.UsedPct)% usado)"
-        $vl.Foreground = Get-Brush '#96B8C9'
-        $vl.FontSize = 13
+        $vl.Text = "$($vol.Drive) ($($vol.Label)) $([char]0x00B7) Libres: $($vol.FreeGB) GB de $($vol.TotalGB) GB ($($vol.UsedPct)% usado)"
+        $vl.Foreground = Get-Brush '#7EA2B6'
+        $vl.FontSize = 12
         $vl.Margin = [Thickness]::new(0, 6, 0, 0)
         [void]$dsp.Children.Add($vl)
-        $vb = New-MyPcProgressBar $vol.UsedPct $vCol
-        $vb.Root.Margin = [Thickness]::new(0, 4, 0, 2)
+        $vb = New-MyPcProgressBar $vol.UsedPct $vCol 5
+        $vb.Root.Margin = [Thickness]::new(0, 5, 0, 2)
         [void]$dsp.Children.Add($vb.Root)
     }
     $diskCard.Child = $dsp
     [void]$colL.Children.Add($diskCard)
 
-    # Columna derecha: GPU/Monitor, Motherboard/BIOS, Red y Windows
-    [void]$colR.Children.Add((New-MyPcInfoCard 0x1F5A5 'Placa de Video y Monitor' @(
+    [void]$colR.Children.Add((New-MyPcInfoCard 'M2,5 H22 V16 H2 Z M8,20 H16 M12,16 V20' 'Placa de Video y Monitor' @(
         @{ K = 'GPU';        V = $info.GpuName }
         @{ K = 'Memoria';    V = if ($info.GpuVramGB) { $info.GpuVramGB } else { '-' } }
         @{ K = 'Driver';     V = $info.GpuDriver }
         @{ K = 'Monitor';    V = if ($info.MonitorRes) { $info.MonitorRes } else { '-' } }
     )))
 
-    [void]$colR.Children.Add((New-MyPcInfoCard 0x2699 'Placa Madre y BIOS' @(
+    [void]$colR.Children.Add((New-MyPcInfoCard 'M12,8 A4,4 0 1,0 16,12 A4,4 0 0,0 12,8 Z M12,2 V4 M12,20 V22 M4.9,4.9 L6.3,6.3 M17.7,17.7 L19.1,19.1 M2,12 H4 M20,12 H22 M4.9,19.1 L6.3,17.7 M17.7,6.3 L19.1,4.9' 'Placa Madre y BIOS' @(
         @{ K = 'Motherboard'; V = $info.Motherboard }
         @{ K = 'BIOS';        V = $info.Bios }
     )))
 
     $bootTxt = if ($info.LastBoot) { $info.LastBoot.ToString('dd/MM/yyyy HH:mm') } else { '-' }
-    [void]$colR.Children.Add((New-MyPcInfoCard 0x1F310 'Red y Sistema Operativo' @(
+    [void]$colR.Children.Add((New-MyPcInfoCard 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M2,12 H22 M12,2 C14.5,5 16,8.5 16,12 C16,15.5 14.5,19 12,22 C9.5,19 8,15.5 8,12 C8,8.5 9.5,5 12,2 Z' 'Red y Sistema Operativo' @(
         @{ K = 'Windows';     V = "$($info.OsName) $($info.OsVersion) (Build $($info.OsBuild))" }
         @{ K = 'Ultimo boot'; V = $bootTxt }
         @{ K = 'Placa red';   V = $info.NetName }
@@ -13188,8 +13818,8 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
 
 function New-RecLabel($cat) {
     $tb = [TextBlock]::new()
-    $tb.Text = if ($cat -eq 'Mi PC') { 'Actualizar datos (Mi PC)' } elseif ($cat -eq 'Limpieza') { 'Limpiar recomendados (Limpieza)' } elseif ($cat -eq 'Actualizaciones') { 'Chequear necesarias (FACEIT)' } else { "Aplicar recomendados ($cat)" }
-    $tb.TextWrapping = 'Wrap'; $tb.TextAlignment = 'Center'
+    $tb.Text = if ($cat -eq 'Mi PC') { "Plan recomendado  $([char]0x2192)" } elseif ($cat -eq 'Limpieza') { "Limpiar recomendados  $([char]0x2192)" } elseif ($cat -eq 'Actualizaciones') { "Chequear necesarias  $([char]0x2192)" } elseif ($cat -eq 'GameEngine') { 'Restaurar recomendados' } else { "Aplicar recomendados  $([char]0x2192)" }
+    $tb.TextWrapping = 'NoWrap'; $tb.TextAlignment = 'Center'
     return $tb
 }
 
@@ -13199,15 +13829,22 @@ function Show-UpdatesPage { Show-UpdatesPageCore; Apply-NeonToCards }
 function Show-GameEnginePage { Show-GameEnginePageCore; Apply-NeonToCards }
 function Show-MyPcPage([bool]$forceRefresh = $false) { Show-MyPcPageCore $forceRefresh; Apply-NeonToCards }
 
+function Get-DefaultLogHeight([string]$cat) {
+    if ($script:LogCollapsed) { return [GridLength]::new(36) }
+    if ($cat -eq 'Mi PC') { return [GridLength]::new(112) }
+    return [GridLength]::new(155)
+}
+
 function Show-Page($cat) {
     $script:CurCat = $cat
     $script:ui_cards.Children.Clear()
-    $script:ui_txtTitle.Text = $cat
+    $script:ui_txtTitle.Text = $(if ($cat -eq 'Mi PC') { 'Inicio' } else { $cat })
     $script:ui_imgTitle.Source = (Get-EmojiImage $script:CatIcon[$cat])
     $script:ui_btnRec.Content = (New-RecLabel $cat)
-    $script:ui_txtSub.Text = (Get-SubText $cat)
+    $script:ui_btnRec.Visibility = $(if ($cat -in @('Mi PC', 'Programas')) { [Visibility]::Collapsed } else { [Visibility]::Visible })
+    $script:ui_txtSub.Text = $(if ($cat -eq 'Mi PC') { 'Tu diagnostico, el plan ideal y lo que podes ganar en rendimiento.' } else { Get-SubText $cat })
     if ($script:ui_logRow) {
-        $script:ui_logRow.Height = if ($cat -eq 'Mi PC') { [GridLength]::new(120) } else { [GridLength]::new(230) }
+        $script:ui_logRow.Height = (Get-DefaultLogHeight $cat)
     }
     if ($cat -eq 'Mi PC') {
         Show-MyPcPage $false
@@ -13254,12 +13891,40 @@ $script:Window.Add_StateChanged({
 })
 $script:Window.Add_Closing({ Stop-Monitor; if ($script:UpdWorkerTimer) { try { $script:UpdWorkerTimer.Stop() } catch { } } })
 
+if ($script:ui_btnHeaderRefresh) {
+    $script:ui_btnHeaderRefresh.Add_Click({
+        if ($script:CurCat -eq 'Mi PC') {
+            foreach ($cc in $script:CountCats) { Request-NavCountUpdate $cc }
+            Show-MyPcPage $true
+            Log 'Diagnostico e informacion de Inicio actualizados.'
+            Show-Toast 'Diagnostico actualizado' 'info'
+        } elseif ($script:CurCat -eq 'Limpieza') {
+            Update-CleanScan $true
+            Show-CleanPage
+        } else {
+            Request-NavCountUpdate $script:CurCat
+            Show-Page $script:CurCat
+        }
+    })
+}
+if ($script:ui_chipEngine) {
+    $script:ui_chipEngine.Add_MouseLeftButtonUp({ Select-NavCategory 'GameEngine' })
+}
+if ($script:ui_btnToggleLog) {
+    $script:ui_btnToggleLog.Add_Click({
+        $script:LogCollapsed = (-not $script:LogCollapsed)
+        $script:ui_btnToggleLog.Content = $(if ($script:LogCollapsed) { [string][char]0x25B4 } else { [string][char]0x25BE })
+        $script:ui_logBox.Visibility = $(if ($script:LogCollapsed) { [Visibility]::Collapsed } else { [Visibility]::Visible })
+        if ($script:ui_logRow) { $script:ui_logRow.Height = (Get-DefaultLogHeight $script:CurCat) }
+    })
+}
+
 # Ajustar tamano inicial al area util del monitor para que nunca se salga de pantalla
 try {
     $wa = [SystemParameters]::WorkArea
     if ($wa.Width -gt 0 -and $wa.Height -gt 0) {
-        $targetW = [math]::Min(1340, [math]::Max(860, $wa.Width - 40))
-        $targetH = [math]::Min(860, [math]::Max(580, $wa.Height - 40))
+        $targetW = [math]::Min(1360, [math]::Max(900, $wa.Width - 40))
+        $targetH = [math]::Min(870, [math]::Max(600, $wa.Height - 40))
         if ($targetW -lt $script:Window.MinWidth) { $script:Window.MinWidth = $targetW }
         if ($targetH -lt $script:Window.MinHeight) { $script:Window.MinHeight = $targetH }
         $script:Window.Width = $targetW
@@ -13267,14 +13932,13 @@ try {
     }
 } catch { }
 
-# ================================================================ UI v2: modo neon, dialogos, avisos, resumen
+# ================================================================ UI v2: brillo ambiental, dialogos, avisos, resumen
 $script:NeonMode = 'Completo'
 $script:AnimateNext = $true
-$script:GlowBase = @{ GlowS = @(10, 0.85); GlowM = @(14, 1.0); GlowL = @(22, 1.0); GlowT = @(18, 0.95) }
+$script:GlowBase = @{ GlowS = @(8, 0.35); GlowM = @(14, 0.45); GlowL = @(22, 0.55); GlowT = @(12, 0.0) }
 
-# Brillo respetando el modo neon (Completo / Suave / Off). Devuelve $null si esta apagado.
-function New-ModeGlow([string]$hex = '#15B4D6', [double]$blur = 14, [double]$op = 1.0) {
-    if ($script:NeonMode -eq 'Off') { return $null }
+function New-ModeGlow([string]$hex = '#15B4D6', [double]$blur = 14, [double]$op = 0.5) {
+    if ($script:NeonMode -eq 'Off' -or $op -le 0.001) { return $null }
     $soft = ($script:NeonMode -eq 'Suave')
     $e = [System.Windows.Media.Effects.DropShadowEffect]::new()
     $e.Color = [System.Windows.Media.ColorConverter]::ConvertFromString($hex)
@@ -13290,13 +13954,16 @@ function Set-NeonMode([string]$mode, [bool]$refresh = $true) {
     foreach ($k in @($script:GlowBase.Keys)) {
         $base = $script:GlowBase[$k]
         $eff = New-ModeGlow '#15B4D6' $base[0] $base[1]
-        try { $script:Window.Resources[$k] = $eff }
-        catch {
-            $fb = [System.Windows.Media.Effects.DropShadowEffect]::new(); $fb.Opacity = 0; $fb.BlurRadius = 0
-            $script:Window.Resources[$k] = $fb
-        }
+        try {
+            if ($null -eq $eff) {
+                $fb = [System.Windows.Media.Effects.DropShadowEffect]::new(); $fb.Opacity = 0; $fb.BlurRadius = 0
+                $script:Window.Resources[$k] = $fb
+            } else {
+                $script:Window.Resources[$k] = $eff
+            }
+        } catch { }
     }
-    if ($script:ui_btnNeon) { $script:ui_btnNeon.Content = "Neon: $mode" }
+    if ($script:ui_btnNeon) { $script:ui_btnNeon.Content = "Brillo: $mode" }
     if ($refresh -and $script:CurCat) { try { $script:AnimateNext = $false; Show-Page $script:CurCat } catch { } }
 }
 
@@ -13312,7 +13979,7 @@ function Load-UiSettings {
     return $null
 }
 
-# ---------------------------------------------------------------- dialogo neon (reemplaza al MessageBox)
+# ---------------------------------------------------------------- dialogo modal moderno (reemplaza al MessageBox)
 function Show-NeonDialog([string]$Text, [string]$Title = 'PC Optimizer', [string]$Buttons = 'OK', [string]$Icon = 'Info') {
     $script:DlgResult = $(if ($Buttons -eq 'YesNo') { 'No' } else { 'OK' })
     try {
@@ -13324,30 +13991,40 @@ function Show-NeonDialog([string]$Text, [string]$Title = 'PC Optimizer', [string
         if ($script:Window -and $script:Window.IsVisible) { $dlg.Owner = $script:Window; $dlg.WindowStartupLocation = 'CenterOwner' }
         else { $dlg.WindowStartupLocation = 'CenterScreen' }
 
-        $outer = [Border]::new(); $outer.Margin = [Thickness]::new(26)
-        $outer.Background = Get-Brush '#03090E'; $outer.BorderBrush = Get-Brush '#15B4D6'; $outer.BorderThickness = [Thickness]::new(1.4)
-        $outer.CornerRadius = [CornerRadius]::new(12); $outer.Padding = [Thickness]::new(26, 22, 26, 20)
-        $outer.Effect = (New-ModeGlow '#15B4D6' 22 1.0)
+        $acCol = switch ($Icon) { 'Error' { '#FF5C7A' } 'Warning' { '#FFB84D' } 'Question' { '#38D2F2' } default { '#38D2F2' } }
+        $icBg  = switch ($Icon) { 'Error' { '#260E16' } 'Warning' { '#241B0A' } default { '#0D2536' } }
+        $icPath = switch ($Icon) {
+            'Error'   { 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M15,9 L9,15 M9,9 L15,15' }
+            'Warning' { 'M12,3 L2,20 H22 Z M12,9 V13 M12,17 H12.01' }
+            default   { 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M12,16 V12 M12,8 H12.01' }
+        }
+
+        $outer = [Border]::new(); $outer.Margin = [Thickness]::new(24)
+        $outer.Background = Get-Brush '#08121B'; $outer.BorderBrush = Get-Brush '#1A3E57'; $outer.BorderThickness = [Thickness]::new(1)
+        $outer.CornerRadius = [CornerRadius]::new(16); $outer.Padding = [Thickness]::new(24, 22, 24, 20)
+        $outer.Effect = (New-ModeGlow $acCol 24 0.5)
         $outer.Add_MouseLeftButtonDown({ param($s, $e) try { [Window]::GetWindow($s).DragMove() } catch { } })
 
         $sp = [StackPanel]::new()
-        $iconCp = switch ($Icon) { 'Error' { 0x274C } 'Warning' { 0x26A0 } 'Question' { 0x26A0 } default { 0x2139 } }
-        $head = New-IconLabel $iconCp $Title 30 '#F0FCFF' 19 $true
-        $head.Margin = [Thickness]::new(0, 0, 0, 12)
-        $head.Children[$head.Children.Count - 1].Effect = (New-ModeGlow '#15B4D6' 10 0.8)
-        [void]$sp.Children.Add($head)
+        $headRow = [StackPanel]::new(); $headRow.Orientation = 'Horizontal'; $headRow.Margin = [Thickness]::new(0, 0, 0, 12)
+        $icBox = [Border]::new(); $icBox.Width = 34; $icBox.Height = 34; $icBox.CornerRadius = [CornerRadius]::new(10)
+        $icBox.Background = Get-Brush $icBg; $icBox.Margin = [Thickness]::new(0, 0, 12, 0)
+        $icBox.Child = (New-VectorIcon $icPath $acCol 17 1.8)
+        $headTb = [TextBlock]::new(); $headTb.Text = $Title; $headTb.Foreground = Get-Brush '#F2FBFF'; $headTb.FontSize = 17; $headTb.FontWeight = [FontWeights]::Bold; $headTb.VerticalAlignment = 'Center'
+        [void]$headRow.Children.Add($icBox); [void]$headRow.Children.Add($headTb)
+        [void]$sp.Children.Add($headRow)
 
-        $msg = [TextBlock]::new(); $msg.Text = $Text; $msg.TextWrapping = 'Wrap'; $msg.MaxWidth = 480
-        $msg.FontSize = 14; $msg.LineHeight = 21; $msg.Foreground = Get-Brush '#C4E0EC'
-        $msg.Margin = [Thickness]::new(0, 0, 0, 22)
+        $msg = [TextBlock]::new(); $msg.Text = $Text; $msg.TextWrapping = 'Wrap'; $msg.MaxWidth = 470
+        $msg.FontSize = 13.5; $msg.LineHeight = 20; $msg.Foreground = Get-Brush '#A8C8D9'
+        $msg.Margin = [Thickness]::new(0, 0, 0, 20)
         [void]$sp.Children.Add($msg)
 
         $row = [StackPanel]::new(); $row.Orientation = 'Horizontal'; $row.HorizontalAlignment = 'Right'
-        $defs = $(if ($Buttons -eq 'YesNo') { @(@('No', 'No', $false), @('Si', 'Yes', $true)) } else { @(, @('Aceptar', 'OK', $true)) })
+        $defs = $(if ($Buttons -eq 'YesNo') { @(@('Cancelar', 'No', $false), @('Continuar', 'Yes', $true)) } else { @(, @('Aceptar', 'OK', $true)) })
         foreach ($d in $defs) {
             $b = [Button]::new(); $b.Content = $d[0]; $b.Tag = $d[1]
             $b.Style = $script:Window.FindResource($(if ($d[2]) { 'BtnAccent' } else { 'Btn' }))
-            $b.MinWidth = 100; $b.Margin = [Thickness]::new(12, 0, 0, 0); $b.Padding = [Thickness]::new(18, 8, 18, 8)
+            $b.MinWidth = 104; $b.Margin = [Thickness]::new(10, 0, 0, 0); $b.Padding = [Thickness]::new(18, 8, 18, 8)
             $b.Add_Click({ param($s, $e) $script:DlgResult = [string]$s.Tag; try { [Window]::GetWindow($s).Close() } catch { } })
             [void]$row.Children.Add($b)
         }
@@ -13369,34 +14046,38 @@ function Show-Toast([string]$text, [string]$kind = 'ok') {
     try {
         $panelT = $script:ui_toastHost
         if (-not $panelT) { return }
-        if ($text.Length -gt 90) { $text = $text.Substring(0, 87) + '...' }
-        $col = switch ($kind) { 'err' { '#FF5C7A' } 'warn' { '#FFB84D' } 'info' { '#15B4D6' } default { '#3DDC97' } }
-        $cp = switch ($kind) { 'err' { 0x274C } 'warn' { 0x26A0 } 'info' { 0x2139 } default { 0x2705 } }
+        if ($text.Length -gt 92) { $text = $text.Substring(0, 89) + '...' }
+        $col = switch ($kind) { 'err' { '#FF5C7A' } 'warn' { '#FFB84D' } 'info' { '#38D2F2' } default { '#3DDC97' } }
+        $bdCol = switch ($kind) { 'err' { '#541E2E' } 'warn' { '#523C14' } 'info' { '#1A4B6B' } default { '#16523E' } }
         $b = [Border]::new()
-        $b.Background = Get-Brush '#031017'; $b.BorderBrush = Get-Brush $col; $b.BorderThickness = [Thickness]::new(1.3)
-        $b.CornerRadius = [CornerRadius]::new(10); $b.Padding = [Thickness]::new(14, 10, 16, 10)
-        $b.Margin = [Thickness]::new(0, 0, 0, 8); $b.MaxWidth = 440; $b.HorizontalAlignment = 'Right'
-        $b.Effect = (New-ModeGlow $col 16 0.9)
-        $row = New-IconLabel $cp $text 20 '#E6FBFF' 13.5 $false
-        $tbx = $row.Children[$row.Children.Count - 1]; $tbx.TextWrapping = 'Wrap'; $tbx.MaxWidth = 370
+        $b.Background = Get-Brush '#08131D'; $b.BorderBrush = Get-Brush $bdCol; $b.BorderThickness = [Thickness]::new(1)
+        $b.CornerRadius = [CornerRadius]::new(12); $b.Padding = [Thickness]::new(14, 10, 16, 10)
+        $b.Margin = [Thickness]::new(0, 0, 0, 8); $b.MaxWidth = 430; $b.HorizontalAlignment = 'Right'
+        $b.Effect = (New-ModeGlow $col 16 0.45)
+
+        $row = [StackPanel]::new(); $row.Orientation = 'Horizontal'
+        $dot = [System.Windows.Shapes.Ellipse]::new(); $dot.Width = 8; $dot.Height = 8; $dot.Fill = Get-Brush $col; $dot.VerticalAlignment = 'Center'; $dot.Margin = [Thickness]::new(0, 0, 10, 0)
+        $tbx = [TextBlock]::new(); $tbx.Text = $text; $tbx.Foreground = Get-Brush '#ECF8FD'; $tbx.FontSize = 12.8; $tbx.FontWeight = [FontWeights]::Medium; $tbx.TextWrapping = 'Wrap'; $tbx.MaxWidth = 370; $tbx.VerticalAlignment = 'Center'
+        [void]$row.Children.Add($dot); [void]$row.Children.Add($tbx)
         $b.Child = $row
-        $tt = [System.Windows.Media.TranslateTransform]::new(44, 0); $b.RenderTransform = $tt; $b.Opacity = 0
+
+        $tt = [System.Windows.Media.TranslateTransform]::new(36, 0); $b.RenderTransform = $tt; $b.Opacity = 0
         $ease = [System.Windows.Media.Animation.CubicEase]::new(); $ease.EasingMode = 'EaseOut'
-        $fade = [System.Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(200)))
-        $slide = [System.Windows.Media.Animation.DoubleAnimation]::new(44.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(260)))
+        $fade = [System.Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(180)))
+        $slide = [System.Windows.Media.Animation.DoubleAnimation]::new(36.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(240)))
         $slide.EasingFunction = $ease
         while ($panelT.Children.Count -ge 3) { $panelT.Children.RemoveAt(0) }
         [void]$panelT.Children.Add($b)
         $b.BeginAnimation([UIElement]::OpacityProperty, $fade)
         $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, $slide)
-        $tm = [DispatcherTimer]::new(); $tm.Interval = [TimeSpan]::FromMilliseconds(3400)
+        $tm = [DispatcherTimer]::new(); $tm.Interval = [TimeSpan]::FromMilliseconds(3200)
         $tm.Tag = @{ Panel = $panelT; Toast = $b; Phase = 1 }
         $tm.Add_Tick({
             param($s, $e)
             $d = $s.Tag
             if ($d.Phase -eq 1) {
-                $d.Phase = 2; $s.Interval = [TimeSpan]::FromMilliseconds(330)
-                $fo = [System.Windows.Media.Animation.DoubleAnimation]::new(1.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(260)))
+                $d.Phase = 2; $s.Interval = [TimeSpan]::FromMilliseconds(300)
+                $fo = [System.Windows.Media.Animation.DoubleAnimation]::new(1.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(240)))
                 $d.Toast.BeginAnimation([UIElement]::OpacityProperty, $fo)
             } else { $s.Stop(); $d.Panel.Children.Remove($d.Toast) }
         })
@@ -13411,12 +14092,12 @@ function Start-CardsIntro($panel) {
         $ease = [System.Windows.Media.Animation.CubicEase]::new(); $ease.EasingMode = 'EaseOut'
         for ($i = 0; $i -lt $n; $i++) {
             $el = $panel.Children[$i]
-            $tt = [System.Windows.Media.TranslateTransform]::new(0, 18)
+            $tt = [System.Windows.Media.TranslateTransform]::new(0, 14)
             $el.RenderTransform = $tt; $el.Opacity = 0
-            $begin = [TimeSpan]::FromMilliseconds($i * 45)
-            $fade = [System.Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(280)))
+            $begin = [TimeSpan]::FromMilliseconds($i * 35)
+            $fade = [System.Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(240)))
             $fade.BeginTime = $begin
-            $slide = [System.Windows.Media.Animation.DoubleAnimation]::new(18.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(320)))
+            $slide = [System.Windows.Media.Animation.DoubleAnimation]::new(14.0, 0.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(280)))
             $slide.BeginTime = $begin; $slide.EasingFunction = $ease
             $el.BeginAnimation([UIElement]::OpacityProperty, $fade)
             $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $slide)
@@ -13427,35 +14108,47 @@ function Start-CardsIntro($panel) {
 # ---------------------------------------------------------------- contadores de tweaks activos
 $script:TweakStats = @{}
 $script:NavCount = @{}
+$script:NavPill  = @{}
 $script:CountCats = @()
 $script:CountQueue = [System.Collections.ArrayList]::new()
 $script:SummaryUi = $null
 
 function Get-CatStats([string]$cat) {
-    $on = 0; $total = 0
+    $on = 0; $total = 0; $recPend = 0
     foreach ($t in $script:Tweaks) {
         if ($t.Cat -ne $cat -or $t.Type -ne 'Switch' -or $t.IsDaily -or $t.Disabled) { continue }
         $total++
-        try { if (Test-Tweak $t) { $on++ } } catch { }
+        $isActive = $false
+        try { $isActive = [bool](Test-Tweak $t) } catch { }
+        if ($isActive) { $on++ }
+        elseif ($t.Rec -and $cat -ne 'Defender') { $recPend++ }
     }
-    return @{ On = $on; Total = $total }
+    return @{ On = $on; Total = $total; RecPending = $recPend }
 }
 
 function Get-SubText([string]$cat) {
     $base = $script:Subs[$cat]
     $st = $script:TweakStats[$cat]
-    if ($st) { return ($base + '   |   ' + $st.On + '/' + $st.Total + ' activos') }
+    if ($st) { return ($base + "   $([char]0x00B7)   " + $st.On + '/' + $st.Total + ' activos') }
     return $base
 }
 
 function Update-NavCountLabel([string]$cat) {
-    $st = $script:TweakStats[$cat]; $tb = $script:NavCount[$cat]
+    $st = $script:TweakStats[$cat]; $tb = $script:NavCount[$cat]; $pill = $script:NavPill[$cat]
     if ($st -and $tb) {
         $tb.Text = ('' + $st.On + '/' + $st.Total)
-        $colr = $(if ($st.Total -gt 0 -and $st.On -ge $st.Total) { '#3DDC97' } elseif ($st.On -gt 0) { '#7FE0F2' } else { '#4F7C94' })
-        $tb.Foreground = Get-Brush $colr
+        if ($st.Total -gt 0 -and $st.On -ge $st.Total) {
+            $tb.Foreground = Get-Brush '#3DDC97'
+            if ($pill) { $pill.Background = Get-Brush '#08241C'; $pill.BorderBrush = Get-Brush '#144A39' }
+        } elseif ($st.On -gt 0) {
+            $tb.Foreground = Get-Brush '#5CE1FF'
+            if ($pill) { $pill.Background = Get-Brush '#0B2131'; $pill.BorderBrush = Get-Brush '#163E59' }
+        } else {
+            $tb.Foreground = Get-Brush '#587C90'
+            if ($pill) { $pill.Background = Get-Brush '#08131D'; $pill.BorderBrush = Get-Brush '#112534' }
+        }
     }
-    if ($st -and $cat -eq $script:CurCat -and $script:ui_txtSub) { $script:ui_txtSub.Text = (Get-SubText $cat) }
+    if ($st -and $cat -ne 'Mi PC' -and $cat -eq $script:CurCat -and $script:ui_txtSub) { $script:ui_txtSub.Text = (Get-SubText $cat) }
 }
 
 function Request-NavCountUpdate([string]$cat) {
@@ -13481,86 +14174,131 @@ function Update-SummaryUi {
     $ui = $script:SummaryUi
     if (-not $ui) { return }
     try {
-        $on = 0; $total = 0; $done = 0
+        $on = 0; $total = 0; $done = 0; $recPend = 0
         foreach ($c in $script:CountCats) {
             $st = $script:TweakStats[$c]
-            if ($st) { $on += $st.On; $total += $st.Total; $done++ }
+            if ($st) {
+                $on += $st.On; $total += $st.Total; $done++
+                if ($null -ne $st.RecPending) { $recPend += $st.RecPending }
+            }
         }
         if ($done -gt 0 -and $total -gt 0) {
-            Set-RingArc $ui.Arc ($on / $total)
-            $ui.Center.Text = ('' + $on + '/' + $total)
-            $ui.Sub.Text = ('' + $on + ' de ' + $total + ' optimizaciones activas en esta PC')
-        } else { $ui.Center.Text = '...'; $ui.Sub.Text = 'Calculando...' }
+            if ($ui.Arc)    { Set-RingArc $ui.Arc ($on / $total) }
+            if ($ui.Center) { $ui.Center.Text = ('' + $on + '/' + $total) }
+            if ($ui.Sub)    { $ui.Sub.Text = "$on de $total optimizaciones activas en tu equipo. Toca cualquier modulo para configurarlo." }
+            if ($ui.ActiveBentoCount) {
+                $ui.ActiveBentoCount.Text = "$on de $total ajustes activos"
+            }
+            if ($ui.ActiveMoreChip) {
+                if ($on -gt 3) {
+                    $ui.ActiveMoreChip.Child.Text = "+$($on - 3)"
+                    $ui.ActiveMoreChip.Visibility = 'Visible'
+                } else {
+                    $ui.ActiveMoreChip.Visibility = 'Collapsed'
+                }
+            }
+            if ($ui.PlanHintTb) {
+                if ($done -lt $script:CountCats.Count) {
+                    $ui.PlanHintTb.Text = "Verificando modulos ($done/$($script:CountCats.Count))..."
+                } elseif ($recPend -gt 0) {
+                    $ui.PlanHintTb.Text = "Te faltan $recPend ajustes seguros por aplicar de este plan."
+                } else {
+                    $ui.PlanHintTb.Text = 'Todos los ajustes seguros recomendados estan activos.'
+                }
+            }
+        }
         foreach ($c in @($ui.Bars.Keys)) {
             $st = $script:TweakStats[$c]; $bar = $ui.Bars[$c]
             if (-not $st) { continue }
             $bar.Count.Text = ('' + $st.On + '/' + $st.Total)
             $bar.ColOn.Width = [GridLength]::new([double]$st.On, [GridUnitType]::Star)
             $bar.ColOff.Width = [GridLength]::new([double][Math]::Max(0, $st.Total - $st.On), [GridUnitType]::Star)
-            $bar.Fill.Background = Get-Brush $(if ($st.Total -gt 0 -and $st.On -ge $st.Total) { '#3DDC97' } else { '#15B4D6' })
+            $doneCat = ($st.Total -gt 0 -and $st.On -ge $st.Total)
+            $bar.Fill.Background = Get-Brush $(if ($doneCat) { '#3DDC97' } else { '#29C5E8' })
+            $bar.Count.Foreground = Get-Brush $(if ($doneCat) { '#3DDC97' } elseif ($st.On -gt 0) { '#5CE1FF' } else { '#668BA0' })
         }
     } catch { }
 }
 
 function New-TweakSummaryCard {
     $card = [Border]::new()
-    $card.Background = Get-Brush '#081924'; $card.BorderBrush = Get-Brush '#0D2D3F'; $card.BorderThickness = [Thickness]::new(1)
-    $card.CornerRadius = [CornerRadius]::new(12); $card.Padding = [Thickness]::new(20, 16, 20, 12); $card.Margin = [Thickness]::new(0, 0, 0, 14)
-    $g = [Grid]::new()
-    $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::Auto
-    $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::new(1, [GridUnitType]::Star)
-    [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
+    $card.Background = Get-Brush '#0A131C'; $card.BorderBrush = Get-Brush '#132838'; $card.BorderThickness = [Thickness]::new(1)
+    $card.CornerRadius = [CornerRadius]::new(16); $card.Padding = [Thickness]::new(24, 20, 24, 18); $card.Margin = [Thickness]::new(0, 0, 0, 14)
 
-    $ringHost = [Grid]::new(); $ringHost.Width = 112; $ringHost.Height = 112; $ringHost.Margin = [Thickness]::new(0, 0, 24, 4); $ringHost.VerticalAlignment = 'Top'
+    $outerSp = [StackPanel]::new()
+    $headGrid = [Grid]::new(); $headGrid.Margin = [Thickness]::new(0, 0, 0, 16)
+    $hc0 = [ColumnDefinition]::new(); $hc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $hc1 = [ColumnDefinition]::new(); $hc1.Width = [GridLength]::Auto
+    [void]$headGrid.ColumnDefinitions.Add($hc0); [void]$headGrid.ColumnDefinitions.Add($hc1)
+
+    $hLeft = [StackPanel]::new()
+    $ov = [TextBlock]::new(); $ov.Text = 'ESTADO POR MODULO'; $ov.FontSize = 10.5; $ov.FontWeight = [FontWeights]::Bold; $ov.Foreground = Get-Brush '#698FA3'; $ov.Margin = [Thickness]::new(0, 0, 0, 4)
+    $title = [TextBlock]::new(); $title.Text = 'Asi deberia moverse tu PC'; $title.FontSize = 20; $title.FontWeight = [FontWeights]::Bold; $title.Foreground = Get-Brush '#F3FBFF'
+    $sub = [TextBlock]::new(); $sub.Text = 'Calculando estado de los modulos...'; $sub.FontSize = 12.8; $sub.Foreground = Get-Brush '#7FA3B8'; $sub.Margin = [Thickness]::new(0, 4, 0, 0); $sub.TextWrapping = 'Wrap'
+    [void]$hLeft.Children.Add($ov); [void]$hLeft.Children.Add($title); [void]$hLeft.Children.Add($sub)
+    [void]$headGrid.Children.Add($hLeft)
+
+    $ringHost = [Grid]::new(); $ringHost.Width = 76; $ringHost.Height = 76; $ringHost.Margin = [Thickness]::new(16, 0, 0, 0); $ringHost.VerticalAlignment = 'Center'
+    $vbRing = [Viewbox]::new(); $vbRing.Width = 76; $vbRing.Height = 76
+    $rCanvas = [Grid]::new(); $rCanvas.Width = 100; $rCanvas.Height = 100
     $track = [System.Windows.Shapes.Ellipse]::new(); $track.Width = 100; $track.Height = 100
-    $track.Stroke = Get-Brush '#0B5C75'; $track.StrokeThickness = 9
+    $track.Stroke = Get-Brush '#112738'; $track.StrokeThickness = 9
     $arc = [System.Windows.Shapes.Path]::new(); $arc.Width = 100; $arc.Height = 100
-    $arc.Stroke = Get-Brush '#15B4D6'; $arc.StrokeThickness = 9
+    $arc.Stroke = Get-Brush '#38D2F2'; $arc.StrokeThickness = 9
     $arc.StrokeStartLineCap = 'Round'; $arc.StrokeEndLineCap = 'Round'; $arc.Visibility = 'Hidden'
-    $arc.SetResourceReference([UIElement]::EffectProperty, 'GlowM')
+    [void]$rCanvas.Children.Add($track); [void]$rCanvas.Children.Add($arc)
+    $vbRing.Child = $rCanvas
     $ctr = [StackPanel]::new(); $ctr.VerticalAlignment = 'Center'; $ctr.HorizontalAlignment = 'Center'
-    $big = [TextBlock]::new(); $big.Text = '...'; $big.FontSize = 22; $big.FontWeight = [FontWeights]::Bold; $big.Foreground = Get-Brush '#F0FCFF'; $big.HorizontalAlignment = 'Center'
-    $small = [TextBlock]::new(); $small.Text = 'activos'; $small.FontSize = 11.5; $small.Foreground = Get-Brush '#739CB2'; $small.HorizontalAlignment = 'Center'
-    [void]$ctr.Children.Add($big); [void]$ctr.Children.Add($small)
-    foreach ($el in $track, $arc, $ctr) { [void]$ringHost.Children.Add($el) }
-    [void]$g.Children.Add($ringHost)
-
-    $right = [StackPanel]::new(); [Grid]::SetColumn($right, 1)
-    $title = [TextBlock]::new(); $title.Text = 'Optimizaciones activas'; $title.FontSize = 18; $title.FontWeight = [FontWeights]::Bold; $title.Foreground = Get-Brush '#F0F9FC'
-    $title.SetResourceReference([UIElement]::EffectProperty, 'GlowS')
-    $sub = [TextBlock]::new(); $sub.Text = 'Calculando...'; $sub.FontSize = 13.5; $sub.Foreground = Get-Brush '#8CC7DB'; $sub.Margin = [Thickness]::new(0, 3, 0, 12)
-    [void]$right.Children.Add($title); [void]$right.Children.Add($sub)
+    $big = [TextBlock]::new(); $big.Text = '...'; $big.FontSize = 13.5; $big.FontWeight = [FontWeights]::Bold; $big.Foreground = Get-Brush '#F2FBFF'; $big.HorizontalAlignment = 'Center'
+    [void]$ctr.Children.Add($big)
+    [void]$ringHost.Children.Add($vbRing); [void]$ringHost.Children.Add($ctr)
+    [Grid]::SetColumn($ringHost, 1); [void]$headGrid.Children.Add($ringHost)
+    [void]$outerSp.Children.Add($headGrid)
 
     $wrap = [WrapPanel]::new(); $bars = @{}
     foreach ($cat in $script:Cats) {
         if ($script:CountCats -notcontains $cat) { continue }
-        $item = [StackPanel]::new(); $item.Width = 248; $item.Margin = [Thickness]::new(0, 0, 20, 11)
+        $tile = [Border]::new()
+        $tile.Width = 215
+        $tile.Background = Get-Brush '#070F17'
+        $tile.BorderBrush = Get-Brush '#122636'
+        $tile.BorderThickness = [Thickness]::new(1)
+        $tile.CornerRadius = [CornerRadius]::new(11)
+        $tile.Padding = [Thickness]::new(13, 10, 13, 10)
+        $tile.Margin = [Thickness]::new(0, 0, 10, 10)
+        $tile.Cursor = 'Hand'
+        $tile.Tag = $cat
+        $tile.Add_MouseEnter({ param($s, $e) $s.BorderBrush = Get-Brush '#1D4E6E'; $s.Background = Get-Brush '#091520' })
+        $tile.Add_MouseLeave({ param($s, $e) $s.BorderBrush = Get-Brush '#122636'; $s.Background = Get-Brush '#070F17' })
+        $tile.Add_MouseLeftButtonUp({ param($s, $e) Select-NavCategory ([string]$s.Tag) })
+
+        $item = [StackPanel]::new()
         $top = [Grid]::new()
         $t0 = [ColumnDefinition]::new(); $t0.Width = [GridLength]::new(1, [GridUnitType]::Star)
         $t1 = [ColumnDefinition]::new(); $t1.Width = [GridLength]::Auto
         [void]$top.ColumnDefinitions.Add($t0); [void]$top.ColumnDefinitions.Add($t1)
-        $nm = [TextBlock]::new(); $nm.Text = $cat; $nm.FontSize = 13; $nm.Foreground = Get-Brush '#C4E0EC'
-        $ct = [TextBlock]::new(); $ct.Text = '-'; $ct.FontSize = 12.5; $ct.FontWeight = [FontWeights]::SemiBold; $ct.Foreground = Get-Brush '#7FE0F2'
+        $nm = [TextBlock]::new(); $nm.Text = $cat; $nm.FontSize = 12.5; $nm.FontWeight = [FontWeights]::Medium; $nm.Foreground = Get-Brush '#D2EAF6'
+        $ct = [TextBlock]::new(); $ct.Text = '-'; $ct.FontSize = 12; $ct.FontWeight = [FontWeights]::SemiBold; $ct.Foreground = Get-Brush '#668BA0'
         [Grid]::SetColumn($ct, 1)
         [void]$top.Children.Add($nm); [void]$top.Children.Add($ct)
-        $barG = [Grid]::new(); $barG.Height = 6; $barG.Margin = [Thickness]::new(0, 5, 0, 0)
-        $trk = [Border]::new(); $trk.CornerRadius = [CornerRadius]::new(3); $trk.Background = Get-Brush '#0C2738'
+
+        $barG = [Grid]::new(); $barG.Height = 5; $barG.Margin = [Thickness]::new(0, 7, 0, 0)
+        $trk = [Border]::new(); $trk.CornerRadius = [CornerRadius]::new(2.5); $trk.Background = Get-Brush '#102332'
         $fillGrid = [Grid]::new()
         $f0 = [ColumnDefinition]::new(); $f0.Width = [GridLength]::new(0, [GridUnitType]::Star)
         $f1 = [ColumnDefinition]::new(); $f1.Width = [GridLength]::new(1, [GridUnitType]::Star)
         [void]$fillGrid.ColumnDefinitions.Add($f0); [void]$fillGrid.ColumnDefinitions.Add($f1)
-        $fill = [Border]::new(); $fill.CornerRadius = [CornerRadius]::new(3); $fill.Background = Get-Brush '#15B4D6'
-        $fill.SetResourceReference([UIElement]::EffectProperty, 'GlowS')
+        $fill = [Border]::new(); $fill.CornerRadius = [CornerRadius]::new(2.5); $fill.Background = Get-Brush '#29C5E8'
         [void]$fillGrid.Children.Add($fill)
         [void]$barG.Children.Add($trk); [void]$barG.Children.Add($fillGrid)
         [void]$item.Children.Add($top); [void]$item.Children.Add($barG)
-        [void]$wrap.Children.Add($item)
+        $tile.Child = $item
+        [void]$wrap.Children.Add($tile)
         $bars[$cat] = @{ Count = $ct; ColOn = $f0; ColOff = $f1; Fill = $fill }
     }
-    [void]$right.Children.Add($wrap)
-    [void]$g.Children.Add($right)
-    $card.Child = $g
-    $script:SummaryUi = @{ Arc = $arc; Center = $big; Sub = $sub; Bars = $bars }
+    [void]$outerSp.Children.Add($wrap)
+    $card.Child = $outerSp
+    $script:SummaryUi = @{ Arc = $arc; Center = $big; Sub = $sub; Bars = $bars; ActiveBentoCount = $null; ActiveMoreChip = $null; PlanHintTb = $null }
     Update-SummaryUi
     return $card
 }
@@ -13585,9 +14323,9 @@ function Update-HeaderChips {
         if (-not $script:ui_txtEngine) { return }
         $installed = Test-Path $script:GeExe
         $running = ([System.Diagnostics.Process]::GetProcessesByName('PCOGameEngine')).Count -gt 0
-        if ($running) { $dot = '#3DDC97'; $txt = 'GameEngine activo'; $fg = '#BDF5DA'; $bd = '#1E7F5C' }
-        elseif ($installed) { $dot = '#6B8A9A'; $txt = 'GameEngine detenido'; $fg = '#9FC4D6'; $bd = '#0E5A73' }
-        else { $dot = '#FFB84D'; $txt = 'GameEngine sin instalar'; $fg = '#FFD9A0'; $bd = '#7A5A1E' }
+        if ($running)       { $dot = '#3DDC97'; $txt = 'GameEngine activo';       $fg = '#C4F7DF'; $bd = '#18543F' }
+        elseif ($installed) { $dot = '#38D2F2'; $txt = 'GameEngine en espera';    $fg = '#A6CFE3'; $bd = '#153449' }
+        else                { $dot = '#FFB84D'; $txt = 'GameEngine sin instalar'; $fg = '#FAD9A2'; $bd = '#4F3A14' }
         $script:ui_dotEngine.Fill = Get-Brush $dot
         $script:ui_txtEngine.Text = $txt; $script:ui_txtEngine.Foreground = Get-Brush $fg
         $script:ui_chipEngine.BorderBrush = Get-Brush $bd
@@ -13607,7 +14345,7 @@ function Update-HeaderChips {
 }
 
 $script:ui_btnRec.Add_Click({
-    if ($script:CurCat -eq 'Mi PC') { Show-MyPcPage $true; Log 'Datos de Mi PC actualizados.'; return }
+    if ($script:CurCat -eq 'Mi PC') { Invoke-AllRecommendedPlan; return }
     if ($script:CurCat -eq 'Programas') { return }
     if ($script:CurCat -eq 'Limpieza') {
         $recItems = @($script:CleanCatalog | Where-Object { $_.Rec })
@@ -13627,7 +14365,6 @@ $script:ui_btnRec.Add_Click({
         return
     }
     $pageRecs = @($script:Tweaks | Where-Object { $_.Cat -eq $script:CurCat -and $_.Rec -and $_.Type -eq 'Switch' -and -not $_.Disabled -and -not $_.IsDaily })
-    # Si esta el plan de energia MATT en la pagina, aplicarlo primero para que todo quede sobre ese plan
     $ordered = @($pageRecs | Where-Object { $_.Id -eq 'ultimate' }) + @($pageRecs | Where-Object { $_.Id -ne 'ultimate' })
     $script:ToastSuppress = $true; $nOk = 0; $nErr = 0
     try {
@@ -13648,11 +14385,12 @@ $script:ui_btnRestore.Add_Click({
         Enable-ComputerRestore -Drive "$env:SystemDrive\" -ErrorAction SilentlyContinue
         Checkpoint-Computer -Description 'PC Optimizer' -RestorePointType MODIFY_SETTINGS
         Log 'Punto de restauracion creado.'
+        Show-Toast 'Punto de restauracion creado' 'ok'
     } catch { Log "No se pudo crear el punto de restauracion: $($_.Exception.Message)" }
 })
 
 $script:ui_btnRevertAll.Add_Click({
-    $ans = $script:Dlg.Show('Revertir todos los cambios hechos por esta herramienta?', 'Confirmar', 'YesNo', 'Question')
+    $ans = $script:Dlg.Show('Revertir todos los cambios hechos por esta herramienta?', 'Confirmar reversion', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
     $revList = @($script:Tweaks)
     [array]::Reverse($revList)
@@ -13678,7 +14416,7 @@ $script:StatTimer.Add_Tick({
     try {
         $os = Get-CimInstance Win32_OperatingSystem
         $free = [math]::Round($os.FreePhysicalMemory / 1MB, 1)
-        $procs = (Get-Process).Count; $script:ui_status.Text = "Procesos: $procs     RAM libre: $free / $($script:TotalRamGB) GB"
+        $procs = (Get-Process).Count; $script:ui_status.Text = "Procesos: $procs   $([char]0x00B7)   RAM libre: $free / $($script:TotalRamGB) GB"
         Update-HeaderChips
         if ($script:CurCat -eq 'GameEngine' -and $script:ui_geStatusText) {
             $gst = Get-GeLiveStatus
@@ -13692,9 +14430,9 @@ $script:StatTimer.Add_Tick({
 })
 $script:StatTimer.Start()
 
-# ---- inicializacion UI v2 (contadores, filtros de consola, boton neon, chips)
+# ---- inicializacion UI v2 (contadores, filtros de consola, boton brillo, chips)
 $script:CountCats = @($script:Tweaks | Where-Object { $_.Type -eq 'Switch' -and -not $_.IsDaily -and -not $_.Disabled } | ForEach-Object { $_.Cat } | Select-Object -Unique)
-$script:CountTimer = [DispatcherTimer]::new(); $script:CountTimer.Interval = [TimeSpan]::FromMilliseconds(160)
+$script:CountTimer = [DispatcherTimer]::new(); $script:CountTimer.Interval = [TimeSpan]::FromMilliseconds(140)
 $script:CountTimer.Add_Tick({
     try {
         if ($script:CountQueue.Count -eq 0) { $script:CountTimer.Stop(); return }
@@ -13716,7 +14454,7 @@ $script:ui_btnNeon.Add_Click({
     $nextMode = switch ($script:NeonMode) { 'Completo' { 'Suave' } 'Suave' { 'Off' } default { 'Completo' } }
     Set-NeonMode $nextMode
     Save-UiSettings
-    Show-Toast ('Neon: ' + $nextMode) 'info'
+    Show-Toast ('Brillo: ' + $nextMode) 'info'
 })
 try {
     $savedUi = Load-UiSettings
@@ -13724,30 +14462,100 @@ try {
 } catch { }
 Update-HeaderChips
 
-# navegacion
+# ---------------------------------------------------------------- navegacion lateral estilo NEXA con iconos vectoriales
+$script:CatVectorPath = @{
+    'Mi PC'           = 'M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M14,14 H21 V21 H14 Z M3,14 H10 V21 H3 Z'
+    'Programas'       = 'M12,2 L3,7 L12,12 L21,7 Z M3,7 V17 L12,22 L21,17 V7 M12,12 V22'
+    'Limpieza'        = 'M12,3 L13.8,8.2 L19,10 L13.8,11.8 L12,17 L10.2,11.8 L5,10 L10.2,8.2 Z M19,16 L19.8,18.2 L22,19 L19.8,19.8 L19,22 L18.2,19.8 L16,19 L18.2,18.2 Z'
+    'Actualizaciones' = 'M21,12 A9,9 0 0,1 6,18.7 L3,16 M3,12 A9,9 0 0,1 18,5.3 L21,8 M21,3 V8 H16 M3,21 V16 H8'
+    'GPU NVIDIA'      = 'M2,6 H22 V17 H2 Z M6,10 H10 V13 H6 Z M14,11.5 H18 M7,17 V20 M17,17 V20'
+    'Sistema'         = 'M4,6 H20 M4,12 H20 M4,18 H20 M8,4 V8 M16,10 V14 M11,16 V20'
+    'Procesos'        = 'M3,12 H7 L10,4 L14,20 L17,12 H21'
+    'Defender'        = 'M12,2 L4,5.5 V11 C4,16.2 7.4,20.9 12,22 C16.6,20.9 20,16.2 20,11 V5.5 Z'
+    'Cotidiano'       = 'M13,2 L4,14 H12 L11,22 L20,10 H12 Z'
+    'Dispositivos'    = 'M4,4 H20 V20 H4 Z M9,9 H15 V15 H9 Z M9,1 V4 M15,1 V4 M9,20 V23 M15,20 V23 M20,9 H23 M20,15 H23 M1,9 H4 M1,15 H4'
+    'Red'             = 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M2,12 H22 M12,2 C14.5,5 16,8.5 16,12 C16,15.5 14.5,19 12,22 C9.5,19 8,15.5 8,12 C8,8.5 9.5,5 12,2 Z'
+    'RAM'             = 'M2,7 H22 V16 H2 Z M6,10 V13 M10,10 V13 M14,10 V13 M18,10 V13 M5,16 V19 M12,16 V19 M19,16 V19'
+    'Input'           = 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M22,12 H18 M6,12 H2 M12,6 V2 M12,22 V18'
+    'Timer'           = 'M12,6 A8,8 0 1,0 20,14 A8,8 0 0,0 12,6 Z M12,10 V14 L14.5,15.5 M9,2 H15 M12,2 V6'
+    'Juego'           = 'M6,9 H18 A4,4 0 0,1 22,13 L21,17 A2.5,2.5 0 0,1 16.5,18 L15,16 H9 L7.5,18 A2.5,2.5 0 0,1 3,17 L2,13 A4,4 0 0,1 6,9 Z M7,12.5 H10 M8.5,11 V14 M15.5,12 H15.51 M17.5,13.5 H17.51'
+    'GameEngine'      = 'M4.5,16.5 C3,18 3,21 3,21 C3,21 6,21 7.5,19.5 C8.3,18.7 8.3,17.3 7.5,16.5 C6.7,15.7 5.3,15.7 4.5,16.5 Z M12,15 L9,12 C10.5,7.5 14.5,4 20,3 C19,8.5 15.5,12.5 12,15 Z'
+}
+$script:NavGroupBefore = @{
+    'Mi PC'      = 'ESPACIO DE TRABAJO'
+    'GPU NVIDIA' = 'SISTEMA Y SEGURIDAD'
+    'Red'        = 'LATENCIA Y GAMING'
+}
+
 $first = $null
 foreach ($c in $script:Cats) {
+    if ($script:NavGroupBefore.ContainsKey($c)) {
+        $secLbl = [TextBlock]::new()
+        $secLbl.Text = $script:NavGroupBefore[$c]
+        $secLbl.FontSize = 10
+        $secLbl.FontWeight = [FontWeights]::Bold
+        $secLbl.Foreground = Get-Brush '#4E7286'
+        $secLbl.Margin = [Thickness]::new(10, $(if ($c -eq 'Mi PC') { 2 } else { 13 }), 0, 5)
+        [void]$script:ui_navPanel.Children.Add($secLbl)
+    }
+
     $isHome = ($c -eq 'Mi PC')
     $rb = [RadioButton]::new()
-    $lbl = New-IconLabel ($script:CatIcon[$c]) $c $(if ($isHome) { 28 } else { 24 })
+    $vPath = if ($script:CatVectorPath.ContainsKey($c)) { $script:CatVectorPath[$c] } else { 'M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z' }
+    $ic = New-VectorIcon $vPath '#7297AC' 15 1.7
+    $ic.Margin = [Thickness]::new(2, 0, 11, 0)
+
+    $navTxt = [TextBlock]::new()
+    $navTxt.Text = $(if ($isHome) { 'Inicio' } else { $c })
+    $navTxt.VerticalAlignment = 'Center'
+
+    $leftRow = [StackPanel]::new(); $leftRow.Orientation = 'Horizontal'; $leftRow.VerticalAlignment = 'Center'
+    [void]$leftRow.Children.Add($ic); [void]$leftRow.Children.Add($navTxt)
+
     if ($script:CountCats -contains $c) {
-        $cg = [Grid]::new(); $cc0 = [ColumnDefinition]::new(); $cc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+        $cg = [Grid]::new()
+        $cc0 = [ColumnDefinition]::new(); $cc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
         $cc1 = [ColumnDefinition]::new(); $cc1.Width = [GridLength]::Auto
         [void]$cg.ColumnDefinitions.Add($cc0); [void]$cg.ColumnDefinitions.Add($cc1)
-        $cnt = [TextBlock]::new(); $cnt.FontSize = 12; $cnt.FontWeight = [FontWeights]::SemiBold; $cnt.VerticalAlignment = 'Center'
-        $cnt.Foreground = Get-Brush '#4F7C94'; $cnt.Margin = [Thickness]::new(8, 0, 0, 0)
-        [Grid]::SetColumn($cnt, 1); [void]$cg.Children.Add($lbl); [void]$cg.Children.Add($cnt)
-        $script:NavCount[$c] = $cnt; $rb.Content = $cg
-    } else { $rb.Content = $lbl }
-    $rb.GroupName = 'nav'; $rb.Tag = $c
-    $rb.FontSize = $(if ($isHome) { 18 } else { 16 })
-    $rb.Style = $script:Window.FindResource($(if ($isHome) { 'NavHome' } else { 'Nav' }))
-    $rb.Add_Checked({ param($s, $e) $script:AnimateNext = $true; Show-Page $s.Tag })
-    [void]$script:ui_navPanel.Children.Add($rb)
-    if ($isHome) {
-        $sep = [Border]::new(); $sep.Height = 1; $sep.Background = Get-Brush '#0D3448'; $sep.Margin = [Thickness]::new(6, 2, 6, 8)
-        [void]$script:ui_navPanel.Children.Add($sep)
+
+        $pill = [Border]::new()
+        $pill.CornerRadius = [CornerRadius]::new(8)
+        $pill.Background = Get-Brush '#08131D'
+        $pill.BorderBrush = Get-Brush '#112534'
+        $pill.BorderThickness = [Thickness]::new(1)
+        $pill.Padding = [Thickness]::new(7, 1.5, 7, 1.5)
+        $pill.VerticalAlignment = 'Center'
+        $pill.Margin = [Thickness]::new(6, 0, 0, 0)
+
+        $cnt = [TextBlock]::new(); $cnt.FontSize = 11; $cnt.FontWeight = [FontWeights]::SemiBold; $cnt.VerticalAlignment = 'Center'
+        $cnt.Foreground = Get-Brush '#587C90'
+        $pill.Child = $cnt
+        [Grid]::SetColumn($pill, 1)
+        [void]$cg.Children.Add($leftRow); [void]$cg.Children.Add($pill)
+        $script:NavCount[$c] = $cnt
+        $script:NavPill[$c]  = $pill
+        $rb.Content = $cg
+    } else {
+        $rb.Content = $leftRow
     }
+
+    $rb.GroupName = 'nav'
+    $rb.Tag = $c
+    $rb.Style = $script:Window.FindResource($(if ($isHome) { 'NavHome' } else { 'Nav' }))
+    $rb.Add_Checked({
+        param($s, $e)
+        foreach ($el in $script:ui_navPanel.Children) {
+            if ($el -is [RadioButton]) {
+                $rowP = if ($el.Content -is [Grid]) { $el.Content.Children[0] } else { $el.Content }
+                if ($rowP -is [StackPanel] -and $rowP.Children.Count -gt 0 -and $rowP.Children[0] -is [System.Windows.Shapes.Path]) {
+                    $rowP.Children[0].Stroke = Get-Brush $(if ($el -eq $s) { '#4CE0FF' } else { '#7297AC' })
+                }
+            }
+        }
+        $script:AnimateNext = $true
+        Show-Page $s.Tag
+    })
+    [void]$script:ui_navPanel.Children.Add($rb)
     if (-not $first) { $first = $rb }
 }
 
