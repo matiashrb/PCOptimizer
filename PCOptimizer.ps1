@@ -13496,9 +13496,11 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
 
     # --- Tarjeta Derecha: PLAN RECOMENDADO PARA TU PC ---
     $planCard = [Border]::new()
-    $planGrad = [LinearGradientBrush]::new([System.Windows.Point]::new(1, 0), [System.Windows.Point]::new(0, 1))
-    [void]$planGrad.GradientStops.Add([GradientStop]::new([ColorConverter]::ConvertFromString('#0E2333'), 0.0))
-    [void]$planGrad.GradientStops.Add([GradientStop]::new([ColorConverter]::ConvertFromString('#0A131C'), 0.58))
+    $planGrad = [LinearGradientBrush]::new()
+    $planGrad.StartPoint = [System.Windows.Point]::new(1, 0)
+    $planGrad.EndPoint   = [System.Windows.Point]::new(0, 1)
+    [void]$planGrad.GradientStops.Add([GradientStop]::new(([System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString('#0E2333')), 0.0))
+    [void]$planGrad.GradientStops.Add([GradientStop]::new(([System.Windows.Media.Color][System.Windows.Media.ColorConverter]::ConvertFromString('#0A131C')), 0.58))
     $planCard.Background = $planGrad
     $planCard.BorderBrush = Get-Brush '#183B52'
     $planCard.BorderThickness = [Thickness]::new(1)
