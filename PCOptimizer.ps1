@@ -13,7 +13,7 @@ param(
 )
 
 <#
-  PC Optimizer v7.9 - GUI en WPF (PowerShell 5.1)
+  PC Optimizer v8.0 (Playbook v3.3.3) - GUI en WPF (PowerShell 5.1)
   - Cada tweak es un interruptor: ON = aplicado, OFF = revertido.
   - Incluye elevacion nativa a TrustedInstaller para apagar Windows Defender real.
   - Incluye eliminacion completa de Microsoft Edge y Edge Update.
@@ -5466,6 +5466,7 @@ $script:EmojiB64 = @{
     '2795' = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEEUlEQVR42u2bQW9bRRDH/7Oza6dSCjlAhEDQC0RUKEpClLQRLm5Fj5ECUn2HD4FUiYPlA1K/BdxdqUTKEaQ+akSbKDRQoVYFLpWQqpwCBCXPb3eGg+OqTW1jsOsm9s7xeUfr+e3svJ15O8CICz2XWctlM7+2xo8/2lxeDqhUZOiJl0ol/j+/DYUHlEolrlarYW7u7JvqXBFE4wAA1V3KsuT27Zu/NscMIwADQKYXC5cc288IOsvWAgCC91DQVhb853fWa1ebY4cJgAEgs4vnVpjpS5CZCCFkBBUAUJBhZgeVnRD04631G6uDgmAGEfAAyNzShVNEWiYyE+J9SoADKA9QngAn3qdEZoJIy3NLF04BkAPd4w2geP16Yw7NTrN1syGEOojyT/si5UMIdbZuFpqdfkL3OAOYnJxUAIDgZUOGANW2g1XVGEMS9MQgA9NARFW7j+xEOjQAtre3G4GWzN8gAAMz7ah5AJRwBMVgxCUCiAAigAggAogAIoAIIAKIAEZUOiUoplgs9gOQBeD/3JcVl8tdzdI0bVkQaeTMqcvn81m9fumFMbPa1O31DyRJImhTXrOtHjYrsweKvYoHgOmFwo5rJoadkkYAXnQnSRLfD+MP2/SvAJoD5+ffeyNYvKPaZrW63WNELKrBAGdEBErE7dxOiVhEYAkXZxYLJ5u6Pbk4acoeP1er1QetIFCLmCAzS4UPrZrLxHzGmB53gTZmERH4LANR57KAqsI6B2PMI91eRESgIdzyJFd+/L72FQ5Vm+nwyr979v2PiPAFYF4UCXWoas9RRgElMo1KcFfMMlKVvlSQiMgYzgHyhyo++eHmt9ce9wQCgHK5bCqVii4sFN7KCKuW7dtBQh1AbkiCfZ0N53zw95xiZWOj9ku5XKZKpSIGANYaHyrVkxaY7dSQGQ8AOS8hY7ZTGek5AHpgc+McMD4+rg3Xo1eY2Ry5ymVf3vcqbNkozMl4EDoMYHd3lw4oPQwhyPO6NvAsRUEm+CAE+espAMvLywEAWaVaCP4+G84BqA+R/XVr2IXg7zulGwDowOb4GowHoUEehdm5y977rJ0nKJBZa13IsisC3OrnUXhz87uujsIdE4deZHqh8MGJsfzXWZrug2iszfLvu3x+bG8/vXhno/ZNP+dvZ1NMhzttn36kw8ViEUmS+JnFQtceJaohSRLf1I0VoQggAogAIoAIIAKIACKACCACiAAigAjguALQ/3BXWAd3r3hgAAzTnohox6IgEYmIGqa9oQGQnD/fKKqQuxt8tsXMOaimLVY9ZeZc8NkWyN19QvcZysg3TQ2qUVEBmIe/P7j30quv/2bITBmi16zLWWZrocqNtrnw6U/rtWsYwrY5AEezcXLgMtKts49klJunj5r8AwvaX3vX7CaLAAAAAElFTkSuQmCC'
     '1f9f9' = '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'
     '1f4df' = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAJoUlEQVR42u2by3Ncx3XGf6e7753BPAiCeAN8ACJFK7TsUFEcUbIlOtZGtpOKy5Vyyt5kmY1KFe9S/gNS2SXlXZZZeZEqLZKKs0jiFJVUREl2Ikq0KJEgRJASSIIAwcE8MPfRfbK4A/AByqoAFBWBc1aovnfQc77+zrPPQF/60pe+9OXRFfk/rn/RRT8NDHlEDl3uPWnZQOfEiRMDLdU9pTw2xhgNIXyhQdnQIXFpqImsnT59ev1OnTfQ0JMnT7rVdv5tY+XPDPJdse7TGPOFOnT1OQH9p+D1b4eq7p9PnTqVAyKAOXHiRCkxpb8yyisUq0EEdJdYhKCogioGIAg/LYXkL06fPp04IHQ1/ksn5hXv8xRwnXbXpEm+axyCAnHJUamWA5Bb517pahyAH8tXf+/5bzkj/6aqWQgaOWf42gtf5tCRcULYHSZgjLAwd523Xvs1eR4wRjIRifKgLzoDL/dAcs5Z/vCH3+Dbf/J1KtUSIruDA6pKp50wMb2Pf/zZfxJCcIAaeNkJ+h0xhnZjXZ791pO89IPn0KCsLjfZJfqjCnEp4qUfPMelC4u8/ouzUhusqITwHYdISUTIc8/w+BD1wQrL124RxW5XBf+kmzIysZfh8SHy3CMigkjJ3EuVIgrsvnxoQ6cNHTf9w6NeC/QB6APwAEPNJ61/0rPieUDvSbkVLdZ/4+ceTI7ygFy94KwjqL/ri4kI1hQ1hQ9hS20hIkS2jA+eoH5z3YrFWoeieJ9vAaj4v5bwKSA9FABEDN2szeLqZUbqEwxVhsl8hrWWtc4tVlrXscYxWp9kIK7g1SMIIoa19VU+XHqf8cFppoZmyH2KMY4bzUU+Xl3AiuXw+DEG4tomU6w4mt0GN1vX2VcdpVYe3ALQQwNARPAh452FN1lYucD00CxPzT5HLa5zrfExv/rwNZJ8nRACI/VJfvfwCwxEFUIIQOC/5/+DpeZVVprX2VcbpRLXuLwyx9sLr9PNuqDK4uplnn/iJcpRBbSoX89+9BYfrXzIcG2Mk8e+i8FsGwSzM+Ibrq5e5srNeZyJ6KRN0qyLNREXrr5DK2lybPpp9g8/xserl7i8PEdkY6yxLCyfZ7VzE2sjMp+R+5zMZ1xZmafZbfD07DeYHXuCZtLg0o3zGGOJbMzl5fNcb1zBiNBYX91xxW52on4eMt6/eobBgSEm9x7AB48VSydp0uyuMRBVODb9NE9MHifzKa1ugzzkdLMOc9feY7Cyj9HaeEFFG9NJWrS6awzXxpkaOsTjE0+iqiytLRLbEu20xcWlc+ytjlIt11HC5xMFFMVZx/zS+7S6a4zumUJ7Hh0B37PXarmODzk+5BgMaZ6iIfDh0gesdVc5MnGMoEpQT+4zECUPGQNxFVUltjEAechx1nHt1hWW1haZGX6ckhsgBL/jrNVsR30RoZO0+WDxDHnIudFc5Gb7Butph8srF1E8xhha3TWssRhj8eopuRKtpMn8jQ9YTzvMXfs1raRBJ23yweLbCIbIlWm0b2LFsp4V3auBqMJqe5nzV99BgItL52glawjC2wuvY8z2fYDbHvmLFuLo4BTdtE3QgJAgIqgqA3GNUjTA2vot5pfOsdpeJnYlquU9lKMyB4cPM7F3PyEoSd7F2RLluEI1rlMr1VlqfMTc9fdoJQ0EYWTPJADD9TFKUXlzHxGz46ad2476qko5rnD80LOoejKf8cv5U4BwcOQIzji+NPFVbrVXeOviKTKfMFybYHpohtiV+fL+30GLYMi/nn0VdcrRya8gxnBk7BgrrSX+Z+G/UJSD+x5jdvQosS1x/NCzdNI21bjOv5x9lW62zlOHniOE0DuUhxgGQ8gpuzKIUNbAk/u/RpqnVOMaaZ4wMbif57/0EqvtZYyxjNTHqZUHyUPWU71g0VOzXyfLU6yJyEPGvvoY3/ytP+B6Y5HYReyrjRHbMkFzrDj2lPdijOP4wRMkPul5pM8lEZJe5leYxOieqeLL9DIzRRmpjzNcGysaz0LhtDZPqnhvtD4Jqj0zKthVLdWZHT2KSJHyes2LZxTvee+Z2HugOAgND9sEtnqDjZz+XvHB392ZvC+T/Ja1DZZsfOZOem/8vVPF/19Xg/IQ+9H9crgPQB+AR1tcz4UjIqRJSpbmiJHf6Lm/eC1hECNkaU6apEX90AvXrghFSqVW5t03L3LmjfP89jNHSdZTxOwOgmgIVGplzrxxnnffvEilVt689pOnnnleN5obWZYzMr6X7//p73P0Kwd4QKH28yeAgfPvXuHVv/t3lq/fIorc7TuQDQBuo6Xkud81F6Obzs4Iztnb5v1JmaAYoVSOH8jtkKreN1OXXi/xQXWjP2kPq7dHYALgdeub902FszTFe7/Dy1HBRVFRq+u9bW/I8y7Bh23voVoclnNRD0y9S3kP3BIl762VEGrcMQu0BQARNASMMYxNHaC6p77pKbcj3nuWr11lvdPGbDjT3h7WWqYOzDBQrW67rS0iZGnK8tVFkrS7ySgBMmBQ4Y9yx4gWifVFUV5znhywd4Dg7oTUGMP0oceYmpnFWrcjBoQQGBoeZe69s6x3WptMsNZy8PBRxvcfwBq7g7k0IQTPnqFh5s+dJU0TBCGgDCq8nDlOekusggJtUaZV+JnLCXKbCW4DzTzLGB6fZOrQDKpKlnTZ6YBAbXCQg4cf5/0zv0KsJctSpg7OML7/AOo9SZbtwNcUHaG9w8NMzzzG3Ll3KbuImyg/yh0veEsHWJPC7kvAH+eWCybwC+cZVMHfyYAQAqWBAVwUk3bXH0gOELynWq/fFY/LlSrWWtI8v20a281uKCafqvU6GgKKYBSOeINRwYtuKtgFJlQYUyHnNvH6qTCqCSKxMUaS9XXyLEWsRb3fsQlY52g3m3eEWEO308Z7jxHBh7BjE0CEdrOJGIOgBIE5GzgRDBbIe7ZeBhqiLPVYoUX7KnWK/Fzge9Y5bdxclsWFS0zNzOJK5R07wVajweWLF5CeA3QuYvnaVSrVOuP7D1CK4h07wVsrK3x8aR5rHblCDeEfrOdgkC1O8O+d55cmUFPRgKDw880xuaCaoRoZY9g3OvGZh8GR8cnPPAy+6O19w6CBDJHIB31RAI4/88JfR5H98zwrBiV9npvPMhECyPPsM02EAtC8KxGCaqAYlIyjOM/837z9xms/doApS/qTJJSMMaYYlY2i4KLowaSpIdzv+IiiGHa+RQHuPVVb6Hn3Ib2jaSug1hgg9iH8tCzpTwDTH5a+O6g+euPyW4q0RyD03/cHE/d7aTeK0pe+9KUvfenLpvwvFFjmNma8hpsAAAAASUVORK5CYII='
+    '1f504' = 'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACiklEQVR4nO1by40CMQwdVtw40wSVIEQZtABFQAuUgRCV0ARnzuwJNAp2/E8GJU/ayzLj+L04tieTGYaOjo6WMSs52PJyf3GvfWxXRXwLHURCmEKUICFGPYmn8BbC1RhF/HnYsW0tjufs715CuBjJEZeQxpATwyqEWQCIvAdpDJAYFhFMAqTkI4mnSIXQiqC6qfSsY/CIhj/poFMhj40rrUAitWqGPAXtkphrB9SS319v5DWnzVps93nYkaUTAjsCxrMvJc8hjYEjxv56+1w3FoETBawI0HZ2FuKpDUyI3BjLy/1FiUAmQe269yBP2YP+l/pHTZ6oCtQiD9nNjSFZotnw0Kx7a5LTigfZ5OQDdRWAkHOem9nH10VF0hjoEpDOvgd5y31UPsBygUsEYOS1xCEbUdEARoCk7EWS97YH8SKrwJTaXQ0o/8UPQ2OUmv1IuyYBIESR59jX5Imv2qjt+amW1RMQUWpcrCdwi4DTZl2EPAZtlXBfAiUACa0V37UTLAmvaPvJCPBEF6C2A7XRvACmJJhuQv5i26yOAGgHVrMrWxtqAWrOtqfQXwKM28TcQLVne3E8f/44176Rbo25J8FoYbyXXkgViBIBs2tZjqQAtUPdCsp/UACP4yfewnnMPsQr9GHo7bQlRHNCelQidAlQ1cDzwJPmPs74xV+McJ3JOc8Ry7MHIdd6bosMa4UjEyeXPPc1uagMckMyqkvUkKdACpCqx80H3iJoyVMVjZUDHtvVDHtblHPMY0lYhOSUc/UhKa1jkUlOejxmGPopMflBySmdExwG+2FJ8cMQZLzW84LHSdF+VtjqSNOnxd9o+nuBMZr9YiRFs98MpWj2qzEMU/xusKOjcfwD0gt16BMTK4AAAAAASUVORK5CYII='
 }
 $script:EmojiCache = @{}
 function Get-EmojiImage([int]$cp) {
@@ -5643,6 +5644,8 @@ function Set-Reg($r) {
     if ($r.Type -eq 'DWord' -and $valToWrite -is [ValueType]) {
         $u32 = [uint32](([int64]$valToWrite) -band 0xFFFFFFFFL)
         $valToWrite = [BitConverter]::ToInt32([BitConverter]::GetBytes($u32), 0)
+    } elseif ($r.Type -eq 'Binary' -and $null -ne $valToWrite) {
+        $valToWrite = [byte[]](@($valToWrite) | ForEach-Object { [byte]$_ })
     }
     try {
         if (-not (Test-Path -Path $r.Path)) { New-Item -Path $r.Path -Force | Out-Null }
@@ -5653,8 +5656,8 @@ function Set-Reg($r) {
             $subKey  = $r.Path -replace '^HKLM:\\', ''
             $regPath = 'HKLM\' + $subKey
             if ($r.Type -eq 'DWord' -and $valToWrite -is [ValueType] -and [PCO]::SetRegDwordAsTI($subKey, $r.Name, [int]$valToWrite)) { return }
-            $regType = switch ($r.Type) { 'DWord' { 'REG_DWORD' } 'QWord' { 'REG_QWORD' } 'ExpandString' { 'REG_EXPAND_SZ' } default { 'REG_SZ' } }
-            $regVal = if ($r.Type -eq 'DWord') { "0x{0:X}" -f ([uint32](([int64]$valToWrite) -band 0xFFFFFFFFL)) } else { "$valToWrite" }
+            $regType = switch ($r.Type) { 'DWord' { 'REG_DWORD' } 'QWord' { 'REG_QWORD' } 'ExpandString' { 'REG_EXPAND_SZ' } 'Binary' { 'REG_BINARY' } default { 'REG_SZ' } }
+            $regVal = if ($r.Type -eq 'DWord') { "0x{0:X}" -f ([uint32](([int64]$valToWrite) -band 0xFFFFFFFFL)) } elseif ($r.Type -eq 'Binary') { (@($valToWrite) | ForEach-Object { '{0:X2}' -f ([byte]$_) }) -join '' } else { "$valToWrite" }
             $ok = Invoke-AsTrustedInstaller @("reg add `"$regPath`" /v `"$($r.Name)`" /t $regType /d `"$regVal`" /f")
             if (-not $ok) { throw }
         } else {
@@ -5672,6 +5675,7 @@ function Restore-Reg($path, $name) {
             if (-not (Test-Path -Path $path)) { New-Item -Path $path -Force | Out-Null }
             $rv = $b.Value
             if ($b.Type -eq 'DWord' -and $rv -is [ValueType]) { $rv = [BitConverter]::ToInt32([BitConverter]::GetBytes([uint32](([int64]$rv) -band 0xFFFFFFFFL)), 0) }
+            elseif ($b.Type -eq 'Binary' -and $null -ne $rv) { $rv = [byte[]](@($rv) | ForEach-Object { [byte]$_ }) }
             New-ItemProperty -Path $path -Name $name -Value $rv -PropertyType $b.Type -Force | Out-Null
         } else {
             Remove-ItemProperty -Path $path -Name $name -ErrorAction SilentlyContinue
@@ -5687,8 +5691,8 @@ function Restore-Reg($path, $name) {
                     $handled = [PCO]::SetRegDwordAsTI($subKey, $name, $rvTi)
                 }
                 if (-not $handled) {
-                    $regType = switch ($b.Type) { 'DWord' { 'REG_DWORD' } 'QWord' { 'REG_QWORD' } 'ExpandString' { 'REG_EXPAND_SZ' } default { 'REG_SZ' } }
-                    $regVal = if ($b.Type -eq 'DWord') { "0x{0:X}" -f ([uint32](([int64]$b.Value) -band 0xFFFFFFFFL)) } else { "$($b.Value)" }
+                    $regType = switch ($b.Type) { 'DWord' { 'REG_DWORD' } 'QWord' { 'REG_QWORD' } 'ExpandString' { 'REG_EXPAND_SZ' } 'Binary' { 'REG_BINARY' } default { 'REG_SZ' } }
+                    $regVal = if ($b.Type -eq 'DWord') { "0x{0:X}" -f ([uint32](([int64]$b.Value) -band 0xFFFFFFFFL)) } elseif ($b.Type -eq 'Binary') { (@($b.Value) | ForEach-Object { '{0:X2}' -f ([byte]$_) }) -join '' } else { "$($b.Value)" }
                     [void](Invoke-AsTrustedInstaller @("reg add `"$regPath`" /v `"$name`" /t $regType /d `"$regVal`" /f"))
                 }
             } else {
@@ -8107,6 +8111,120 @@ Add-Tweak @{
     }
 }
 
+
+function Get-IrqAffinityPlan {
+    $threads = [Environment]::ProcessorCount
+    $cores = 0
+    try {
+        $procs = @(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue)
+        foreach ($p in $procs) { $cores += [int]$p.NumberOfCores }
+    } catch { }
+    if ($cores -le 0) { $cores = [Math]::Max(1, [int]($threads / 2)) }
+    if ($threads -le 4) {
+        return @{ Supported = $false; Threads = $threads; Cores = $cores; Devices = @() }
+    }
+    $step = if ($threads -ge ($cores * 2)) { 2 } else { 1 }
+    $avail = @()
+    for ($c = $step; $c -lt $threads -and $c -lt 63; $c += $step) { $avail += $c }
+    if ($avail.Count -eq 0) { $avail = @(1) }
+
+    $plan = @()
+    $slot = 0
+    $groups = @(
+        @{ Role = 'GPU'; Classes = @('Display') },
+        @{ Role = 'Red'; Classes = @('Net') },
+        @{ Role = 'USB'; Classes = @('USB') }
+    )
+    foreach ($g in $groups) {
+        $devs = @(Get-PnpDevice -Class $g.Classes -Status OK -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -like 'PCI\*' })
+        if ($devs.Count -eq 0) { continue }
+        $coreIdx = $avail[$slot % $avail.Count]
+        $slot++
+        foreach ($d in $devs) {
+            $base = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($d.InstanceId)\Device Parameters\Interrupt Management"
+            if (-not (Test-Path $base)) { continue }
+            $msiKey = Join-Path $base 'MessageSignaledInterruptProperties'
+            $msiOn = $false; $msiLimit = $null
+            if (Test-Path $msiKey) {
+                $mp = Get-ItemProperty -Path $msiKey -ErrorAction SilentlyContinue
+                if ($mp.MSISupported -eq 1) { $msiOn = $true }
+                if ($null -ne $mp.MessageNumberLimit) { $msiLimit = $mp.MessageNumberLimit }
+            }
+            $plan += [pscustomobject]@{
+                Role       = $g.Role
+                Name       = $d.FriendlyName
+                InstanceId = $d.InstanceId
+                AffPath    = (Join-Path $base 'Affinity Policy')
+                CoreIdx    = $coreIdx
+                MsiOn      = $msiOn
+                MsiLimit   = $msiLimit
+            }
+        }
+    }
+    return @{ Supported = ($plan.Count -gt 0); Threads = $threads; Cores = $cores; Devices = $plan }
+}
+
+Add-Tweak @{
+    Id = 'devmgr_irq_affinity'; Cat = 'Dispositivos'; Risk = 'Medio'; Rec = $false; Reboot = $true
+    Name = 'Asignacion automatica de nucleos (IRQ Affinity: GPU, Red y USB)'
+    Desc = 'Reparte las interrupciones de la placa de video, la placa de red y los puertos USB en nucleos fisicos distintos (dejando libre el Nucleo 0) para bajar micro-tirones. Requiere mas de 4 hilos; se revierte con un clic.'
+    Check = {
+        $saved = $script:Store.Backup['devmgr_irq_keys']
+        if ($saved -and @($saved).Count -gt 0) {
+            $okCnt = 0
+            foreach ($p in @($saved)) {
+                if (Test-Path $p) {
+                    $dp = (Get-ItemProperty -Path $p -Name 'DevicePolicy' -ErrorAction SilentlyContinue).DevicePolicy
+                    if ($dp -eq 4) { $okCnt++ }
+                }
+            }
+            return ($okCnt -gt 0)
+        }
+        $plan = Get-IrqAffinityPlan
+        if (-not $plan.Supported) { return $false }
+        $okCnt = 0
+        foreach ($d in $plan.Devices) {
+            if (Test-Path $d.AffPath) {
+                $dp = (Get-ItemProperty -Path $d.AffPath -Name 'DevicePolicy' -ErrorAction SilentlyContinue).DevicePolicy
+                if ($dp -eq 4) { $okCnt++ }
+            }
+        }
+        return ($okCnt -gt 0)
+    }
+    Apply = {
+        $plan = Get-IrqAffinityPlan
+        if (-not $plan.Supported) {
+            Log "AVISO: Tu CPU tiene $($plan.Threads) hilos (se necesitan mas de 4 para separar IRQ sin perder rendimiento)."
+            return
+        }
+        $savedKeys = @()
+        foreach ($d in $plan.Devices) {
+            [uint64]$mask = [uint64]([int64]1 -shl [int]$d.CoreIdx)
+            $maskBytes = [byte[]][BitConverter]::GetBytes($mask)
+            Set-Reg (RegDef $d.AffPath 'DevicePolicy' 4 'DWord')
+            Set-Reg (RegDef $d.AffPath 'AssignmentSetOverride' $maskBytes 'Binary')
+            $savedKeys += $d.AffPath
+        }
+        $script:Store.Backup['devmgr_irq_keys'] = @($savedKeys | Select-Object -Unique)
+        Save-Store
+        Log "  IRQ Affinity aplicado en $($savedKeys.Count) dispositivos ($($plan.Cores) nucleos / $($plan.Threads) hilos). Reinicia para que tome efecto."
+    }
+    Revert = {
+        $saved = $script:Store.Backup['devmgr_irq_keys']
+        if ($saved) {
+            foreach ($p in @($saved)) {
+                Restore-Reg $p 'DevicePolicy'
+                Restore-Reg $p 'AssignmentSetOverride'
+            }
+            $script:Store.Backup.Remove('devmgr_irq_keys')
+            Save-Store
+            Log '  IRQ Affinity restaurado a valores originales de Windows. Reinicia para aplicar.'
+        } else {
+            Log '  No habia cambios de IRQ Affinity guardados para revertir.'
+        }
+    }
+}
+
 Add-Tweak @{
     Id = 'devmgr_diskpower'; Cat = 'Dispositivos'; Rec = $true
     Name = 'Discos SSD/NVMe y PCIe sin ahorro de energia'
@@ -8340,17 +8458,17 @@ Add-Tweak @{
         foreach ($pat in $wildPatterns) {
             $wildSvcs += @($allRegSvcs | Where-Object { $_.PSChildName -like $pat } | Select-Object -ExpandProperty PSChildName)
         }
-        $found = 0
+        $found = 0; $disabled = 0
         foreach ($s in ($exactSvcs + $wildSvcs | Select-Object -Unique)) {
             $sp = "HKLM:\SYSTEM\CurrentControlSet\Services\$s"
             if (Test-Path $sp) {
                 $found++
                 $v = (Get-ItemProperty -Path $sp -Name 'Start' -ErrorAction SilentlyContinue).Start
-                if ($v -ne 4) { return $false }
+                if ($v -eq 4) { $disabled++ }
             }
         }
         $dsh = (Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' -Name 'AllowNewsAndInterests' -ErrorAction SilentlyContinue).AllowNewsAndInterests
-        return ($found -gt 0 -and $dsh -eq 0)
+        return ($found -gt 0 -and $dsh -eq 0 -and (($disabled / [double]$found) -ge 0.80))
     }
     Apply = {
         $exactSvcs = @(
@@ -9893,7 +10011,7 @@ function Resolve-SilentSet([string]$spec) {
 if ($Silent) {
     $code = 0
     try {
-        Write-SilentLog ("PC Optimizer v7.9 - modo silencioso. Apply = '" + $Apply + "'")
+        Write-SilentLog ("PC Optimizer v8.0 (v3.3.3) - modo silencioso. Apply = '" + $Apply + "'")
         if ($RestorePoint) {
             try {
                 Enable-ComputerRestore -Drive ($env:SystemDrive + '\') -ErrorAction SilentlyContinue
@@ -10427,6 +10545,7 @@ $script:RiskColor = @{ 'Bajo' = '#3DDC97'; 'Medio' = '#FFB84D'; 'Alto' = '#FF5C7
 
 $script:RecHint = @{
     # Juego
+    'devmgr_irq_affinity' = @{ Text = 'Opcional: ON en CPUs de 6+ hilos (separa GPU/Red/USB del Nucleo 0)'; Color = '#FFB84D' }
     'win32prio'        = @{ Text = 'Recomendado: ON (mejor respuesta en juegos)'; Color = '#3DDC97' }
     'mmcss'            = @{ Text = 'Recomendado: ON (prioriza juegos y red)'; Color = '#3DDC97' }
     # Timer
@@ -10509,11 +10628,12 @@ $script:RecHint = @{
 
 # Orden pensado de "primero se instala/optimiza" a "al final", para que lo siguiente no pise lo anterior:
 # programas y drivers -> GPU -> energia/sistema -> servicios -> Defender -> funciones diarias -> dispositivos -> red -> RAM -> input -> timer -> juego -> GameEngine
-$script:Cats = @('Mi PC','Programas','Limpieza','GPU NVIDIA','Sistema','Procesos','Defender','Cotidiano','Dispositivos','Red','RAM','Input','Timer','Juego','GameEngine')
+$script:Cats = @('Mi PC','Programas','Limpieza','Actualizaciones','GPU NVIDIA','Sistema','Procesos','Defender','Cotidiano','Dispositivos','Red','RAM','Input','Timer','Juego','GameEngine')
 $script:CatIcon = @{
     'Mi PC'        = 0x1F4BB
     'Programas'    = 0x1F4E6
-    'Limpieza'     = 0x1F9F9
+    'Limpieza'        = 0x1F9F9
+    'Actualizaciones' = 0x1F504
     'GPU NVIDIA'   = 0x1F5A5
     'Sistema'      = 0x2699
     'Procesos'     = 0x1F527
@@ -10549,7 +10669,8 @@ $script:Subs = @{
     'GPU NVIDIA'   = 'NVCleanstall, perfil competitivo .nip (NVIDIA Profile Inspector) y estados de energia'
     'Red'          = 'Protocolos Ethernet (solo IPv4), ajustes Realtek/NIC de baja latencia y TCP/Nagle'
     'Programas'    = 'Instalacion silenciosa (Winget + respaldo Chocolatey) y limpieza automatica de temporales'
-    'Limpieza'     = 'Borra archivos temporales de Windows (%TEMP%, Temp, Update, caches y papelera) para liberar espacio'
+    'Limpieza'        = 'Borra archivos temporales de Windows (%TEMP%, Temp, Update, caches y papelera) para liberar espacio'
+    'Actualizaciones' = 'Busca e instala parches de Windows 11 y .NET directo desde el Catalogo de Microsoft (sin abrir Windows Update)'
 }
 
 function New-Card($t) {
@@ -10620,7 +10741,7 @@ function New-Card($t) {
                     Log ("{0}: {1}" -f $(if ($want) { 'APLICADO' } else { 'REVERTIDO' }), $tw.Name)
                     if ($tw.Reboot) { Log '  (requiere reiniciar para tener efecto completo)' }
                 }
-                if ($tw.Cat -eq 'Defender' -or $tw.Id -in @('ram_auto','ultimate')) { Show-Page $tw.Cat } elseif (-not $tw.IsDaily) { $s.IsChecked = (Test-Tweak $tw) }
+                if ($tw.Cat -eq 'Defender' -or $tw.Id -in @('ram_auto','ultimate','devmgr_irq_affinity','devmgr_msi')) { Show-Page $tw.Cat } elseif (-not $tw.IsDaily) { $s.IsChecked = (Test-Tweak $tw) }
             } catch {
                 Log "ERROR en '$($tw.Name)': $($_.Exception.Message)"
                 $s.IsChecked = -not $want
@@ -10632,6 +10753,124 @@ function New-Card($t) {
     [Grid]::SetColumn($ctl, 1)
     [void]$g.Children.Add($ctl)
     $card.Child = $g
+    return $card
+}
+
+function ConvertFrom-AffinityMaskBytes($raw) {
+    if ($null -eq $raw) { return @() }
+    $bytes = @($raw | ForEach-Object { [byte]$_ })
+    $cores = @()
+    for ($bi = 0; $bi -lt $bytes.Count; $bi++) {
+        $b = [int]$bytes[$bi]
+        for ($bit = 0; $bit -lt 8; $bit++) {
+            if (($b -band (1 -shl $bit)) -ne 0) { $cores += ($bi * 8 + $bit) }
+        }
+    }
+    return $cores
+}
+
+function New-IrqAffinityPanel {
+    $card = [Border]::new()
+    $card.Background = Get-Brush '#081924'
+    $card.BorderBrush = Get-Brush '#0D2D3F'
+    $card.BorderThickness = [Thickness]::new(1)
+    $card.CornerRadius = [CornerRadius]::new(10)
+    $card.Padding = [Thickness]::new(18, 14, 18, 14)
+    $card.Margin = [Thickness]::new(0, 4, 0, 10)
+
+    $sp = [StackPanel]::new()
+    $plan = Get-IrqAffinityPlan
+    $smt = ($plan.Threads -ge ($plan.Cores * 2))
+
+    $hdr = [TextBlock]::new()
+    $hdr.Text = "Asignacion actual de nucleos (IRQ Affinity)  |  CPU: $($plan.Cores) nucleos / $($plan.Threads) hilos"
+    $hdr.Foreground = Get-Brush '#F0F9FC'; $hdr.FontSize = 15; $hdr.FontWeight = [FontWeights]::SemiBold
+    [void]$sp.Children.Add($hdr)
+
+    $sub = [TextBlock]::new()
+    $sub.Text = if ($plan.Supported) { 'Nucleo 0 queda libre para Windows. Cada fila muestra a que nucleo esta asignado cada componente y si tiene Modo MSI activo.' } else { 'Tu CPU tiene 4 hilos o menos: no se recomienda separar IRQ manualmente.' }
+    $sub.Foreground = Get-Brush '#8FB3C6'; $sub.FontSize = 12.5; $sub.TextWrapping = 'Wrap'; $sub.Margin = [Thickness]::new(0, 3, 0, 10)
+    [void]$sp.Children.Add($sub)
+
+    if (-not $plan.Devices -or @($plan.Devices).Count -eq 0) {
+        $emp = [TextBlock]::new(); $emp.Text = 'No se detectaron placas PCI compatibles (GPU, Red o USB).'; $emp.Foreground = Get-Brush '#8FB3C6'; $emp.FontSize = 13
+        [void]$sp.Children.Add($emp)
+        $card.Child = $sp
+        return $card
+    }
+
+    $roleColors = @{ 'GPU' = '#15B4D6'; 'Red' = '#3DDC97'; 'USB' = '#FFB84D' }
+
+    foreach ($d in $plan.Devices) {
+        $rowBorder = [Border]::new()
+        $rowBorder.Background = Get-Brush '#05121B'
+        $rowBorder.BorderBrush = Get-Brush '#0C2A3B'
+        $rowBorder.BorderThickness = [Thickness]::new(1)
+        $rowBorder.CornerRadius = [CornerRadius]::new(7)
+        $rowBorder.Padding = [Thickness]::new(10, 7, 10, 7)
+        $rowBorder.Margin = [Thickness]::new(0, 0, 0, 6)
+
+        $g = [Grid]::new()
+        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::new(52)
+        $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::new(1, [GridUnitType]::Star)
+        $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
+        $c3 = [ColumnDefinition]::new(); $c3.Width = [GridLength]::Auto
+        [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1)
+        [void]$g.ColumnDefinitions.Add($c2); [void]$g.ColumnDefinitions.Add($c3)
+
+        # Badge de rol (GPU / Red / USB)
+        $rb = [Border]::new(); $rb.Background = Get-Brush '#0B2433'; $rb.CornerRadius = [CornerRadius]::new(5)
+        $rb.Padding = [Thickness]::new(6, 2, 6, 2); $rb.VerticalAlignment = 'Center'; $rb.HorizontalAlignment = 'Left'
+        $rt = [TextBlock]::new(); $rt.Text = $d.Role; $rt.FontSize = 11.5; $rt.FontWeight = [FontWeights]::Bold
+        $rt.Foreground = Get-Brush $(if ($roleColors.ContainsKey($d.Role)) { $roleColors[$d.Role] } else { '#7FE0F2' })
+        $rb.Child = $rt; [Grid]::SetColumn($rb, 0)
+
+        # Nombre del componente
+        $nt = [TextBlock]::new(); $nt.Text = $d.Name; $nt.Foreground = Get-Brush '#E6F5FA'; $nt.FontSize = 13
+        $nt.VerticalAlignment = 'Center'; $nt.TextTrimming = 'CharacterEllipsis'; $nt.Margin = [Thickness]::new(6, 0, 10, 0)
+        $nt.ToolTip = $d.Name
+        [Grid]::SetColumn($nt, 1)
+
+        # Estado real en Registro de Affinity Policy
+        $assignedTxt = 'Automatico (Windows)'
+        $assignedBg  = '#0B1E2A'
+        $assignedFg  = '#8FB3C6'
+        if (Test-Path $d.AffPath) {
+            $ap = Get-ItemProperty -Path $d.AffPath -ErrorAction SilentlyContinue
+            if ($ap -and $ap.DevicePolicy -eq 4 -and $null -ne $ap.AssignmentSetOverride) {
+                $cList = @(ConvertFrom-AffinityMaskBytes $ap.AssignmentSetOverride)
+                if ($cList.Count -gt 0) {
+                    if ($cList.Count -eq 1) {
+                        $cNum = [int]$cList[0]
+                        $physTxt = if ($smt) { " (Fisico $([int][Math]::Floor($cNum / 2)))" } else { '' }
+                        $assignedTxt = "Nucleo #$cNum$physTxt"
+                    } else {
+                        $assignedTxt = 'Nucleos #' + ($cList -join ', #')
+                    }
+                    $assignedBg = '#0C3442'
+                    $assignedFg = '#7FE0F2'
+                }
+            }
+        }
+        $ab = [Border]::new(); $ab.Background = Get-Brush $assignedBg; $ab.CornerRadius = [CornerRadius]::new(5)
+        $ab.Padding = [Thickness]::new(8, 3, 8, 3); $ab.VerticalAlignment = 'Center'; $ab.Margin = [Thickness]::new(0, 0, 8, 0)
+        $at = [TextBlock]::new(); $at.Text = $assignedTxt; $at.FontSize = 12; $at.FontWeight = [FontWeights]::SemiBold; $at.Foreground = Get-Brush $assignedFg
+        $ab.Child = $at; [Grid]::SetColumn($ab, 2)
+
+        # Badge MSI
+        $msiTxt = if ($d.MsiOn) { 'MSI ON' } else { 'MSI OFF' }
+        $mb = [Border]::new(); $mb.Background = Get-Brush $(if ($d.MsiOn) { '#0F3D31' } else { '#2B1F16' }); $mb.CornerRadius = [CornerRadius]::new(5)
+        $mb.Padding = [Thickness]::new(7, 3, 7, 3); $mb.VerticalAlignment = 'Center'
+        $mt = [TextBlock]::new(); $mt.Text = $msiTxt; $mt.FontSize = 11.5; $mt.FontWeight = [FontWeights]::Bold
+        $mt.Foreground = Get-Brush $(if ($d.MsiOn) { '#3DDC97' } else { '#FFB84D' })
+        $mb.Child = $mt; [Grid]::SetColumn($mb, 3)
+
+        [void]$g.Children.Add($rb); [void]$g.Children.Add($nt); [void]$g.Children.Add($ab); [void]$g.Children.Add($mb)
+        $rowBorder.Child = $g
+        [void]$sp.Children.Add($rowBorder)
+    }
+
+    $card.Child = $sp
     return $card
 }
 
@@ -11096,6 +11335,619 @@ try {
 }
 '@
     Start-BgWorker $code 'dism_clean'
+}
+
+
+# ================================================================ ACTUALIZACIONES (Catalogo de Microsoft)
+$script:UpdResults      = @()
+$script:UpdCheckboxes   = @()
+$script:UpdLastQuery    = ''
+$script:UpdHidePreview  = $true
+$script:UpdOnlyLatest   = $true
+$script:UpdBannerKind   = ''   # '', 'ok', 'warn'
+$script:UpdBannerText   = ''
+$script:UpdWorkerProc   = $null
+$script:UpdWorkerTimer  = $null
+$script:UpdWorkerOffset = 0
+$script:UpdStatusTb     = $null
+$script:UpdCancelBtn    = $null
+$script:UpdInstallBtn   = $null
+$script:UpdInstalledKB  = $null
+
+function Get-WinVersionInfo {
+    $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
+    $disp = if ($cv.DisplayVersion) { [string]$cv.DisplayVersion } elseif ($cv.ReleaseId) { [string]$cv.ReleaseId } else { '24H2' }
+    $bld  = if ($cv.CurrentBuild) { [string]$cv.CurrentBuild } else { '26100' }
+    $ubr  = if ($null -ne $cv.UBR) { [string]$cv.UBR } else { '0' }
+    $arch = if ($env:PROCESSOR_ARCHITECTURE -match 'ARM64') { 'ARM64' } else { 'x64' }
+    $osLabel = if ([int]$bld -ge 22000) { 'Windows 11' } else { 'Windows 10' }
+    return @{ Os = $osLabel; DisplayVersion = $disp; Build = "$bld.$ubr"; Arch = $arch }
+}
+
+function Get-InstalledKBMap([bool]$force = $false) {
+    if (-not $force -and $script:UpdInstalledKB) { return $script:UpdInstalledKB }
+    $map = @{}
+    try {
+        foreach ($hf in @(Get-HotFix -ErrorAction SilentlyContinue)) {
+            if ($hf.HotFixID) { $map[$hf.HotFixID.ToUpper()] = $true }
+        }
+    } catch { }
+    # Tambien leer paquetes CBS instalados (captura KBs de .NET y acumulativas que Get-HotFix a veces omite)
+    try {
+        $cbsPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\Packages'
+        if (Test-Path $cbsPath) {
+            foreach ($k in @(Get-ChildItem $cbsPath -ErrorAction SilentlyContinue)) {
+                if ($k.PSChildName -match '(KB\d{6,8})') {
+                    $kbId = $Matches[1].ToUpper()
+                    if (-not $map.ContainsKey($kbId)) {
+                        $st = (Get-ItemProperty -Path $k.PSPath -Name 'CurrentState' -ErrorAction SilentlyContinue).CurrentState
+                        if ($st -in @(112, 128)) { $map[$kbId] = $true }
+                    }
+                }
+            }
+        }
+    } catch { }
+    $script:UpdInstalledKB = $map
+    return $map
+}
+
+function Parse-CatalogDate([string]$dStr) {
+    if ([string]::IsNullOrWhiteSpace($dStr)) { return [datetime]::MinValue }
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    $fmts = @('M/d/yyyy','MM/dd/yyyy','yyyy-MM-dd','d/M/yyyy','dd/MM/yyyy')
+    $dt = [datetime]::MinValue
+    foreach ($f in $fmts) {
+        if ([datetime]::TryParseExact($dStr.Trim(), $f, $inv, [System.Globalization.DateTimeStyles]::None, [ref]$dt)) {
+            return $dt
+        }
+    }
+    if ([datetime]::TryParse($dStr.Trim(), $inv, [System.Globalization.DateTimeStyles]::None, [ref]$dt)) { return $dt }
+    return [datetime]::MinValue
+}
+
+function Search-MicrosoftUpdateCatalog([string]$query, [bool]$hidePreview = $true, [bool]$excludeDynamic = $true) {
+    $oldProg = $ProgressPreference
+    $ProgressPreference = 'SilentlyContinue'
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $enc = [Uri]::EscapeDataString($query.Trim())
+        $url = "https://www.catalog.update.microsoft.com/Search.aspx?q=$enc"
+        $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 25 -Headers @{ 'User-Agent' = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }
+    } finally {
+        $ProgressPreference = $oldProg
+    }
+    $html = [string]$resp.Content
+    $installed = Get-InstalledKBMap $false
+    $vi = Get-WinVersionInfo
+    $isKbQuery = ($query -match '(?i)^\s*KB\d{6,8}\s*$')
+    $out = @()
+
+    $rowMatches = [regex]::Matches($html, '<tr[^>]*id="([0-9a-fA-F\-]{36})_R\d+"[^>]*>(.*?)</tr>', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+    foreach ($rm in $rowMatches) {
+        $guid = $rm.Groups[1].Value
+        $rowHtml = $rm.Groups[2].Value
+        $tdMatches = [regex]::Matches($rowHtml, '<td[^>]*>(.*?)</td>', [System.Text.RegularExpressions.RegexOptions]::Singleline)
+        if ($tdMatches.Count -lt 6) { continue }
+        $off = if ($tdMatches[0].Groups[1].Value -match '<a\s') { 0 } else { 1 }
+        if ($tdMatches.Count -le ($off + 5)) { continue }
+        $clean = {
+            param($s)
+            $t = [regex]::Replace($s, '<[^>]+>', ' ')
+            $t = [System.Net.WebUtility]::HtmlDecode($t)
+            return ([regex]::Replace($t, '\s+', ' ')).Trim()
+        }
+        $title = & $clean $tdMatches[$off + 0].Groups[1].Value
+        $prod  = & $clean $tdMatches[$off + 1].Groups[1].Value
+        $cls   = & $clean $tdMatches[$off + 2].Groups[1].Value
+        $date  = & $clean $tdMatches[$off + 3].Groups[1].Value
+        $size  = & $clean $tdMatches[$off + 5].Groups[1].Value
+
+        if ([string]::IsNullOrWhiteSpace($title)) { continue }
+        if (-not $isKbQuery) {
+            if ($hidePreview -and $title -match '(?i)\bPreview\b|Vista previa') { continue }
+            if ($excludeDynamic -and $title -match '(?i)\bDynamic\b|Safe OS|Setup Dynamic') { continue }
+            if ($vi.Arch -eq 'x64' -and $title -match '(?i)\bARM64\b|\bx86\b') { continue }
+            if ($vi.Arch -eq 'ARM64' -and $title -match '(?i)\bx64\b|\bx86\b') { continue }
+        }
+
+        $kb = ''
+        $kbM = [regex]::Match($title, 'KB\d{6,8}', 'IgnoreCase')
+        if ($kbM.Success) { $kb = $kbM.Value.ToUpper() }
+
+        $out += [pscustomobject]@{
+            Guid           = $guid
+            Title          = $title
+            Products       = $prod
+            Classification = $cls
+            Date           = $date
+            SortDate       = (Parse-CatalogDate $date)
+            Size           = $size
+            KB             = $kb
+            Installed      = ($kb -ne '' -and $installed.ContainsKey($kb))
+        }
+    }
+    return @($out | Sort-Object SortDate -Descending)
+}
+
+function Start-NecessaryUpdatesCheck {
+    $vi = Get-WinVersionInfo
+    $script:UpdLastQuery = ''
+    $script:UpdInstalledKB = $null
+    Log "Chequeando solo las actualizaciones necesarias (FACEIT / Seguridad) para $($vi.Os) $($vi.DisplayVersion) ($($vi.Arch))..."
+    if ($script:UpdStatusTb) { $script:UpdStatusTb.Text = 'Chequeando ultimo parche de seguridad y .NET en Microsoft...' }
+    try {
+        $script:Window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+        $qCum = "$($vi.Os) Version $($vi.DisplayVersion) $($vi.Arch) Cumulative Update"
+        $qNet = "$($vi.Os) Version $($vi.DisplayVersion) $($vi.Arch) .NET Framework"
+
+        $cumList = @(Search-MicrosoftUpdateCatalog $qCum $true $true | Where-Object { $_.Title -notmatch '(?i)\.NET' })
+        $netList = @(Search-MicrosoftUpdateCatalog $qNet $true $true)
+
+        $latest = @()
+        if ($cumList.Count -gt 0) { $latest += $cumList[0] }
+        if ($netList.Count -gt 0) { $latest += $netList[0] }
+
+        $script:UpdResults = $latest
+        $pending = @($latest | Where-Object { -not $_.Installed })
+
+        if ($latest.Count -eq 0) {
+            $script:UpdBannerKind = 'warn'
+            $script:UpdBannerText = 'No se pudieron obtener parches para esta version en el Catalogo de Microsoft.'
+            Log 'AVISO: No se encontraron parches acumulativos recientes para tu version.'
+        } elseif ($pending.Count -eq 0) {
+            $kbs = (@($latest | Where-Object { $_.KB } | ForEach-Object { $_.KB }) -join ', ')
+            $script:UpdBannerKind = 'ok'
+            $script:UpdBannerText = "Tu Windows esta al dia (listo para FACEIT). Ya tenes lo mas nuevo instalado ($kbs)."
+            Log "OK: Tu Windows ya esta al dia ($kbs). No hace falta instalar nada para FACEIT."
+        } else {
+            $script:UpdBannerKind = 'warn'
+            $script:UpdBannerText = "Falta(n) $($pending.Count) actualizacion(es) reciente(s) de seguridad/.NET. Podes instalar solo lo marcado abajo y reiniciar una sola vez."
+            Log "AVISO: Hay $($pending.Count) actualizacion(es) necesaria(s) pendiente(s) de instalar."
+        }
+        Show-UpdatesPage
+    } catch {
+        Log ("ERROR al chequear actualizaciones necesarias: " + $_.Exception.Message)
+        Show-Toast 'No se pudo consultar el Catalogo de Microsoft' 'err'
+        if ($script:UpdStatusTb) { $script:UpdStatusTb.Text = 'Error al consultar el catalogo. Revisa tu conexion a internet.' }
+    }
+}
+
+function Start-UpdateCatalogSearch([string]$queryText) {
+    $vi = Get-WinVersionInfo
+    if ([string]::IsNullOrWhiteSpace($queryText)) {
+        Start-NecessaryUpdatesCheck
+        return
+    }
+    $script:UpdLastQuery = $queryText
+    $script:UpdInstalledKB = $null
+    $isKbQuery = ($queryText -match '(?i)^\s*KB\d{6,8}\s*$')
+    Log "Buscando en Microsoft Update Catalog: $queryText ..."
+    if ($script:UpdStatusTb) { $script:UpdStatusTb.Text = "Buscando '$queryText' en Microsoft..." }
+    try {
+        $script:Window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+        $res = @(Search-MicrosoftUpdateCatalog $queryText $script:UpdHidePreview $true)
+        if ($queryText -match '(?i)Cumulative Update' -and $queryText -notmatch '(?i)\.NET') {
+            $res = @($res | Where-Object { $_.Title -notmatch '(?i)\.NET' })
+        }
+        if ($script:UpdOnlyLatest -and -not $isKbQuery -and $res.Count -gt 1) {
+            $res = @($res[0])
+        }
+        $script:UpdResults = $res
+        if ($res.Count -eq 1 -and $res[0].Installed) {
+            $script:UpdBannerKind = 'ok'
+            $script:UpdBannerText = "Tu Windows ya tiene la ultima actualizacion disponible ($($res[0].KB)). No hace falta instalar nada."
+            Log "OK: Ya tenes instalada la ultima actualizacion ($($res[0].KB))."
+        } elseif ($res.Count -gt 0) {
+            $script:UpdBannerKind = ''
+            $script:UpdBannerText = ''
+            Log "OK: Mostrando $($res.Count) actualizacion(es) mas reciente(s) del Catalogo de Microsoft."
+        } else {
+            $script:UpdBannerKind = 'warn'
+            $script:UpdBannerText = 'No se encontraron resultados para esa busqueda.'
+            Log 'AVISO: No se encontraron actualizaciones con ese filtro.'
+        }
+        Show-UpdatesPage
+    } catch {
+        Log ("ERROR al consultar Microsoft Update Catalog: " + $_.Exception.Message)
+        Show-Toast 'No se pudo consultar el Catalogo de Microsoft' 'err'
+        if ($script:UpdStatusTb) { $script:UpdStatusTb.Text = 'Error al consultar el catalogo. Revisa tu conexion a internet.' }
+    }
+}
+
+function Start-UpdatesInstallWorker($items) {
+    if ($script:UpdWorkerProc -and -not $script:UpdWorkerProc.HasExited) {
+        Show-Toast 'Ya hay una instalacion de actualizaciones en curso' 'warn'
+        return
+    }
+    $list = @($items)
+    if ($list.Count -eq 0) {
+        Show-Toast 'Marca al menos una actualizacion primero' 'warn'
+        return
+    }
+
+    $updDir    = Join-Path $script:Dir 'Updates'
+    $queueFile = Join-Path $script:Dir 'pco_updates_queue.json'
+    $logFile   = Join-Path $script:Dir 'pco_updates.log'
+    $workerPs1 = Join-Path $script:Dir 'pco_updates_worker.ps1'
+    New-Item -ItemType Directory -Path $updDir -Force | Out-Null
+    [System.IO.File]::WriteAllText($logFile, '', [System.Text.UTF8Encoding]::new($false))
+
+    $payload = @($list | ForEach-Object {
+        [pscustomobject]@{
+            Title     = [string]$_.Title
+            Guid      = [string]$_.Guid
+            KB        = [string]$_.KB
+            LocalPath = [string]$_.LocalPath
+        }
+    })
+    $jsonTxt = ConvertTo-Json -InputObject @{ Items = @($payload) } -Depth 4
+    [System.IO.File]::WriteAllText($queueFile, $jsonTxt, [System.Text.UTF8Encoding]::new($false))
+
+    $workerCode = @'
+$ErrorActionPreference = 'Continue'
+$ProgressPreference    = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$logFile   = '__LOGFILE__'
+$queueFile = '__QUEUEFILE__'
+$updDir    = '__UPDDIR__'
+
+function WL([string]$m) {
+    try { Add-Content -Path $logFile -Value $m -Encoding UTF8 } catch { }
+}
+
+$q = Get-Content -LiteralPath $queueFile -Raw -Encoding UTF8 | ConvertFrom-Json
+$items = @($q.Items)
+
+# Revisar si wuauserv esta deshabilitado para prenderlo solo durante la instalacion
+$wuReg = 'HKLM:\SYSTEM\CurrentControlSet\Services\wuauserv'
+$wuOrigStart = $null
+$wuTouched = $false
+try {
+    $wuOrigStart = (Get-ItemProperty -Path $wuReg -Name 'Start' -ErrorAction SilentlyContinue).Start
+    if ($wuOrigStart -eq 4) {
+        WL 'AVISO: Windows Update estaba deshabilitado; habilitandolo temporalmente para instalar...'
+        try { Set-ItemProperty -Path $wuReg -Name 'Start' -Value 3 -Type DWord -ErrorAction Stop }
+        catch { & sc.exe config wuauserv start= demand 2>&1 | Out-Null }
+        $wuTouched = $true
+    }
+    $svc = Get-Service -Name 'wuauserv' -ErrorAction SilentlyContinue
+    if ($svc -and $svc.Status -ne 'Running') {
+        Start-Service -Name 'wuauserv' -ErrorAction SilentlyContinue
+    }
+} catch { }
+
+$okCount = 0; $errCount = 0; $needReboot = $false
+
+try {
+    foreach ($it in $items) {
+        $label = if ($it.KB) { "$($it.KB) - $($it.Title)" } else { $it.Title }
+        $pkgPaths = @()
+
+        if (-not [string]::IsNullOrWhiteSpace($it.LocalPath)) {
+            $pkgPaths += $it.LocalPath
+        } else {
+            WL "Resolviendo descarga oficial para: $label"
+            try {
+                $body = 'updateIDs=' + [Uri]::EscapeDataString('[{"size":0,"languages":"","uidInfo":"' + $it.Guid + '","updateID":"' + $it.Guid + '"}]')
+                $dResp = Invoke-WebRequest -Uri 'https://www.catalog.update.microsoft.com/DownloadDialog.aspx' -Method Post -Body $body -ContentType 'application/x-www-form-urlencoded' -UseBasicParsing -TimeoutSec 25
+                $urlMatches = [regex]::Matches([string]$dResp.Content, 'https?://[^''"\s<>]+\.(?:msu|cab)', 'IgnoreCase')
+                $allUrls = @($urlMatches | ForEach-Object { $_.Value } | Select-Object -Unique)
+                $msuUrls = @($allUrls | Where-Object { $_ -match '\.msu$' })
+                $dlUrls  = if ($msuUrls.Count -gt 0) { $msuUrls } else { $allUrls }
+                if ($dlUrls.Count -eq 0) {
+                    WL "ERROR: No se encontro enlace directo (.msu/.cab) para $label"
+                    $errCount++; continue
+                }
+                foreach ($dlUrl in $dlUrls) {
+                    $fn = Split-Path -Leaf ([Uri]$dlUrl).AbsolutePath
+                    if ([string]::IsNullOrWhiteSpace($fn)) { $fn = "$($it.Guid).msu" }
+                    $dest = Join-Path $updDir $fn
+                    WL "  Descargando $fn ..."
+                    Invoke-WebRequest -Uri $dlUrl -OutFile $dest -UseBasicParsing -TimeoutSec 900
+                    $pkgPaths += $dest
+                }
+            } catch {
+                WL ("ERROR descargando $label : " + $_.Exception.Message)
+                $errCount++; continue
+            }
+        }
+
+        foreach ($pkgPath in $pkgPaths) {
+            if (-not (Test-Path -LiteralPath $pkgPath)) {
+                WL "ERROR: No existe el archivo $pkgPath"
+                $errCount++; continue
+            }
+
+            # Verificar firma digital oficial de Microsoft
+            $sig = Get-AuthenticodeSignature -FilePath $pkgPath -ErrorAction SilentlyContinue
+            $sigOk = ($sig -and $sig.Status -eq 'Valid' -and $sig.SignerCertificate -and ($sig.SignerCertificate.Subject -match 'Microsoft'))
+            if (-not $sigOk) {
+                $stTxt = if ($sig) { $sig.Status } else { 'Sin firma' }
+                WL "ERROR: Firma digital rechazada ($stTxt) en $(Split-Path -Leaf $pkgPath). Se omite por seguridad."
+                $errCount++; continue
+            }
+            WL "  Firma oficial de Microsoft verificada: OK ($(Split-Path -Leaf $pkgPath))"
+
+            # Instalar sin reiniciar todavia (/norestart)
+            $ext = [System.IO.Path]::GetExtension($pkgPath).ToLower()
+            WL "  Instalando $(Split-Path -Leaf $pkgPath) (puede tardar varios minutos)..."
+            if ($ext -eq '.cab') {
+                $p = Start-Process -FilePath 'dism.exe' -ArgumentList "/Online /Add-Package /PackagePath:`"$pkgPath`" /Quiet /NoRestart" -Wait -PassThru -WindowStyle Hidden
+            } else {
+                $p = Start-Process -FilePath 'wusa.exe' -ArgumentList "`"$pkgPath`" /quiet /norestart" -Wait -PassThru -WindowStyle Hidden
+            }
+            $ec = $p.ExitCode
+            if ($ec -eq 0) {
+                WL "OK: Instalado correctamente -> $(Split-Path -Leaf $pkgPath)"
+                $okCount++
+            } elseif ($ec -eq 3010) {
+                WL "OK: Instalado (requiere reiniciar al final) -> $(Split-Path -Leaf $pkgPath)"
+                $okCount++; $needReboot = $true
+            } elseif ($ec -eq 2359302 -or $ec -eq -2145124329) {
+                WL "AVISO: Esta actualizacion ya estaba instalada -> $(Split-Path -Leaf $pkgPath)"
+            } elseif ($ec -eq 2359301 -or $ec -eq -2145124330) {
+                WL "AVISO: Esta actualizacion no aplica a esta version de Windows -> $(Split-Path -Leaf $pkgPath)"
+            } else {
+                WL ("ERROR instalando $(Split-Path -Leaf $pkgPath) (codigo: 0x{0:X} / $ec)" -f ($ec -band 0xFFFFFFFF))
+                $errCount++
+            }
+        }
+    }
+} finally {
+    if ($wuTouched -and $null -ne $wuOrigStart) {
+        try {
+            Stop-Service -Name 'wuauserv' -Force -ErrorAction SilentlyContinue
+            Set-ItemProperty -Path $wuReg -Name 'Start' -Value $wuOrigStart -Type DWord -ErrorAction SilentlyContinue
+            WL '  Servicio Windows Update restaurado a su estado original (Deshabilitado).'
+        } catch { }
+    }
+}
+
+if ($needReboot) {
+    WL "LISTO: $okCount instaladas, $errCount con error. Reinicia la PC UNA sola vez para terminar."
+} else {
+    WL "LISTO: Proceso de actualizaciones finalizado ($okCount instaladas, $errCount con error)."
+}
+'@
+    $workerCode = $workerCode.Replace('__LOGFILE__', $logFile).Replace('__QUEUEFILE__', $queueFile).Replace('__UPDDIR__', $updDir)
+    [System.IO.File]::WriteAllText($workerPs1, $workerCode, [System.Text.UTF8Encoding]::new($false))
+
+    $script:UpdWorkerOffset = 0
+    $script:UpdWorkerProc = Start-Process -FilePath 'powershell.exe' -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$workerPs1`"" -PassThru -WindowStyle Hidden
+    Log "Iniciando descarga e instalacion de $($list.Count) actualizacion(es) en segundo plano..."
+    if ($script:UpdStatusTb)   { $script:UpdStatusTb.Text = "Trabajando en $($list.Count) actualizacion(es)... Podes cancelar en cualquier momento." }
+    if ($script:UpdCancelBtn)  { $script:UpdCancelBtn.IsEnabled = $true }
+    if ($script:UpdInstallBtn) { $script:UpdInstallBtn.IsEnabled = $false }
+
+    if ($script:UpdWorkerTimer) { try { $script:UpdWorkerTimer.Stop() } catch { } }
+    $script:UpdWorkerTimer = [DispatcherTimer]::new()
+    $script:UpdWorkerTimer.Interval = [TimeSpan]::FromMilliseconds(700)
+    $script:UpdWorkerTimer.Add_Tick({
+        try {
+            if (Test-Path -LiteralPath (Join-Path $script:Dir 'pco_updates.log')) {
+                $allLines = @(Get-Content -LiteralPath (Join-Path $script:Dir 'pco_updates.log') -Encoding UTF8 -ErrorAction SilentlyContinue)
+                if ($allLines.Count -gt $script:UpdWorkerOffset) {
+                    for ($i = $script:UpdWorkerOffset; $i -lt $allLines.Count; $i++) {
+                        if (-not [string]::IsNullOrWhiteSpace($allLines[$i])) { Log $allLines[$i] }
+                    }
+                    $script:UpdWorkerOffset = $allLines.Count
+                }
+            }
+            if (-not $script:UpdWorkerProc -or $script:UpdWorkerProc.HasExited) {
+                $script:UpdWorkerTimer.Stop()
+                $script:UpdWorkerProc = $null
+                $script:UpdInstalledKB = $null
+                if ($script:UpdCancelBtn)  { $script:UpdCancelBtn.IsEnabled = $false }
+                if ($script:UpdInstallBtn) { $script:UpdInstallBtn.IsEnabled = $true }
+                if ($script:UpdStatusTb)   { $script:UpdStatusTb.Text = 'Proceso finalizado. Revisa la consola abajo.' }
+                Show-Toast 'Actualizaciones finalizadas' 'ok'
+            }
+        } catch { }
+    })
+    $script:UpdWorkerTimer.Start()
+}
+
+function Show-UpdatesPageCore {
+    $script:ui_cards.Children.Clear()
+    $script:UpdCheckboxes = @()
+    $vi = Get-WinVersionInfo
+    $running = ($script:UpdWorkerProc -and -not $script:UpdWorkerProc.HasExited)
+
+    # Tarjeta superior de busqueda y acciones
+    $top = [Border]::new()
+    $top.Background = Get-Brush '#081924'
+    $top.BorderBrush = Get-Brush '#0D2D3F'
+    $top.BorderThickness = [Thickness]::new(1)
+    $top.CornerRadius = [CornerRadius]::new(10)
+    $top.Padding = [Thickness]::new(18, 14, 18, 16)
+    $top.Margin = [Thickness]::new(0, 0, 0, 12)
+    $tsp = [StackPanel]::new()
+
+    $hdr = [TextBlock]::new(); $hdr.TextWrapping = 'Wrap'; $hdr.FontSize = 14.5; $hdr.FontWeight = [FontWeights]::SemiBold
+    $hdr.Foreground = Get-Brush '#F0F9FC'; $hdr.Margin = [Thickness]::new(0, 0, 0, 6)
+    $hdr.Text = "Tu sistema: $($vi.Os) $($vi.DisplayVersion) ($($vi.Arch))  |  Compilacion $($vi.Build)"
+    [void]$tsp.Children.Add($hdr)
+
+    $note = [TextBlock]::new(); $note.TextWrapping = 'Wrap'; $note.FontSize = 12.5
+    $note.Foreground = Get-Brush '#8FB3C6'; $note.Margin = [Thickness]::new(0, 0, 0, 12)
+    $note.Text = 'Descarga e instala actualizaciones acumulativas o de .NET directo del Catalogo oficial de Microsoft. Verifica firma digital antes de instalar y te deja reiniciar una sola vez al final.'
+    [void]$tsp.Children.Add($note)
+
+    # Fila de busqueda por KB o texto
+    $searchGrid = [Grid]::new(); $searchGrid.Margin = [Thickness]::new(0, 0, 0, 10)
+    $sc0 = [ColumnDefinition]::new(); $sc0.Width = [GridLength]::new(1, [GridUnitType]::Star)
+    $sc1 = [ColumnDefinition]::new(); $sc1.Width = [GridLength]::Auto
+    [void]$searchGrid.ColumnDefinitions.Add($sc0); [void]$searchGrid.ColumnDefinitions.Add($sc1)
+
+    $tbSearch = [TextBox]::new()
+    $tbSearch.Text = $script:UpdLastQuery
+    $tbSearch.Background = Get-Brush '#041018'; $tbSearch.Foreground = Get-Brush '#F0F9FC'
+    $tbSearch.BorderBrush = Get-Brush '#15B4D6'; $tbSearch.BorderThickness = [Thickness]::new(1)
+    $tbSearch.Padding = [Thickness]::new(10, 7, 10, 7); $tbSearch.FontSize = 13.5
+    $tbSearch.Margin = [Thickness]::new(0, 0, 8, 0)
+    $tbSearch.ToolTip = 'Escribi un codigo KB (ej: KB5048667) o deja vacio para buscar acumulativas de tu Windows'
+    $tbSearch.Add_KeyDown({ param($s,$e) if ($e.Key -eq [System.Windows.Input.Key]::Return) { Start-UpdateCatalogSearch $s.Text } })
+    [Grid]::SetColumn($tbSearch, 0)
+
+    $bSearch = [Button]::new(); $bSearch.Content = 'Buscar en Catalogo'; $bSearch.Style = $script:Window.FindResource('BtnAccent')
+    $bSearch.Tag = $tbSearch
+    $bSearch.Add_Click({ param($s,$e) Start-UpdateCatalogSearch $s.Tag.Text })
+    [Grid]::SetColumn($bSearch, 1)
+
+    [void]$searchGrid.Children.Add($tbSearch)
+    [void]$searchGrid.Children.Add($bSearch)
+    [void]$tsp.Children.Add($searchGrid)
+
+    # Fila de accesos rapidos + instalar .msu local
+    $quickRow = [WrapPanel]::new(); $quickRow.Margin = [Thickness]::new(0, 0, 0, 10)
+
+    $bNec = [Button]::new(); $bNec.Content = 'Chequear necesarias (FACEIT / Seguridad)'; $bNec.Style = $script:Window.FindResource('BtnAccent'); $bNec.Margin = [Thickness]::new(0, 0, 8, 6)
+    $bNec.Add_Click({ Start-NecessaryUpdatesCheck })
+    [void]$quickRow.Children.Add($bNec)
+
+    $bCum = [Button]::new(); $bCum.Content = "Acumulativas $($vi.Os) $($vi.DisplayVersion)"; $bCum.Style = $script:Window.FindResource('Btn'); $bCum.Margin = [Thickness]::new(0, 0, 8, 6)
+    $bCum.Add_Click({
+        $v = Get-WinVersionInfo
+        Start-UpdateCatalogSearch "$($v.Os) Version $($v.DisplayVersion) $($v.Arch) Cumulative Update"
+    })
+    [void]$quickRow.Children.Add($bCum)
+
+    $bNet = [Button]::new(); $bNet.Content = 'Actualizaciones .NET'; $bNet.Style = $script:Window.FindResource('Btn'); $bNet.Margin = [Thickness]::new(0, 0, 8, 6)
+    $bNet.Add_Click({
+        $v = Get-WinVersionInfo
+        Start-UpdateCatalogSearch "$($v.Os) Version $($v.DisplayVersion) $($v.Arch) .NET Framework"
+    })
+    [void]$quickRow.Children.Add($bNet)
+
+    $bLocal = [Button]::new(); $bLocal.Content = 'Instalar archivo .msu / .cab propio'; $bLocal.Style = $script:Window.FindResource('Btn'); $bLocal.Margin = [Thickness]::new(0, 0, 8, 6)
+    $bLocal.Add_Click({
+        $dlg = [Microsoft.Win32.OpenFileDialog]::new()
+        $dlg.Title = 'Elegi uno o varios archivos .msu o .cab'
+        $dlg.Filter = 'Actualizaciones Windows (*.msu;*.cab)|*.msu;*.cab'
+        $dlg.Multiselect = $true
+        if ($dlg.ShowDialog() -eq $true) {
+            $localItems = @($dlg.FileNames | ForEach-Object {
+                [pscustomobject]@{ Title = (Split-Path -Leaf $_); Guid = ''; KB = ''; LocalPath = $_ }
+            })
+            Start-UpdatesInstallWorker $localItems
+        }
+    })
+    [void]$quickRow.Children.Add($bLocal)
+
+    $chkLatest = [CheckBox]::new()
+    $chkLatest.Content = 'Solo mostrar la mas nueva (ocultar viejas)'
+    $chkLatest.IsChecked = $script:UpdOnlyLatest
+    $chkLatest.Foreground = Get-Brush '#C4E0EC'; $chkLatest.FontSize = 13; $chkLatest.VerticalAlignment = 'Center'
+    $chkLatest.Margin = [Thickness]::new(6, 0, 12, 6)
+    $chkLatest.Add_Checked({ $script:UpdOnlyLatest = $true })
+    $chkLatest.Add_Unchecked({ $script:UpdOnlyLatest = $false })
+    [void]$quickRow.Children.Add($chkLatest)
+
+    $chkPrev = [CheckBox]::new()
+    $chkPrev.Content = 'Ocultar versiones Preview'
+    $chkPrev.IsChecked = $script:UpdHidePreview
+    $chkPrev.Foreground = Get-Brush '#C4E0EC'; $chkPrev.FontSize = 13; $chkPrev.VerticalAlignment = 'Center'
+    $chkPrev.Margin = [Thickness]::new(0, 0, 0, 6)
+    $chkPrev.Add_Checked({ $script:UpdHidePreview = $true })
+    $chkPrev.Add_Unchecked({ $script:UpdHidePreview = $false })
+    [void]$quickRow.Children.Add($chkPrev)
+
+    [void]$tsp.Children.Add($quickRow)
+
+    # Fila de instalacion y cancelar
+    $actRow = [StackPanel]::new(); $actRow.Orientation = 'Horizontal'
+
+    $bInst = [Button]::new(); $bInst.Content = 'Descargar e instalar seleccionados'; $bInst.Style = $script:Window.FindResource('BtnAccent')
+    $bInst.Margin = [Thickness]::new(0, 0, 8, 0); $bInst.IsEnabled = (-not $running)
+    $bInst.Add_Click({
+        $sel = @($script:UpdCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
+        Start-UpdatesInstallWorker $sel
+    })
+    $script:UpdInstallBtn = $bInst
+    [void]$actRow.Children.Add($bInst)
+
+    $bCancel = [Button]::new(); $bCancel.Content = 'Cancelar descarga/instalacion'; $bCancel.Style = $script:Window.FindResource('Btn')
+    $bCancel.IsEnabled = $running
+    $bCancel.Add_Click({
+        if ($script:UpdWorkerProc -and -not $script:UpdWorkerProc.HasExited) {
+            try { Stop-Process -Id $script:UpdWorkerProc.Id -Force -ErrorAction SilentlyContinue } catch { }
+            Log 'AVISO: Descarga/instalacion de actualizaciones cancelada por el usuario.'
+            Show-Toast 'Actualizaciones canceladas' 'warn'
+        }
+    })
+    $script:UpdCancelBtn = $bCancel
+    [void]$actRow.Children.Add($bCancel)
+
+    [void]$tsp.Children.Add($actRow)
+
+    $stTb = [TextBlock]::new(); $stTb.FontSize = 12.5; $stTb.Foreground = Get-Brush '#7FE0F2'; $stTb.Margin = [Thickness]::new(0, 10, 0, 0)
+    $stTb.Text = if ($running) { 'Instalacion en curso en segundo plano... Mira la consola abajo.' } elseif ($script:UpdResults.Count -gt 0) { "Resultados mostrados: $($script:UpdResults.Count). Solo se muestran los parches mas nuevos necesarios." } else { 'Toca "Chequear necesarias (FACEIT / Seguridad)" para verificar si te falta algun parche importante.' }
+    $script:UpdStatusTb = $stTb
+    [void]$tsp.Children.Add($stTb)
+
+    $top.Child = $tsp
+    [void]$script:ui_cards.Children.Add($top)
+
+    # Banner de estado (al dia / pendiente)
+    if (-not [string]::IsNullOrWhiteSpace($script:UpdBannerText)) {
+        $bn = [Border]::new()
+        $bn.Background = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#0B2D24' } else { '#2B220B' })
+        $bn.BorderBrush = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#3DDC97' } else { '#FFB84D' })
+        $bn.BorderThickness = [Thickness]::new(1)
+        $bn.CornerRadius = [CornerRadius]::new(9)
+        $bn.Padding = [Thickness]::new(14, 10, 14, 10)
+        $bn.Margin = [Thickness]::new(0, 0, 0, 10)
+        $btb = [TextBlock]::new()
+        $btb.Text = $script:UpdBannerText; $btb.TextWrapping = 'Wrap'; $btb.FontSize = 13.5; $btb.FontWeight = [FontWeights]::SemiBold
+        $btb.Foreground = Get-Brush $(if ($script:UpdBannerKind -eq 'ok') { '#3DDC97' } else { '#FFB84D' })
+        $bn.Child = $btb
+        [void]$script:ui_cards.Children.Add($bn)
+    }
+
+    # Lista de resultados del catalogo
+    foreach ($u in $script:UpdResults) {
+        $card = [Border]::new()
+        $card.Background = Get-Brush '#081924'
+        $card.BorderBrush = Get-Brush $(if ($u.Installed) { '#1C5B4A' } else { '#0D2D3F' })
+        $card.BorderThickness = [Thickness]::new(1)
+        $card.CornerRadius = [CornerRadius]::new(9)
+        $card.Padding = [Thickness]::new(14, 10, 14, 10)
+        $card.Margin = [Thickness]::new(0, 0, 0, 8)
+
+        $g = [Grid]::new()
+        $c0 = [ColumnDefinition]::new(); $c0.Width = [GridLength]::Auto
+        $c1 = [ColumnDefinition]::new(); $c1.Width = [GridLength]::new(1, [GridUnitType]::Star)
+        $c2 = [ColumnDefinition]::new(); $c2.Width = [GridLength]::Auto
+        [void]$g.ColumnDefinitions.Add($c0); [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
+
+        $cb = [CheckBox]::new()
+        $cb.VerticalAlignment = 'Center'; $cb.Margin = [Thickness]::new(0, 0, 12, 0)
+        $cb.IsEnabled = (-not $u.Installed)
+        if (-not $u.Installed -and $script:UpdOnlyLatest) { $cb.IsChecked = $true }
+        $cb.Tag = [pscustomobject]@{ Title = $u.Title; Guid = $u.Guid; KB = $u.KB; LocalPath = '' }
+        $script:UpdCheckboxes += $cb
+        [Grid]::SetColumn($cb, 0)
+
+        $sp = [StackPanel]::new()
+        $t1 = [TextBlock]::new(); $t1.Text = $u.Title; $t1.TextWrapping = 'Wrap'; $t1.FontSize = 13.5; $t1.FontWeight = [FontWeights]::SemiBold
+        $t1.Foreground = Get-Brush '#F0F9FC'
+        $t2 = [TextBlock]::new(); $t2.FontSize = 12; $t2.Foreground = Get-Brush '#8FB3C6'; $t2.Margin = [Thickness]::new(0, 3, 0, 0)
+        $kbPart = if ($u.KB) { "$($u.KB)   |   " } else { '' }
+        $t2.Text = "$kbPart$($u.Classification)   |   Fecha: $($u.Date)   |   Tamano: $($u.Size)"
+        [void]$sp.Children.Add($t1); [void]$sp.Children.Add($t2)
+        [Grid]::SetColumn($sp, 1)
+
+        if ($u.Installed) {
+            $bd = [Border]::new(); $bd.Background = Get-Brush '#0F3D31'; $bd.CornerRadius = [CornerRadius]::new(5)
+            $bd.Padding = [Thickness]::new(8, 3, 8, 3); $bd.VerticalAlignment = 'Center'; $bd.Margin = [Thickness]::new(10, 0, 0, 0)
+            $bt = [TextBlock]::new(); $bt.Text = 'YA INSTALADO'; $bt.FontSize = 11; $bt.FontWeight = [FontWeights]::Bold; $bt.Foreground = Get-Brush '#3DDC97'
+            $bd.Child = $bt; [Grid]::SetColumn($bd, 2); [void]$g.Children.Add($bd)
+        }
+
+        [void]$g.Children.Add($cb); [void]$g.Children.Add($sp)
+        $card.Child = $g
+        [void]$script:ui_cards.Children.Add($card)
+    }
 }
 
 function Show-CleanPageCore {
@@ -12336,13 +13188,14 @@ function Show-MyPcPageCore([bool]$forceRefresh = $false) {
 
 function New-RecLabel($cat) {
     $tb = [TextBlock]::new()
-    $tb.Text = if ($cat -eq 'Mi PC') { 'Actualizar datos (Mi PC)' } elseif ($cat -eq 'Limpieza') { 'Limpiar recomendados (Limpieza)' } else { "Aplicar recomendados ($cat)" }
+    $tb.Text = if ($cat -eq 'Mi PC') { 'Actualizar datos (Mi PC)' } elseif ($cat -eq 'Limpieza') { 'Limpiar recomendados (Limpieza)' } elseif ($cat -eq 'Actualizaciones') { 'Chequear necesarias (FACEIT)' } else { "Aplicar recomendados ($cat)" }
     $tb.TextWrapping = 'Wrap'; $tb.TextAlignment = 'Center'
     return $tb
 }
 
 function Show-ProgramsPage { Show-ProgramsPageCore; Apply-NeonToCards }
 function Show-CleanPage { Show-CleanPageCore; Apply-NeonToCards }
+function Show-UpdatesPage { Show-UpdatesPageCore; Apply-NeonToCards }
 function Show-GameEnginePage { Show-GameEnginePageCore; Apply-NeonToCards }
 function Show-MyPcPage([bool]$forceRefresh = $false) { Show-MyPcPageCore $forceRefresh; Apply-NeonToCards }
 
@@ -12368,12 +13221,17 @@ function Show-Page($cat) {
         Show-CleanPage
         return
     }
+    if ($cat -eq 'Actualizaciones') {
+        Show-UpdatesPage
+        return
+    }
     if ($cat -eq 'GameEngine') {
         Show-GameEnginePage
         return
     }
     if ($cat -eq 'Defender') { [void]$script:ui_cards.Children.Add((New-DefenderHeader)) }
     foreach ($t in ($script:Tweaks | Where-Object { $_.Cat -eq $cat })) { [void]$script:ui_cards.Children.Add((New-Card $t)) }
+    if ($cat -eq 'Dispositivos') { [void]$script:ui_cards.Children.Add((New-IrqAffinityPanel)) }
     if ($cat -eq 'Juego') { [void]$script:ui_cards.Children.Add((New-GamePanel)) }
     Apply-NeonToCards
 }
@@ -12394,7 +13252,7 @@ $script:Window.Add_StateChanged({
         $script:ui_btnMax.Content = [string][char]0x25A1
     }
 })
-$script:Window.Add_Closing({ Stop-Monitor })
+$script:Window.Add_Closing({ Stop-Monitor; if ($script:UpdWorkerTimer) { try { $script:UpdWorkerTimer.Stop() } catch { } } })
 
 # Ajustar tamano inicial al area util del monitor para que nunca se salga de pantalla
 try {
@@ -12755,6 +13613,10 @@ $script:ui_btnRec.Add_Click({
         $recItems = @($script:CleanCatalog | Where-Object { $_.Rec })
         Invoke-CleanItems $recItems
         Show-CleanPage
+        return
+    }
+    if ($script:CurCat -eq 'Actualizaciones') {
+        Start-UpdateCatalogSearch ''
         return
     }
     if ($script:CurCat -eq 'GameEngine') {
