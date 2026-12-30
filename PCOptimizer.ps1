@@ -10169,9 +10169,21 @@ $script:NvidiaNipXml = @'
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Texture filtering - Anisotropic filter optimization</SettingNameInfo>
+        <SettingNameInfo>Anisotropic Filter - Optimization</SettingNameInfo>
         <SettingID>8703344</SettingID>
         <SettingValue>1</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>
+      <ProfileSetting>
+        <SettingNameInfo>Anisotropic Filter - Sample Optimization</SettingNameInfo>
+        <SettingID>15151633</SettingID>
+        <SettingValue>1</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>
+      <ProfileSetting>
+        <SettingNameInfo>Texture Filtering - Trilinear Optimization</SettingNameInfo>
+        <SettingID>3066610</SettingID>
+        <SettingValue>0</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -10181,31 +10193,37 @@ $script:NvidiaNipXml = @'
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Low Latency Mode</SettingNameInfo>
+        <SettingNameInfo>Ultra Low Latency - CPL State</SettingNameInfo>
         <SettingID>390467</SettingID>
-        <SettingValue>1</SettingValue>
+        <SettingValue>0</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Maximum pre-rendered frames</SettingNameInfo>
+        <SettingNameInfo>Ultra Low Latency - Enabled</SettingNameInfo>
         <SettingID>277041152</SettingID>
-        <SettingValue>1</SettingValue>
+        <SettingValue>0</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Threaded optimization</SettingNameInfo>
+        <SettingNameInfo>Maximum Pre-Rendered Frames</SettingNameInfo>
+        <SettingID>8102046</SettingID>
+        <SettingValue>0</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>
+      <ProfileSetting>
+        <SettingNameInfo>Threaded Optimization</SettingNameInfo>
         <SettingID>549528094</SettingID>
         <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Preferred refresh rate</SettingNameInfo>
-        <SettingID>279476687</SettingID>
+        <SettingNameInfo>Prefered Refreshrate</SettingNameInfo>
+        <SettingID>6600001</SettingID>
         <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
-        <SettingNameInfo>Vertical Sync Tear Control</SettingNameInfo>
+        <SettingNameInfo>Frame Rate Limiter V3</SettingNameInfo>
         <SettingID>277041154</SettingID>
         <SettingValue>0</SettingValue>
         <ValueType>Dword</ValueType>
@@ -10217,16 +10235,7 @@ $script:NvidiaNipXml = @'
 $script:NvidiaNipPath = Join-Path $script:Dir 'MATT_NVIDIA_LowLatency.nip'
 
 function Ensure-NvidiaNipFile {
-    try {
-        $localNip = Join-Path (Split-Path -Parent $PSCommandPath) 'MATT_NVIDIA_LowLatency.nip'
-        if (Test-Path $localNip) {
-            Copy-Item -Path $localNip -Destination $script:NvidiaNipPath -Force -ErrorAction SilentlyContinue
-        } else {
-            [System.IO.File]::WriteAllText($script:NvidiaNipPath, $script:NvidiaNipXml, [System.Text.Encoding]::Unicode)
-        }
-    } catch {
-        [System.IO.File]::WriteAllText($script:NvidiaNipPath, $script:NvidiaNipXml, [System.Text.Encoding]::Unicode)
-    }
+    [System.IO.File]::WriteAllText($script:NvidiaNipPath, $script:NvidiaNipXml.Trim(), [System.Text.Encoding]::Unicode)
     return $script:NvidiaNipPath
 }
 
@@ -10408,14 +10417,17 @@ try {
         if (-not (Test-Path $nipPath)) {
             throw "No se encontro el archivo .nip en: $nipPath"
         }
-        WLog "Aplicando perfil competitivo: $nipPath ..."
+        WLog "Aplicando perfil competitivo (modo merge): $nipPath ..."
         $qNip = '"' + $nipPath + '"'
-        $p = Start-Process -FilePath $npiExe -ArgumentList @($qNip, '-silentImport', '-silent') -Wait -PassThru -WindowStyle Hidden
-        if ($p.ExitCode -eq 0) {
+        $p = Start-Process -FilePath $npiExe -ArgumentList @($qNip, '-silentImport', '-mergeImport') -PassThru
+        if ($p -and -not $p.WaitForExit(25000)) {
+            WLog 'AVISO: NVIDIA Profile Inspector tardo mas de 25s (revisa si hay un cartel abierto).'
+        } elseif ($p -and $p.ExitCode -eq 0) {
             WLog 'LISTO: Perfil NVIDIA competitivo (.nip) aplicado correctamente!'
-            WLog '  Ajustes aplicados: Energia Maximo Rendimiento, Latencia Baja ON, Pre-rendered Frames = 1, Texturas Alto Rendimiento, Anisotropico ON, Threaded Opt ON, CUDA P2 OFF y Hz al Maximo.'
+            WLog '  Ajustes aplicados: Energia Maximo Rendimiento, Low Latency Mode OFF (usa Reflex del juego), Texturas Alto Rendimiento, Optimizacion Anisotropica/Trilineal ON, Threaded Opt ON, CUDA P2 OFF y Hz del monitor al maximo (sin pisar G-SYNC).'
         } else {
-            WLog "AVISO: NVIDIA Profile Inspector devolvio codigo $($p.ExitCode). Revisa tener un driver NVIDIA instalado."
+            $ec = if ($p) { $p.ExitCode } else { -1 }
+            WLog "AVISO: NVIDIA Profile Inspector devolvio codigo $ec. Revisa tener un driver NVIDIA instalado."
         }
     } else {
         WLog 'Abriendo NVIDIA Profile Inspector...'
@@ -10445,8 +10457,8 @@ Add-Tweak @{
 }
 Add-Tweak @{
     Id = 'nv_nip_apply'; Cat = 'GPU NVIDIA'; Type = 'Action'; Label = 'Aplicar perfil .nip'; Accent = $true; Risk = 'Bajo'
-    Name = 'Aplicar perfil NVIDIA competitivo (.nip de baja latencia)'
-    Desc = 'Descarga NVIDIA Profile Inspector oficial desde GitHub (solo la primera vez) y aplica en 1 clic MATT_NVIDIA_LowLatency.nip: Energia Maximo Rendimiento, Latencia Baja ON, Pre-rendered Frames = 1, Texturas Alto Rendimiento, Optimizacion Anisotropica ON, Threaded Optimization ON, CUDA P2 State OFF y Hz del monitor al maximo.'
+    Name = 'Aplicar perfil NVIDIA competitivo (.nip optimizado)'
+    Desc = 'Descarga NVIDIA Profile Inspector oficial desde GitHub (solo la primera vez) y aplica en 1 clic MATT_NVIDIA_LowLatency.nip sin pisar tus otros ajustes (-mergeImport): Energia Maximo Rendimiento, Low Latency Mode OFF (para usar NVIDIA Reflex nativo del juego), Texturas Alto Rendimiento, Optimizacion Anisotropica y Trilineal ON, Threaded Optimization ON, CUDA P2 State OFF y Hz del monitor al maximo (sin apagar G-SYNC).'
     Apply = { Invoke-NvidiaProfileAction $true }
 }
 Add-Tweak @{
@@ -10457,8 +10469,8 @@ Add-Tweak @{
 }
 Add-Tweak @{
     Id = 'dpstate'; Cat = 'GPU NVIDIA'; Risk = 'Medio'; Reboot = $true
-    Name = 'Desactivar Dynamic P-States (DisableDynamicPstate)'
-    Desc = 'Evita que la placa NVIDIA baje sus frecuencias en reposo. Mas consumo en idle, menos saltos de reloj.'
+    Name = 'Desactivar Dynamic P-States (DisableDynamicPstate - Registro)'
+    Desc = 'Ajuste a nivel Registro PCIe de Windows (no aparece dentro de los perfiles de NVIDIA Inspector). En ON evita que la GPU baje frecuencias en reposo; en OFF mantiene el ahorro dinamico de fabrica en el escritorio.'
     Reg  = @($nv | ForEach-Object { RegDef $_ 'DisableDynamicPstate' 1 })
     Disabled = ($nv.Count -eq 0)
 }
@@ -11538,9 +11550,9 @@ $script:RecHint = @{
     'def_web'          = @{ Text = 'Recomendado: OFF por seguridad (ON solo si apagaste Defender)'; Color = '#FFB84D' }
     # GPU NVIDIA
     'nv_cleanstall'    = @{ Text = 'Recomendado: Usar al actualizar drivers (limpio y sin telemetria)'; Color = '#3DDC97' }
-    'nv_nip_apply'     = @{ Text = 'Recomendado: Aplicar 1 vez (baja latencia y maximo rendimiento)'; Color = '#3DDC97' }
-    'nv_npi_open'      = @{ Text = 'Recomendado: Usar para ajustar Low Latency (OFF si usas Reflex en el juego)'; Color = '#15B4D6' }
-    'dpstate'          = @{ Text = 'Recomendado: OFF por defecto (ON solo si notas caidas de reloj en GPU)'; Color = '#FFB84D' }
+    'nv_nip_apply'     = @{ Text = 'Recomendado: Aplicar 1 vez (maximo rendimiento y Low Latency OFF para Reflex)'; Color = '#3DDC97' }
+    'nv_npi_open'      = @{ Text = 'Opcional: Ver valores del .nip aplicados o restaurar valores de fabrica'; Color = '#15B4D6' }
+    'dpstate'          = @{ Text = 'Recomendado: OFF por defecto (ON fija frecuencias en Registro PCIe tras reiniciar)'; Color = '#FFB84D' }
     # Red
     'nic_bindings'     = @{ Text = 'Recomendado: ON (deja solo IPv4, menos sobrecarga)'; Color = '#3DDC97' }
     'nic_power'        = @{ Text = 'Recomendado: ON (menor ping y sin ahorros de energia)'; Color = '#3DDC97' }
