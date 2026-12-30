@@ -11589,7 +11589,7 @@ function Resolve-SilentSet([string]$spec) {
 if ($Silent) {
     $code = 0
     try {
-        Write-SilentLog ("PC Optimizer v8.0 (v3.3.5) - modo silencioso. Apply = '" + $Apply + "'")
+        Write-SilentLog ("PC Optimizer v8.0 (v3.3.6) - modo silencioso. Apply = '" + $Apply + "'")
         if ($RestorePoint) {
             try {
                 Enable-ComputerRestore -Drive ($env:SystemDrive + '\') -ErrorAction SilentlyContinue
