@@ -5555,21 +5555,97 @@ function New-LogRun([string]$text, [string]$hex, [bool]$bold = $false) {
     return $run
 }
 
-$script:LogEntries       = [System.Collections.ArrayList]::new()
-$script:LogFilter        = 'All'
-$script:LastLogKind      = 'info'
-$script:ToastSuppress    = $false
-$script:LogSeq           = 0
-$script:ConsoleBusy      = $false
-$script:ConsolePct       = -1
-$script:ConsoleTaskText  = 'Sin operaciones en curso'
-$script:ConsoleStartDt   = [datetime]::Now
-$script:ConsoleAnimPos   = -170.0
-$script:ConsolePulseDir  = -1.0
-$script:ConsolePulseOp   = 1.0
-$script:ConsoleAnimTimer = $null
-$script:ConsoleHasErr    = $false
-$script:ConsoleHasWarn   = $false
+$script:LogEntries        = [System.Collections.ArrayList]::new()
+$script:LogFilter         = 'All'
+$script:LastLogKind       = 'info'
+$script:ToastSuppress     = $false
+$script:LogSeq            = 0
+$script:ConsoleBusy       = $false
+$script:ConsolePct        = -1
+$script:ConsoleTaskText   = 'Sin operaciones en curso'
+$script:ConsoleStartDt    = [datetime]::Now
+$script:ConsoleAnimPos    = -170.0
+$script:ConsolePulseDir   = -1.0
+$script:ConsolePulseOp    = 1.0
+$script:ConsoleAnimTimer  = $null
+$script:ConsoleHasErr     = $false
+$script:ConsoleHasWarn    = $false
+$script:AppInstallStates  = @{}
+$script:AppBtnMap         = @{}
+$script:ui_btnInstallAll  = $null
+$script:ChocoDoneReceived = $false
+$script:ChocoDoneOk       = 0
+$script:ChocoDoneFail     = 0
+
+function Update-ProgramsTopBtnUi {
+    if (-not $script:ui_btnInstallAll) { return }
+    try {
+        $busy = ($script:ChocoProc -and -not $script:ChocoProc.HasExited)
+        if ($busy) {
+            $script:ui_btnInstallAll.IsEnabled = $false
+            $script:ui_btnInstallAll.Content = 'Instalando en segundo plano...'
+        } else {
+            $script:ui_btnInstallAll.IsEnabled = $true
+            $script:ui_btnInstallAll.Content = "Instalar seleccionados  $([char]0x2192)"
+        }
+    } catch { }
+}
+
+function Update-ProgramCardUi([string]$appName) {
+    if (-not $appName -or -not $script:AppBtnMap -or -not $script:AppBtnMap.ContainsKey($appName)) { return }
+    try {
+        $info = $script:AppBtnMap[$appName]
+        $btn  = $info.Button
+        $card = $info.Card
+        if (-not $btn) { return }
+        $state = if ($script:AppInstallStates.ContainsKey($appName)) { [string]$script:AppInstallStates[$appName] } else { '' }
+        switch ($state) {
+            'Queued' {
+                $btn.Content = 'En cola...'
+                $btn.IsEnabled = $false
+                $btn.Foreground = Get-Brush '#7EA5BA'
+                if ($card) { $card.BorderBrush = Get-Brush '#16364D' }
+            }
+            'Downloading' {
+                $btn.Content = 'Descargando...'
+                $btn.IsEnabled = $false
+                $btn.Foreground = Get-Brush '#4CE0FF'
+                if ($card) { $card.BorderBrush = Get-Brush '#1D597A' }
+            }
+            'Installing' {
+                $btn.Content = 'Instalando...'
+                $btn.IsEnabled = $false
+                $btn.Foreground = Get-Brush '#4CE0FF'
+                if ($card) { $card.BorderBrush = Get-Brush '#246B96' }
+            }
+            'Done' {
+                $btn.Content = "Instalado $([char]0x2713)"
+                $btn.IsEnabled = $true
+                $btn.Foreground = Get-Brush '#3DDC97'
+                if ($card) { $card.BorderBrush = Get-Brush '#154D3B' }
+            }
+            'Error' {
+                $btn.Content = 'Reintentar'
+                $btn.IsEnabled = $true
+                $btn.Foreground = Get-Brush '#FFB84D'
+                if ($card) { $card.BorderBrush = Get-Brush '#523C14' }
+            }
+            default {
+                $btn.Content = $info.DefaultText
+                $btn.IsEnabled = $true
+                $btn.Foreground = Get-Brush '#D7EEF9'
+                if ($card) { $card.BorderBrush = Get-Brush '#0D2D3F' }
+            }
+        }
+    } catch { }
+}
+
+function Set-ProgramCardState([string]$appName, [string]$state) {
+    if (-not $appName) { return }
+    $script:AppInstallStates[$appName] = $state
+    Update-ProgramCardUi $appName
+    Update-ProgramsTopBtnUi
+}
 
 function Format-ConsoleElapsed([datetime]$since) {
     $sec = [Math]::Max(0, [int]([datetime]::Now - $since).TotalSeconds)
@@ -5604,10 +5680,10 @@ function Ensure-ConsoleAnimTimer {
             elseif ($script:ConsolePulseOp -ge 1.0) { $script:ConsolePulseOp = 1.0; $script:ConsolePulseDir = -1.0 }
             if ($script:ui_dotConsoleState) { $script:ui_dotConsoleState.Opacity = $script:ConsolePulseOp }
 
-            # Barrido continuo (tanto en modo indeterminado como brillo sobre porcentaje fijo en pausas de MSI)
-            $barW = [Math]::Max(130.0, [Math]::Min(220.0, $trackW * 0.26))
+            # Barrido continuo bien visible tanto en modo indeterminado como durante pausas de instaladores
+            $barW = [Math]::Max(140.0, [Math]::Min(240.0, $trackW * 0.28))
             $script:ui_consoleIndet.Width = $barW
-            $script:ConsoleAnimPos += [Math]::Max(8.5, ($trackW / 62.0))
+            $script:ConsoleAnimPos += [Math]::Max(9.0, ($trackW / 58.0))
             if ($script:ConsoleAnimPos -gt ($trackW + 24.0)) { $script:ConsoleAnimPos = -$barW }
             if ($script:ui_consoleIndetT) { $script:ui_consoleIndetT.X = $script:ConsoleAnimPos }
 
@@ -5622,13 +5698,13 @@ function Ensure-ConsoleAnimTimer {
                 $script:ui_consoleFill.Visibility = [Visibility]::Visible
                 $script:ui_consoleFill.Width = $nextW
                 $script:ui_consoleIndet.Visibility = [Visibility]::Visible
-                $script:ui_consoleIndet.Opacity = 0.45
+                $script:ui_consoleIndet.Opacity = 0.80
                 if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("{0}%  {1}  {2}" -f $cl, [char]0x00B7, $elTxt) }
             } else {
                 $script:ui_consoleFill.Width = 0
                 $script:ui_consoleIndet.Visibility = [Visibility]::Visible
-                $script:ui_consoleIndet.Opacity = 0.95
-                if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("EN CURSO  {0}  {1}" -f [char]0x00B7, $elTxt) }
+                $script:ui_consoleIndet.Opacity = 0.98
+                if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("INSTALANDO  {0}  {1}" -f [char]0x00B7, $elTxt) }
             }
         } catch { }
     })
@@ -5651,7 +5727,7 @@ function Start-ConsoleTask([string]$title, [int]$initialPct = -1) {
         if ($script:ui_txtConsoleTask)   { $script:ui_txtConsoleTask.Text = $title; $script:ui_txtConsoleTask.Foreground = Get-Brush '#DCF4FC' }
         if ($script:ui_txtConsolePct)    {
             $script:ui_txtConsolePct.Foreground = Get-Brush '#4CE0FF'
-            $script:ui_txtConsolePct.Text = $(if ($initialPct -ge 0) { "$initialPct%  $([char]0x00B7)  00:00" } else { "EN CURSO  $([char]0x00B7)  00:00" })
+            $script:ui_txtConsolePct.Text = $(if ($initialPct -ge 0) { "$initialPct%  $([char]0x00B7)  00:00" } else { "INSTALANDO  $([char]0x00B7)  00:00" })
         }
         if ($script:ui_consoleFill) {
             $script:ui_consoleFill.Background = $script:Window.FindResource('AccentGrad')
@@ -5687,7 +5763,8 @@ function Update-ConsoleTask([int]$pct, [string]$statusText = '') {
             }
             if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("{0}%  {1}  {2}" -f $cl, [char]0x00B7, $elTxt) }
         } else {
-            if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("EN CURSO  {0}  {1}" -f [char]0x00B7, $elTxt) }
+            if ($script:ui_consoleFill) { $script:ui_consoleFill.Width = 0 }
+            if ($script:ui_txtConsolePct) { $script:ui_txtConsolePct.Text = ("INSTALANDO  {0}  {1}" -f [char]0x00B7, $elTxt) }
         }
         Invoke-UiPump
     } catch { }
@@ -5802,7 +5879,7 @@ function Send-LogToast($st, [string]$kind) {
 }
 
 function Write-SilentLog([string]$m) {
-    if ($m -match '^@@PROG\|') { return }
+    if ($m -match '^@@(PROG|APP|DONE)\|') { return }
     $clean = ($m -replace '^\[\d{2}:\d{2}:\d{2}\]\s*', '')
     $line = '[' + (Get-Date -Format 'HH:mm:ss') + '] ' + $clean
     try { Write-Host $line } catch { }
@@ -5813,6 +5890,16 @@ function Log($m, [string]$Timestamp = '') {
     $m = [string]$m
     if ($m -match '^@@PROG\|(-?\d+)\|(.*)$') {
         Update-ConsoleTask ([int]$Matches[1]) $Matches[2].Trim()
+        return
+    }
+    if ($m -match '^@@APP\|([^|]+)\|([A-Za-z]+)$') {
+        Set-ProgramCardState $Matches[1].Trim() $Matches[2].Trim()
+        return
+    }
+    if ($m -match '^@@DONE\|(\d+)\|(\d+)$') {
+        $script:ChocoDoneReceived = $true
+        $script:ChocoDoneOk       = [int]$Matches[1]
+        $script:ChocoDoneFail     = [int]$Matches[2]
         return
     }
     if (-not $script:LogBox) { if ($script:SilentMode) { Write-SilentLog $m }; return }
@@ -6058,7 +6145,7 @@ function Test-DailyFeature([string[]]$services) {
 $script:AppCatalog = @(
     # Gaming y Drivers
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'Visual C++ Redistributable (Todos)'; SpecialId = 'vcredist'; Choco = 'vcredist-all'; Winget = 'Microsoft.VCRedist.2015+.x64'; GitHubRepo = 'abbodi1406/vcredist'; GitHubAssetPattern = '(?i)x86_x64\.exe$'; GitHubArgs = '/ai'; PreferWinget = $false; IgnoreChecksum = $true; Url = 'https://github.com/abbodi1406/vcredist/releases'; Desc = 'Instala y verifica todas las librerias VC++ (2005 a 2026, x86 y x64) para evitar errores de DLL en juegos.' }
-    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'DirectX Runtime'; Choco = 'directx'; Winget = 'Microsoft.DirectX'; PreferWinget = $true; Url = 'https://www.microsoft.com/en-us/download/details.aspx?id=35'; Desc = 'Librerias clasicas de DirectX requeridas por juegos antiguos y modernos.' }
+    [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'DirectX Runtime'; Choco = 'directx'; Winget = 'Microsoft.DirectX'; DirectUrl = 'https://download.microsoft.com/download/1/7/1/1718ccc4-6315-4d8e-9543-8e28a4e18c4c/dxwebsetup.exe'; DirectArgs = '/Q'; DirectExeName = 'dxwebsetup.exe'; PreferWinget = $false; Url = 'https://www.microsoft.com/en-us/download/details.aspx?id=35'; Desc = 'Librerias clasicas de DirectX 9/10/11 requeridas por juegos antiguos y modernos.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'DDU (Display Driver Uninstaller)'; Choco = 'ddu'; Winget = 'Wagnardsoft.DisplayDriverUninstaller'; PreferWinget = $true; Url = 'https://www.wagnardsoft.com/display-driver-uninstaller-ddu-'; Desc = 'Desinstala drivers de video por completo sin dejar restos.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'NVCleanstall'; Choco = 'nvcleanstall'; Winget = 'TechPowerUp.NVCleanstall'; PreferWinget = $true; Url = 'https://www.techpowerup.com/download/techpowerup-nvcleanstall/'; Desc = 'Instala drivers NVIDIA limpios sin telemetria ni extras pesados.' }
     [pscustomobject]@{ Group = 'Gaming y Drivers'; Name = 'Steam'; Choco = 'steam'; Winget = 'Valve.Steam'; PreferWinget = $true; Url = 'https://store.steampowered.com/about/'; Desc = 'Plataforma principal de juegos para PC.' }
@@ -6130,6 +6217,7 @@ function Install-AppItems($apps) {
 
     $pkgNames   = ($autoApps | ForEach-Object { $_.Name }) -join ', '
     $logFile    = Join-Path $script:Dir 'choco_install.log'
+    $errFile    = Join-Path $script:Dir 'choco_worker_err.log'
     $queueFile  = Join-Path $script:Dir 'pco_install_queue.json'
     $scriptFile = Join-Path $script:Dir 'choco_worker.ps1'
 
@@ -6153,7 +6241,16 @@ function Install-AppItems($apps) {
         }
     })
     $jsonTxt = ConvertTo-Json -InputObject @{ Items = @($payload) } -Depth 4
-    [System.IO.File]::WriteAllText($queueFile, $jsonTxt, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText($queueFile, $jsonTxt, [System.Text.UTF8Encoding]::new($true))
+
+    # Marcar tarjetas inmediatamente como "En cola..." antes de lanzar el proceso
+    $script:ChocoDoneReceived = $false
+    $script:ChocoDoneOk       = 0
+    $script:ChocoDoneFail     = 0
+    foreach ($qa in $autoApps) {
+        $script:AppInstallStates[[string]$qa.Name] = 'Queued'
+        Update-ProgramCardUi ([string]$qa.Name)
+    }
 
     $worker = @'
 $ErrorActionPreference = 'Continue'
@@ -6166,12 +6263,70 @@ foreach ($proto in @('Tls12', 'Tls13')) {
     try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor [System.Net.SecurityProtocolType]::$proto } catch { }
 }
 
-function WLog($m) { Add-Content -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8 }
+function WLog([string]$m) { Add-Content -Path $log -Value ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8 }
 function WProg([int]$pct, [string]$msg) { Add-Content -Path $log -Value ("@@PROG|{0}|{1}" -f $pct, $msg) -Encoding UTF8 }
+function WApp([string]$appName, [string]$st) { Add-Content -Path $log -Value ("@@APP|{0}|{1}" -f $appName, $st) -Encoding UTF8 }
+function WDone([int]$okN, [int]$failN) { Add-Content -Path $log -Value ("@@DONE|{0}|{1}" -f $okN, $failN) -Encoding UTF8 }
 
-function Invoke-DownloadStream([string]$url, [string]$destFile, [string]$label, [int]$basePct = 0, [int]$spanPct = 45, [int]$minBytes = 10240) {
+function Test-MsiExecuteActive {
+    $mtx = $null
+    try {
+        if ([System.Threading.Mutex]::TryOpenExisting('Global\_MSIExecute', [ref]$mtx)) {
+            return $true
+        }
+    } catch [System.UnauthorizedAccessException] {
+        return $true
+    } catch {
+    } finally {
+        if ($mtx) { try { $mtx.Dispose() } catch { } }
+    }
+    return $false
+}
+
+function Get-ActiveChildInstallers([int[]]$seedPids) {
+    $validSeeds = @($seedPids | Where-Object { $_ -gt 0 })
+    if ($validSeeds.Count -eq 0) { return @() }
+    $active = @()
+    try {
+        $allProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
+        $byParent = @{}
+        foreach ($pr in $allProcs) {
+            $pp = [int]$pr.ParentProcessId
+            if (-not $byParent.ContainsKey($pp)) { $byParent[$pp] = [System.Collections.ArrayList]::new() }
+            [void]$byParent[$pp].Add($pr)
+        }
+        $queue = New-Object System.Collections.Generic.Queue[int]
+        $visited = New-Object System.Collections.Generic.HashSet[int]
+        foreach ($sp in $validSeeds) {
+            if ($visited.Add([int]$sp)) { $queue.Enqueue([int]$sp) }
+        }
+        while ($queue.Count -gt 0) {
+            $cur = $queue.Dequeue()
+            if ($byParent.ContainsKey($cur)) {
+                foreach ($ch in $byParent[$cur]) {
+                    $cid = [int]$ch.ProcessId
+                    if ($visited.Add($cid)) {
+                        $queue.Enqueue($cid)
+                        $nm = ('' + $ch.Name).ToLower()
+                        $ep = ('' + $ch.ExecutablePath).ToLower()
+                        if ($nm -eq 'conhost.exe') { continue }
+                        $isInstaller = ($nm -match '(msiexec|setup|install|redist|dxsetup|dxweb|winget|choco|wusa|dism|7z|cmd|powershell|unins)') -or
+                                       ($ep -match '(\\temp\\|\\chocolatey\\|\\pco_|\\windowsapps\\|\\softwaredistribution\\|\\7zipsfx)')
+                        if ($isInstaller -and (Get-Process -Id $cid -ErrorAction SilentlyContinue)) {
+                            $active += $ch
+                        }
+                    }
+                }
+            }
+        }
+    } catch { }
+    return @($active)
+}
+
+function Invoke-DownloadStream([string]$url, [string]$destFile, [string]$label, [int]$basePct = 0, [int]$spanPct = 45, [int]$minBytes = 10240, [string]$appCardName = '') {
     if (Test-Path -LiteralPath $destFile) { Remove-Item -LiteralPath $destFile -Force -ErrorAction SilentlyContinue }
     $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    if ($appCardName) { WApp $appCardName 'Downloading' }
 
     # 1) Stream directo HTTP con porcentaje real byte a byte para la barra en vivo
     try {
@@ -6204,16 +6359,16 @@ function Invoke-DownloadStream([string]$url, [string]$destFile, [string]$label, 
                             $dlPct   = [int][Math]::Round($dlRatio * 100)
                             $uiPct   = [Math]::Min(99, ($basePct + [int][Math]::Round($dlRatio * $spanPct)))
                             $totMb   = ([math]::Round($totalBytes / 1MB, 1)).ToString('0.0', $inv)
-                            WProg $uiPct "Descargando $label — $curMb / $totMb MB ($dlPct%)"
+                            WProg $uiPct "Descargando $label - $curMb / $totMb MB ($dlPct%)"
                         } else {
-                            WProg -1 "Descargando $label — $curMb MB recibidos..."
+                            WProg -1 "Descargando $label - $curMb MB recibidos..."
                         }
                     }
                     $elSec = [int]$sw.Elapsed.TotalSeconds
                     if (($elSec - $lastBeatSec) -ge 12) {
                         $lastBeatSec = $elSec
                         $curMb2 = ([math]::Round($readTotal / 1MB, 1)).ToString('0.0', $inv)
-                        WLog "Sigue en curso: descargando $label ($curMb2 MB · ${elSec}s)..."
+                        WLog "Sigue en curso: descargando $label ($curMb2 MB | ${elSec}s)..."
                     }
                 }
             } finally {
@@ -6235,13 +6390,18 @@ function Invoke-DownloadStream([string]$url, [string]$destFile, [string]$label, 
     if (Test-Path -LiteralPath $curlExe) {
         try {
             $cArgs = '-fLsS --retry 2 --connect-timeout 15 --max-time 240 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -o "' + $destFile + '" "' + $url + '"'
-            $cp = Start-Process -FilePath $curlExe -ArgumentList $cArgs -PassThru -WindowStyle Hidden
+            $psiC = [System.Diagnostics.ProcessStartInfo]::new()
+            $psiC.FileName = $curlExe
+            $psiC.Arguments = $cArgs
+            $psiC.UseShellExecute = $false
+            $psiC.CreateNoWindow = $true
+            $cp = [System.Diagnostics.Process]::Start($psiC)
             $sec = 0
             while ($cp -and -not $cp.WaitForExit(1000)) {
                 $sec++
                 $curMb = if (Test-Path -LiteralPath $destFile) { ([math]::Round(((Get-Item -LiteralPath $destFile -ErrorAction SilentlyContinue).Length / 1MB), 1)).ToString('0.0', $inv) } else { '0.0' }
-                WProg -1 "Descargando $label — $curMb MB (${sec}s)..."
-                if (($sec % 12) -eq 0) { WLog "Sigue en curso: descargando $label ($curMb MB · ${sec}s)..." }
+                WProg -1 "Descargando $label - $curMb MB (${sec}s)..."
+                if (($sec % 12) -eq 0) { WLog "Sigue en curso: descargando $label ($curMb MB | ${sec}s)..." }
             }
             if ($cp -and $cp.ExitCode -eq 0 -and (Test-Path -LiteralPath $destFile) -and ((Get-Item -LiteralPath $destFile).Length -gt $minBytes)) {
                 return $true
@@ -6260,8 +6420,7 @@ function Invoke-DownloadStream([string]$url, [string]$destFile, [string]$label, 
     }
 }
 
-function Invoke-ProcessMonitored([string]$filePath, [string]$arguments, [string]$activityLabel, [int]$pctWhileRunning = -1, [int]$timeoutSec = 360, [bool]$captureOut = $false, [string]$workDir = '') {
-    $tmpOut = $null; $tmpErr = $null
+function Invoke-ProcessMonitored([string]$filePath, [string]$arguments, [string]$activityLabel, [int]$pctWhileRunning = -1, [int]$timeoutSec = 360, [bool]$captureOut = $false, [string]$workDir = '', [string]$appCardName = '', [bool]$isPkgManager = $false) {
     try {
         $psi = [System.Diagnostics.ProcessStartInfo]::new()
         $psi.FileName = $filePath
@@ -6269,27 +6428,52 @@ function Invoke-ProcessMonitored([string]$filePath, [string]$arguments, [string]
         $psi.UseShellExecute = $false
         $psi.CreateNoWindow = $true
         if ($workDir -and (Test-Path -LiteralPath $workDir)) { $psi.WorkingDirectory = $workDir }
-
         if ($captureOut) {
-            $uid = [guid]::NewGuid().ToString('N').Substring(0, 8)
-            $tmpOut = Join-Path $env:TEMP "pco_out_$uid.txt"
-            $tmpErr = Join-Path $env:TEMP "pco_err_$uid.txt"
-            $psi.FileName = 'cmd.exe'
-            $psi.Arguments = '/d /s /c ""' + $filePath + '" ' + $arguments + ' > "' + $tmpOut + '" 2> "' + $tmpErr + '""'
+            $psi.RedirectStandardOutput = $true
+            $psi.RedirectStandardError  = $true
         }
 
         $p = [System.Diagnostics.Process]::Start($psi)
         if (-not $p) { return @{ Code = -1; Out = @() } }
 
+        $outTask = $null; $errTask = $null
+        if ($captureOut) {
+            $outTask = $p.StandardOutput.ReadToEndAsync()
+            $errTask = $p.StandardError.ReadToEndAsync()
+        }
+
+        $rootPid = [int]$p.Id
+        $trackedPids = New-Object System.Collections.Generic.HashSet[int]
+        [void]$trackedPids.Add($rootPid)
+        $switchedToInstalling = (-not $isPkgManager)
+        if ($appCardName) {
+            WApp $appCardName $(if ($isPkgManager) { 'Downloading' } else { 'Installing' })
+        }
+
         $sec = 0
         WProg $pctWhileRunning "$activityLabel..."
         while (-not $p.WaitForExit(1000)) {
             $sec++
-            if (($sec % 2) -eq 0) {
-                WProg $pctWhileRunning "$activityLabel (${sec}s)..."
+            $children = @(Get-ActiveChildInstallers @($trackedPids))
+            foreach ($c in $children) { [void]$trackedPids.Add([int]$c.ProcessId) }
+            $msiBusy = Test-MsiExecuteActive
+
+            $liveStatus = $activityLabel
+            if ($children.Count -gt 0 -or $msiBusy) {
+                if (-not $switchedToInstalling) {
+                    $switchedToInstalling = $true
+                    if ($appCardName) { WApp $appCardName 'Installing' }
+                    WLog "Ejecutando instalador de $(if ($appCardName) { $appCardName } else { $activityLabel }) en segundo plano..."
+                }
+                $childTag = if ($children.Count -gt 0) { ($children | ForEach-Object { $_.Name } | Select-Object -Unique | Select-Object -First 2) -join ', ' } else { 'msiexec.exe' }
+                $liveStatus = "Instalando $(if ($appCardName) { $appCardName } else { '' }) en segundo plano ($childTag)"
+            } elseif ($isPkgManager -and -not $switchedToInstalling) {
+                $liveStatus = "Descargando $(if ($appCardName) { $appCardName } else { $activityLabel })"
             }
-            if (($sec % 12) -eq 0) {
-                WLog "Sigue en curso: $activityLabel (${sec}s transcurridos)..."
+
+            WProg $pctWhileRunning "$liveStatus (${sec}s)..."
+            if (($sec % 10) -eq 0) {
+                WLog "Sigue en curso: $liveStatus (${sec}s transcurridos)..."
             }
             if ($timeoutSec -gt 0 -and $sec -ge $timeoutSec) {
                 WLog "AVISO: Tiempo maximo alcanzado (${timeoutSec}s) en $activityLabel."
@@ -6298,17 +6482,39 @@ function Invoke-ProcessMonitored([string]$filePath, [string]$arguments, [string]
             }
         }
 
+        $exitCode = [int]$p.ExitCode
         $lines = @()
         if ($captureOut) {
-            if ($tmpOut -and (Test-Path -LiteralPath $tmpOut)) { $lines += @(Get-Content -LiteralPath $tmpOut -ErrorAction SilentlyContinue) }
-            if ($tmpErr -and (Test-Path -LiteralPath $tmpErr)) { $lines += @(Get-Content -LiteralPath $tmpErr -ErrorAction SilentlyContinue) }
+            try { if ($outTask) { [void]$outTask.Wait(3000); if ($outTask.IsCompleted -and $outTask.Result) { $lines += @($outTask.Result -split "`r?`n") } } } catch { }
+            try { if ($errTask) { [void]$errTask.Wait(3000); if ($errTask.IsCompleted -and $errTask.Result) { $lines += @($errTask.Result -split "`r?`n") } } } catch { }
         }
-        return @{ Code = [int]$p.ExitCode; Out = $lines }
+
+        # Seguir esperando si quedaron subprocesos de instalacion o transacciones MSI corriendo en segundo plano!
+        $bgWait = 0
+        while ($bgWait -lt 240) {
+            $remChildren = @(Get-ActiveChildInstallers @($trackedPids))
+            foreach ($rc in $remChildren) { [void]$trackedPids.Add([int]$rc.ProcessId) }
+            $msiStill = Test-MsiExecuteActive
+            if ($remChildren.Count -eq 0 -and -not $msiStill) { break }
+
+            if ($bgWait -eq 0) {
+                if ($appCardName) { WApp $appCardName 'Installing' }
+                $who = if ($remChildren.Count -gt 0) { ($remChildren | ForEach-Object { $_.Name } | Select-Object -Unique) -join ', ' } else { 'Windows Installer (msiexec)' }
+                WLog "Esperando a que termine la instalacion en segundo plano ($who)..."
+            }
+            Start-Sleep -Seconds 1
+            $bgWait++
+            $totSec = $sec + $bgWait
+            $whoNow = if ($remChildren.Count -gt 0) { ($remChildren | ForEach-Object { $_.Name } | Select-Object -Unique | Select-Object -First 2) -join ', ' } else { 'msiexec.exe' }
+            WProg $pctWhileRunning "Instalando en segundo plano ($whoNow - ${totSec}s)..."
+            if (($bgWait % 10) -eq 0) {
+                WLog "Sigue en curso: instalador en segundo plano activo ($whoNow | ${totSec}s)..."
+            }
+        }
+
+        return @{ Code = $exitCode; Out = $lines }
     } catch {
         return @{ Code = -3; Out = @($_.Exception.Message) }
-    } finally {
-        if ($tmpOut -and (Test-Path -LiteralPath $tmpOut)) { Remove-Item -LiteralPath $tmpOut -Force -ErrorAction SilentlyContinue }
-        if ($tmpErr -and (Test-Path -LiteralPath $tmpErr)) { Remove-Item -LiteralPath $tmpErr -Force -ErrorAction SilentlyContinue }
     }
 }
 
@@ -6334,6 +6540,14 @@ function Ensure-MsiServerReady {
             catch { & sc.exe config msiserver start= demand 2>&1 | Out-Null }
         }
     } catch { }
+    # Si otro MSI del sistema estaba corriendo justo antes, esperar hasta 25s para que no de error 1618
+    $wMsi = 0
+    while ((Test-MsiExecuteActive) -and $wMsi -lt 25) {
+        if ($wMsi -eq 0) { WLog 'Esperando a que Windows Installer quede libre...' }
+        WProg -1 "Esperando a Windows Installer (${wMsi}s)..."
+        Start-Sleep -Seconds 1
+        $wMsi++
+    }
 }
 
 function Test-VcRedistState {
@@ -6435,7 +6649,6 @@ function Resolve-GitHubAssetUrl([string]$repo, [string]$assetPattern = '') {
         if ($exact) { return $exact }
     }
 
-    # En Windows 64-bit, evitar paquetes exclusivos de 32-bit (ej. x86only) y priorizar x86_x64 / x64 / win64
     if ([Environment]::Is64BitOperatingSystem) {
         $non32 = @($assets | Where-Object { $_.name -notmatch '(?i)(x86only|win32|32bit|[-_]x86\.exe$)' })
         if ($non32.Count -gt 0) { $assets = $non32 }
@@ -6450,7 +6663,7 @@ function Resolve-GitHubAssetUrl([string]$repo, [string]$assetPattern = '') {
     return $picked
 }
 
-function Install-VcRedistComplete($wg, [int]$basePct = 0, [int]$spanPct = 95) {
+function Install-VcRedistComplete($wg, [string]$cardName, [int]$basePct = 0, [int]$spanPct = 95, [bool]$singleItem = $true) {
     Ensure-MsiServerReady
     $is64 = [Environment]::Is64BitOperatingSystem
     $vcDir = Join-Path $env:SystemRoot 'Temp\pco_vc'
@@ -6460,34 +6673,26 @@ function Install-VcRedistComplete($wg, [int]$basePct = 0, [int]$spanPct = 95) {
     $aioName = if ($is64) { 'VisualCppRedist_AIO_x86_x64.exe' } else { 'VisualCppRedist_AIO_x86only.exe' }
     $aioPath = Join-Path $vcDir $aioName
     $directAioUrl = "https://github.com/abbodi1406/vcredist/releases/latest/download/$aioName"
-    $dlSpan = [Math]::Max(10, [int]($spanPct * 0.42))
-    $instPct = [Math]::Min(96, ($basePct + $dlSpan + [int]($spanPct * 0.30)))
+    $dlSpan = if ($singleItem) { 95 } else { [Math]::Max(15, [int]($spanPct * 0.45)) }
+    $instPct = if ($singleItem) { -1 } else { [Math]::Min(96, ($basePct + $dlSpan)) }
     $rebootNeeded = $false
 
     WLog "Descargando paquete completo Visual C++ AIO 2005-2026 ($aioName)..."
-    $aioDownloaded = Invoke-DownloadStream $directAioUrl $aioPath $aioName $basePct $dlSpan 8388608
+    $aioDownloaded = Invoke-DownloadStream $directAioUrl $aioPath $aioName $basePct $dlSpan 8388608 $cardName
     if (-not $aioDownloaded -or -not (Test-PeBinary $aioPath 8388608)) {
         $pat = if ($is64) { '(?i)x86_x64\.exe$' } else { '(?i)x86only\.exe$' }
         $resolved = Resolve-GitHubAssetUrl 'abbodi1406/vcredist' $pat
         if ($resolved -and $resolved.browser_download_url) {
-            $aioDownloaded = Invoke-DownloadStream $resolved.browser_download_url $aioPath $aioName $basePct $dlSpan 8388608
+            $aioDownloaded = Invoke-DownloadStream $resolved.browser_download_url $aioPath $aioName $basePct $dlSpan 8388608 $cardName
         }
     }
 
     if ($aioDownloaded -and (Test-PeBinary $aioPath 8388608)) {
         try { Unblock-File -LiteralPath $aioPath -ErrorAction SilentlyContinue } catch { }
-        WLog "Instalando todas las librerias Visual C++ (2005 a 2026, x86 y x64) en silencio..."
-        $runRes = Invoke-ProcessMonitored $aioPath '/ai' 'Instalando paquetes MSI de Visual C++ 2005-2026 (x86 + x64)' $instPct 330 $false $vcDir
+        WApp $cardName 'Installing'
+        WLog "Instalando todas las librerias Visual C++ (2005 a 2026, x86 y x64) en segundo plano..."
+        $runRes = Invoke-ProcessMonitored $aioPath '/ai' 'Instalando paquetes MSI de Visual C++ 2005-2026 (x86 + x64)' $instPct 360 $false $vcDir $cardName $false
         if ($runRes.Code -in @(1641, 3010)) { $rebootNeeded = $true }
-
-        # Esperar unos segundos si algun msiexec hijo sigue cerrando registro
-        for ($w = 0; $w -lt 12; $w++) {
-            $stCheck = Test-VcRedistState
-            if ($stCheck.FullAio) { break }
-            $msiProcs = @(Get-Process -Name 'msiexec' -ErrorAction SilentlyContinue)
-            if ($msiProcs.Count -le 1) { break }
-            Start-Sleep -Seconds 2
-        }
         Remove-Item -LiteralPath $aioPath -Force -ErrorAction SilentlyContinue
     } else {
         WLog 'AVISO: No se pudo descargar el paquete AIO desde GitHub; usando instaladores oficiales directos de Microsoft...'
@@ -6495,17 +6700,18 @@ function Install-VcRedistComplete($wg, [int]$basePct = 0, [int]$spanPct = 95) {
 
     $state = Test-VcRedistState
     if ($state.FullAio) {
+        try { Remove-Item -LiteralPath $vcDir -Recurse -Force -ErrorAction SilentlyContinue } catch { }
         return @{ Ok = $true; Reboot = $rebootNeeded; Msg = 'Visual C++ 2005-2026 (x86 y x64) instalados y verificados en el sistema.' }
     }
 
     # Respaldo oficial directo de Microsoft CDN para VC++ 2015-2022 (v14 x64 + x86)
-    $msPct = [Math]::Min(97, ($basePct + [int]($spanPct * 0.75)))
     if ($is64 -and -not $state.V14x64) {
         $ms64 = Join-Path $vcDir 'vc_redist.x64.exe'
-        WLog 'Descargando e instalando Microsoft Visual C++ Oficial (x64)...'
-        if ((Invoke-DownloadStream 'https://aka.ms/vs/17/release/vc_redist.x64.exe' $ms64 'vc_redist.x64.exe' $msPct 10 5242880) -and (Test-PeBinary $ms64 5242880)) {
+        WLog 'Descargando Microsoft Visual C++ Oficial (x64)...'
+        if ((Invoke-DownloadStream 'https://aka.ms/vs/17/release/vc_redist.x64.exe' $ms64 'vc_redist.x64.exe' 0 90 5242880 $cardName) -and (Test-PeBinary $ms64 5242880)) {
             try { Unblock-File -LiteralPath $ms64 -ErrorAction SilentlyContinue } catch { }
-            $r64 = Invoke-ProcessMonitored $ms64 '/install /quiet /norestart' 'Instalando Microsoft VC++ Redistributable (x64)' ($msPct + 10) 180 $false $vcDir
+            WApp $cardName 'Installing'
+            $r64 = Invoke-ProcessMonitored $ms64 '/install /quiet /norestart' 'Instalando Microsoft VC++ Redistributable (x64)' -1 200 $false $vcDir $cardName $false
             if ($r64.Code -in @(1641, 3010)) { $rebootNeeded = $true }
             Remove-Item -LiteralPath $ms64 -Force -ErrorAction SilentlyContinue
         }
@@ -6514,10 +6720,11 @@ function Install-VcRedistComplete($wg, [int]$basePct = 0, [int]$spanPct = 95) {
     $state = Test-VcRedistState
     if (-not $state.V14x86) {
         $ms86 = Join-Path $vcDir 'vc_redist.x86.exe'
-        WLog 'Descargando e instalando Microsoft Visual C++ Oficial (x86)...'
-        if ((Invoke-DownloadStream 'https://aka.ms/vs/17/release/vc_redist.x86.exe' $ms86 'vc_redist.x86.exe' ($msPct + 10) 10 5242880) -and (Test-PeBinary $ms86 5242880)) {
+        WLog 'Descargando Microsoft Visual C++ Oficial (x86)...'
+        if ((Invoke-DownloadStream 'https://aka.ms/vs/17/release/vc_redist.x86.exe' $ms86 'vc_redist.x86.exe' 0 90 5242880 $cardName) -and (Test-PeBinary $ms86 5242880)) {
             try { Unblock-File -LiteralPath $ms86 -ErrorAction SilentlyContinue } catch { }
-            $r86 = Invoke-ProcessMonitored $ms86 '/install /quiet /norestart' 'Instalando Microsoft VC++ Redistributable (x86)' ($msPct + 18) 180 $false $vcDir
+            WApp $cardName 'Installing'
+            $r86 = Invoke-ProcessMonitored $ms86 '/install /quiet /norestart' 'Instalando Microsoft VC++ Redistributable (x86)' -1 200 $false $vcDir $cardName $false
             if ($r86.Code -in @(1641, 3010)) { $rebootNeeded = $true }
             Remove-Item -LiteralPath $ms86 -Force -ErrorAction SilentlyContinue
         }
@@ -6528,7 +6735,7 @@ function Install-VcRedistComplete($wg, [int]$basePct = 0, [int]$spanPct = 95) {
         $wgPkgs = if ($is64) { @('Microsoft.VCRedist.2015+.x64', 'Microsoft.VCRedist.2015+.x86') } else { @('Microsoft.VCRedist.2015+.x86') }
         foreach ($wp in $wgPkgs) {
             WLog "Respaldo Winget: instalando $wp..."
-            [void](Invoke-ProcessMonitored $wg "install --id $wp -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity" "Instalando $wp con Winget" -1 150 $false)
+            [void](Invoke-ProcessMonitored $wg "install --id $wp -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity" "Instalando $wp con Winget" -1 180 $false '' $cardName $true)
         }
         $state = Test-VcRedistState
     }
@@ -6573,8 +6780,8 @@ function Ensure-Choco {
                 Remove-Item -LiteralPath $chocoDir -Recurse -Force -ErrorAction SilentlyContinue
             }
             $instPs1 = Join-Path $env:TEMP 'pco_choco_install.ps1'
-            if (Invoke-DownloadStream 'https://community.chocolatey.org/install.ps1' $instPs1 'Chocolatey' 5 15 1024) {
-                [void](Invoke-ProcessMonitored 'powershell.exe' "-NonInteractive -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$instPs1`"" 'Configurando Chocolatey en segundo plano' -1 90 $false)
+            if (Invoke-DownloadStream 'https://community.chocolatey.org/install.ps1' $instPs1 'Chocolatey' 5 15 1024 '') {
+                [void](Invoke-ProcessMonitored 'powershell.exe' "-NonInteractive -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$instPs1`"" 'Configurando Chocolatey en segundo plano' -1 90 $false '' '' $false)
             }
             Remove-Item -LiteralPath $instPs1 -Force -ErrorAction SilentlyContinue
         } catch {
@@ -6593,7 +6800,7 @@ function Try-WingetInstall($wg, $app, [int]$runPct = -1) {
     $okCodes = @(0, 1641, 3010, 1638, -1978335189)
     $argStr = 'install --id "' + $app.Winget + '" -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity'
     if ($app.WingetSource) { $argStr += ' --source "' + $app.WingetSource + '"' }
-    $res = Invoke-ProcessMonitored $wg $argStr "Descargando e instalando $($app.Name) con Winget" $runPct 360 $true
+    $res = Invoke-ProcessMonitored $wg $argStr "Instalando $($app.Name) con Winget" $runPct 360 $true '' ([string]$app.Name) $true
     $code = $res.Code
     $out = @($res.Out)
     if ($okCodes -contains $code) {
@@ -6603,7 +6810,7 @@ function Try-WingetInstall($wg, $app, [int]$runPct = -1) {
     $isHashErr = ($joined -match 'hash|checksum|mismatch|not match|0x8a150008|0x8a15002e') -or (@(-1978335224, -1978335174) -contains $code)
     if ($app.IgnoreChecksum -or $isHashErr) {
         WLog "AVISO: $($app.Name) fallo en Winget por hash desactualizado. Reintentando con --ignore-security-hash..."
-        $res2 = Invoke-ProcessMonitored $wg ($argStr + ' --ignore-security-hash --force') "Reintentando $($app.Name) en Winget" $runPct 360 $true
+        $res2 = Invoke-ProcessMonitored $wg ($argStr + ' --ignore-security-hash --force') "Reintentando $($app.Name) en Winget" $runPct 360 $true '' ([string]$app.Name) $true
         $code = $res2.Code
         $out = @($res2.Out)
         if ($okCodes -contains $code) {
@@ -6620,21 +6827,21 @@ function Try-ChocoInstall($app, $cacheDir, [int]$runPct = -1) {
     if (-not $choco) { return @{ Ok = $false; Code = -1; Out = @('Chocolatey no disponible') } }
     $okCodes = @(0, 1641, 3010, 1638)
     $cArgs = 'install ' + $app.Choco + ' -y --no-progress --limit-output --cache-location="' + $cacheDir + '"'
-    $res = Invoke-ProcessMonitored $choco $cArgs "Instalando $($app.Name) con Chocolatey" $runPct 360 $true
+    $res = Invoke-ProcessMonitored $choco $cArgs "Instalando $($app.Name) con Chocolatey" $runPct 360 $true '' ([string]$app.Name) $true
     $code = $res.Code
     $out = @($res.Out)
     $joined = ($out -join "`n")
     $isHashErr = ($joined -match 'checksum|hash|do not match|not match|404|mismatch')
     if (($okCodes -notcontains $code) -and ($app.IgnoreChecksum -or $isHashErr)) {
         WLog "AVISO: $($app.Name) fallo en Chocolatey por hash/archivo desactualizado. Reintentando con --ignore-checksums..."
-        $res2 = Invoke-ProcessMonitored $choco ($cArgs + ' --ignore-checksums --force') "Reintentando $($app.Name) en Chocolatey" $runPct 360 $true
+        $res2 = Invoke-ProcessMonitored $choco ($cArgs + ' --ignore-checksums --force') "Reintentando $($app.Name) en Chocolatey" $runPct 360 $true '' ([string]$app.Name) $true
         $code = $res2.Code
         $out = @($res2.Out)
     }
     return @{ Ok = ($okCodes -contains $code); Code = $code; Out = $out }
 }
 
-function Try-DirectInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
+function Try-DirectInstall($app, [int]$basePct = 0, [int]$spanPct = 80, [bool]$singleItem = $true) {
     if (-not $app.DirectUrl -or -not ('' + $app.DirectUrl).Trim()) { return @{ Ok = $false; Msg = '' } }
     try {
         $url = ('' + $app.DirectUrl).Trim()
@@ -6648,13 +6855,14 @@ function Try-DirectInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
         $dlFile = Join-Path $destDir $fn
 
         WLog ("Descargando instalador oficial directo de " + $app.Name + "...")
-        $dlSpan = [Math]::Max(15, [int]($spanPct * 0.6))
-        if (-not (Invoke-DownloadStream $url $dlFile $app.Name $basePct $dlSpan 10240)) {
+        $dlSpan = if ($singleItem) { 92 } else { [Math]::Max(15, [int]($spanPct * 0.55)) }
+        if (-not (Invoke-DownloadStream $url $dlFile $app.Name $basePct $dlSpan 10240 ([string]$app.Name))) {
             return @{ Ok = $false; Msg = 'La descarga directa no genero un archivo valido.' }
         }
         try { Unblock-File -LiteralPath $dlFile -ErrorAction SilentlyContinue } catch { }
 
         if ($app.DirectPortable) {
+            WApp ([string]$app.Name) 'Installing'
             try {
                 $ws = New-Object -ComObject WScript.Shell
                 foreach ($lnkDir in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
@@ -6668,9 +6876,13 @@ function Try-DirectInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
             } catch { }
             return @{ Ok = $true; Msg = ("Guardado en " + $dlFile + " y acceso directo creado en Escritorio y Menu Inicio.") }
         } elseif ($app.DirectArgs) {
-            $runRes = Invoke-ProcessMonitored $dlFile ([string]$app.DirectArgs) "Instalando $($app.Name)" ($basePct + $dlSpan) 300 $false
-            if (@(0, 1641, 3010, 1638) -contains $runRes.Code) {
-                return @{ Ok = $true; Msg = 'Instalado en silencio desde descarga oficial.' }
+            WApp ([string]$app.Name) 'Installing'
+            WLog ("Ejecutando instalador silencioso de " + $app.Name + " en segundo plano...")
+            $instPct = if ($singleItem) { -1 } else { ($basePct + $dlSpan) }
+            $runRes = Invoke-ProcessMonitored $dlFile ([string]$app.DirectArgs) "Instalando $($app.Name) en segundo plano" $instPct 300 $false $destDir ([string]$app.Name) $false
+            # -1442840576 (0xAA000000 / 2852126720) = DirectX ya actualizado en el sistema
+            if (@(0, 1641, 3010, 1638, -1442840576) -contains $runRes.Code) {
+                return @{ Ok = $true; Msg = 'Instalado y verificado desde descarga oficial.' }
             }
             return @{ Ok = $false; Msg = ("El instalador directo devolvio codigo " + $runRes.Code) }
         } else {
@@ -6682,12 +6894,12 @@ function Try-DirectInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
     }
 }
 
-function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
+function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80, [bool]$singleItem = $true) {
     if (-not $app.GitHubRepo) { return @{ Ok = $false; Msg = '' } }
     try {
         $repo = ('' + $app.GitHubRepo).Trim()
         $pat = if ($app.GitHubAssetPattern) { ('' + $app.GitHubAssetPattern).Trim() } else { '' }
-        WProg $basePct "Consultando ultima version de $($app.Name) en GitHub..."
+        WProg $(if ($singleItem) { -1 } else { $basePct }) "Consultando ultima version de $($app.Name) en GitHub..."
         $picked = Resolve-GitHubAssetUrl $repo $pat
         if (-not $picked -or -not $picked.browser_download_url) {
             return @{ Ok = $false; Msg = 'No se encontro un instalador compatible para Windows en GitHub Releases.' }
@@ -6699,19 +6911,20 @@ function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
         $dlFile = Join-Path $dlDir $safeName
 
         WLog ("Descargando " + $safeName + " desde GitHub (" + $repo + ")...")
-        $dlSpan = [Math]::Max(15, [int]($spanPct * 0.55))
-        if (-not (Invoke-DownloadStream $picked.browser_download_url $dlFile $safeName $basePct $dlSpan 10240)) {
+        $dlSpan = if ($singleItem) { 92 } else { [Math]::Max(15, [int]($spanPct * 0.55)) }
+        if (-not (Invoke-DownloadStream $picked.browser_download_url $dlFile $safeName $basePct $dlSpan 10240 ([string]$app.Name))) {
             return @{ Ok = $false; Msg = 'La descarga no genero el archivo esperado.' }
         }
         try { Unblock-File -LiteralPath $dlFile -ErrorAction SilentlyContinue } catch { }
 
         $ext = [System.IO.Path]::GetExtension($dlFile).ToLower()
         $ghArgs = if ($app.GitHubArgs) { ('' + $app.GitHubArgs).Trim() } else { '' }
-        $runPct = [Math]::Min(97, ($basePct + $dlSpan))
+        $runPct = if ($singleItem) { -1 } else { [Math]::Min(97, ($basePct + $dlSpan)) }
+        WApp ([string]$app.Name) 'Installing'
         if ($ext -eq '.exe') {
             if ($ghArgs) {
                 WLog ("Instalando en silencio: " + $safeName + " " + $ghArgs + "...")
-                $gp = Invoke-ProcessMonitored $dlFile $ghArgs "Instalando $($app.Name) en silencio" $runPct 300 $false $dlDir
+                $gp = Invoke-ProcessMonitored $dlFile $ghArgs "Instalando $($app.Name) en segundo plano" $runPct 300 $false $dlDir ([string]$app.Name) $false
                 if (@(0, 1641, 3010, 1638) -contains $gp.Code) {
                     return @{ Ok = $true; Msg = ("Instalado en silencio (" + $safeName + ").") }
                 }
@@ -6723,7 +6936,7 @@ function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
         } elseif ($ext -eq '.msi') {
             Ensure-MsiServerReady
             WLog ("Instalando paquete MSI: " + $safeName + "...")
-            $mp = Invoke-ProcessMonitored 'msiexec.exe' ('/i "' + $dlFile + '" /qn /norestart') "Instalando MSI de $($app.Name)" $runPct 240 $false
+            $mp = Invoke-ProcessMonitored 'msiexec.exe' ('/i "' + $dlFile + '" /qn /norestart') "Instalando MSI de $($app.Name)" $runPct 240 $false '' ([string]$app.Name) $false
             if (@(0, 1641, 3010, 1638) -contains $mp.Code) {
                 return @{ Ok = $true; Msg = ("Paquete MSI instalado (" + $safeName + ").") }
             }
@@ -6744,7 +6957,7 @@ function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
             if ($exeFound) {
                 if ($ghArgs) {
                     WLog ("Instalando en silencio: " + $exeFound.Name + " " + $ghArgs + "...")
-                    $gp = Invoke-ProcessMonitored $exeFound.FullName $ghArgs "Instalando $($app.Name)" $runPct 300 $false $exeFound.DirectoryName
+                    $gp = Invoke-ProcessMonitored $exeFound.FullName $ghArgs "Instalando $($app.Name) en segundo plano" $runPct 300 $false $exeFound.DirectoryName ([string]$app.Name) $false
                     if (@(0, 1641, 3010, 1638) -contains $gp.Code) {
                         return @{ Ok = $true; Msg = ("Instalado en silencio (" + $exeFound.Name + ").") }
                     }
@@ -6770,6 +6983,8 @@ function Try-GitHubInstall($app, [int]$basePct = 0, [int]$spanPct = 80) {
     }
 }
 
+$okApps = 0
+$failApps = 0
 try {
     $raw = Get-Content -LiteralPath $queueFile -Raw -Encoding UTF8
     $parsed = ConvertFrom-Json -InputObject $raw
@@ -6783,15 +6998,17 @@ try {
     $cacheDir = Join-Path $env:TEMP 'pco_choco_cache'
     New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
     $totItems = [Math]::Max(1, $items.Count)
+    $isSingle = ($totItems -eq 1)
     $appIdx = 0
 
     foreach ($app in $items) {
         $appIdx++
-        $basePct = [int]((($appIdx - 1) * 96) / $totItems)
-        $spanPct = [Math]::Max(10, [int](96 / $totItems))
-        $midPct  = if ($totItems -eq 1) { -1 } else { [int]((($appIdx - 0.5) * 96) / $totItems) }
+        $basePct = if ($isSingle) { 0 } else { [int]((($appIdx - 1) * 96) / $totItems) }
+        $spanPct = if ($isSingle) { 96 } else { [Math]::Max(10, [int](96 / $totItems)) }
+        $midPct  = if ($isSingle) { -1 } else { [int]((($appIdx - 0.5) * 96) / $totItems) }
 
-        WProg $basePct "Programa ($appIdx/$totItems): preparando $($app.Name)..."
+        WApp ([string]$app.Name) 'Installing'
+        WProg $(if ($isSingle) { -1 } else { $basePct }) "Instalando ($appIdx/$totItems): $($app.Name)..."
         WLog "Instalando ($appIdx/$totItems): $($app.Name)..."
         $installed = $false
         $rebootHint = $false
@@ -6799,7 +7016,7 @@ try {
 
         # 0) Ruta dedicada y verificada para Visual C++ Redistributable (Todos: 2005-2026 x86 + x64)
         if ($app.SpecialId -eq 'vcredist') {
-            $rvc = Install-VcRedistComplete $wg $basePct $spanPct
+            $rvc = Install-VcRedistComplete $wg ([string]$app.Name) $basePct $spanPct $isSingle
             if ($rvc.Ok) {
                 $installed = $true
                 if ($rvc.Reboot) { $rebootHint = $true }
@@ -6813,14 +7030,21 @@ try {
         $hasGh     = (-not $installed -and $app.SpecialId -ne 'vcredist' -and $app.GitHubRepo -and ('' + $app.GitHubRepo).Trim())
         $hasDirect = (-not $installed -and $app.DirectUrl -and ('' + $app.DirectUrl).Trim())
 
-        # 1) Apps exclusivas de GitHub (cuando no prefieren Winget, ej. Smooth)
+        # 1) Descarga directa oficial primaria cuando PreferWinget = $false (ej. DirectX Runtime oficial Microsoft CDN, OCCT)
+        if (-not $installed -and $hasDirect -and -not $app.PreferWinget) {
+            $rd = Try-DirectInstall $app $basePct $spanPct $isSingle
+            if ($rd.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rd.Msg) }
+            else { if ($rd.Msg) { $lastErr = $rd.Msg }; WLog ("AVISO: Instalador directo no completo " + $app.Name + " (" + $rd.Msg + "). Probando respaldo...") }
+        }
+
+        # 2) Apps de GitHub cuando PreferWinget = $false (ej. Smooth)
         if (-not $installed -and $hasGh -and -not $app.PreferWinget) {
-            $rg = Try-GitHubInstall $app $basePct $spanPct
+            $rg = Try-GitHubInstall $app $basePct $spanPct $isSingle
             if ($rg.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rg.Msg) }
             else { $lastErr = $rg.Msg; WLog ("AVISO: No se pudo instalar " + $app.Name + " desde GitHub (" + $rg.Msg + ").") }
         }
 
-        # 2) Winget como motor principal cuando PreferWinget = $true
+        # 3) Winget como motor principal cuando PreferWinget = $true
         if (-not $installed -and $app.PreferWinget -and $wg -and $app.Winget) {
             $rw = Try-WingetInstall $wg $app $midPct
             if ($rw.Ok) {
@@ -6833,21 +7057,21 @@ try {
             }
         }
 
-        # 3) Respaldo GitHub Releases
+        # 4) Respaldo GitHub Releases
         if (-not $installed -and $hasGh -and $app.PreferWinget) {
-            $rg = Try-GitHubInstall $app $basePct $spanPct
+            $rg = Try-GitHubInstall $app $basePct $spanPct $isSingle
             if ($rg.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rg.Msg) }
             else { if ($rg.Msg) { $lastErr = $rg.Msg }; WLog ("AVISO: Respaldo GitHub fallo para " + $app.Name + ".") }
         }
 
-        # 4) Respaldo descarga directa oficial (ej. OCCT portable oficial)
-        if (-not $installed -and $hasDirect) {
-            $rd = Try-DirectInstall $app $basePct $spanPct
+        # 5) Respaldo descarga directa oficial cuando PreferWinget = $true
+        if (-not $installed -and $hasDirect -and $app.PreferWinget) {
+            $rd = Try-DirectInstall $app $basePct $spanPct $isSingle
             if ($rd.Ok) { $installed = $true; WLog ("OK: " + $app.Name + " - " + $rd.Msg) }
             else { if ($rd.Msg) { $lastErr = $rd.Msg }; WLog ("AVISO: Descarga directa fallo para " + $app.Name + ".") }
         }
 
-        # 5) Respaldo Chocolatey
+        # 6) Respaldo Chocolatey
         if (-not $installed -and $app.Choco) {
             $rc = Try-ChocoInstall $app $cacheDir $midPct
             if ($rc.Ok) {
@@ -6861,7 +7085,7 @@ try {
             }
         }
 
-        # 6) Ultimo respaldo Winget si PreferWinget era $false
+        # 7) Ultimo respaldo Winget si PreferWinget era $false
         if (-not $installed -and -not $app.PreferWinget -and $app.SpecialId -ne 'vcredist' -and $wg -and $app.Winget) {
             $rw = Try-WingetInstall $wg $app $midPct
             if ($rw.Ok) {
@@ -6874,17 +7098,24 @@ try {
             }
         }
 
-        if ($installed -and $rebootHint) {
-            WLog "  (requiere reiniciar Windows para terminar)"
-        }
-        if (-not $installed) {
+        if ($installed) {
+            $okApps++
+            WApp ([string]$app.Name) 'Done'
+            if ($rebootHint) {
+                WLog "  (requiere reiniciar Windows para terminar)"
+            }
+        } else {
+            $failApps++
+            WApp ([string]$app.Name) 'Error'
             if ($lastErr) { WLog ("  Detalle: " + $lastErr) }
             if ($app.Url) {
                 WLog "Abriendo la descarga oficial de $($app.Name) como alternativa..."
                 Start-Process $app.Url
             }
         }
-        WProg ([int](($appIdx * 96) / $totItems)) "Completado ($appIdx/$totItems): $($app.Name)"
+        if (-not $isSingle) {
+            WProg ([int](($appIdx * 96) / $totItems)) "Completado ($appIdx/$totItems): $($app.Name)"
+        }
     }
 
     WProg 98 'Limpiando archivos temporales de instalacion...'
@@ -6899,10 +7130,15 @@ try {
     )) {
         if (Test-Path $p) { Remove-Item -Path $p -Recurse -Force -ErrorAction SilentlyContinue }
     }
-    WProg 100 'Instalacion completada'
-    WLog 'LISTO: Instalacion silenciosa y limpieza de temporales completadas.'
+    WDone $okApps $failApps
+    if ($failApps -eq 0) {
+        WLog "LISTO: $okApps programa(s) instalado(s) y temporales limpiados."
+    } else {
+        WLog "AVISO: Cola finalizada ($okApps instalados, $failApps con error)."
+    }
 } catch {
     WLog ("ERROR: " + $_.Exception.Message)
+    WDone $okApps ([Math]::Max(1, $failApps))
 } finally {
     Remove-Item -Path $queueFile -Force -ErrorAction SilentlyContinue
     Remove-Item -Path $scriptFile -Force -ErrorAction SilentlyContinue
@@ -6911,20 +7147,31 @@ try {
     $worker = $worker.Replace('__LOGFILE__', ($logFile -replace "'", "''")).Replace('__QUEUEFILE__', ($queueFile -replace "'", "''")).Replace('__SCRIPTFILE__', ($scriptFile -replace "'", "''"))
 
     if (Test-Path $logFile) { Remove-Item -Path $logFile -Force -ErrorAction SilentlyContinue }
-    [System.IO.File]::WriteAllText($scriptFile, $worker, [System.Text.UTF8Encoding]::new($false))
+    if (Test-Path $errFile) { Remove-Item -Path $errFile -Force -ErrorAction SilentlyContinue }
+    # CRITICO: Escribir SIEMPRE con UTF-8 BOM ($true) para que PowerShell 5.1 nunca interprete el script como Windows-1252
+    [System.IO.File]::WriteAllText($scriptFile, $worker, [System.Text.UTF8Encoding]::new($true))
 
-    Start-ConsoleTask "Instalando en segundo plano: $pkgNames..." 0
-    $proc = Start-Process powershell.exe -ArgumentList "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptFile`"" -PassThru
+    Start-ConsoleTask "Instalando ($($autoApps.Count)): $pkgNames..." -1
+    $psiW = [System.Diagnostics.ProcessStartInfo]::new()
+    $psiW.FileName = 'powershell.exe'
+    $psiW.Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$scriptFile`""
+    $psiW.UseShellExecute = $false
+    $psiW.CreateNoWindow = $true
+    $psiW.RedirectStandardError = $true
+    $proc = [System.Diagnostics.Process]::Start($psiW)
+    $script:ChocoErrTask = if ($proc) { $proc.StandardError.ReadToEndAsync() } else { $null }
     Log "--- Cola de instalacion iniciada ($($autoApps.Count)): $pkgNames ---"
 
-    # Timer rapido (300ms) para barra de progreso fluida y registro cronologico en vivo
-    $script:ChocoReadPos = 0
-    $script:ChocoProc = $proc
-    $script:ChocoLogFile = $logFile
+    $script:ChocoReadPos  = 0
+    $script:ChocoProc     = $proc
+    $script:ChocoLogFile  = $logFile
     $script:ChocoPkgLabel = $pkgNames
+    $script:ChocoAppNames = @($autoApps | ForEach-Object { [string]$_.Name })
+    Update-ProgramsTopBtnUi
+
     if ($script:ChocoTimer) { $script:ChocoTimer.Stop() }
     $script:ChocoTimer = [DispatcherTimer]::new()
-    $script:ChocoTimer.Interval = [TimeSpan]::FromMilliseconds(300)
+    $script:ChocoTimer.Interval = [TimeSpan]::FromMilliseconds(250)
     $script:ChocoTimer.Add_Tick({
         try {
             if (Test-Path $script:ChocoLogFile) {
@@ -6940,8 +7187,42 @@ try {
             }
             if ($script:ChocoProc -and $script:ChocoProc.HasExited) {
                 $script:ChocoTimer.Stop()
+                # Ultima pasada por si el worker escribio lineas justo antes de salir
+                if (Test-Path $script:ChocoLogFile) {
+                    $lines2 = @(Get-Content -Path $script:ChocoLogFile -Encoding UTF8 -ErrorAction SilentlyContinue)
+                    if ($lines2.Count -gt $script:ChocoReadPos) {
+                        for ($i = $script:ChocoReadPos; $i -lt $lines2.Count; $i++) {
+                            if (-not [string]::IsNullOrWhiteSpace($lines2[$i])) { Log $lines2[$i] }
+                        }
+                        $script:ChocoReadPos = $lines2.Count
+                    }
+                }
+                $stderrTxt = ''
+                if ($script:ChocoErrTask) {
+                    try { [void]$script:ChocoErrTask.Wait(1500); if ($script:ChocoErrTask.IsCompleted) { $stderrTxt = ('' + $script:ChocoErrTask.Result).Trim() } } catch { }
+                }
+                $exitCode = [int]$script:ChocoProc.ExitCode
                 Remove-Item -Path $script:ChocoLogFile -Force -ErrorAction SilentlyContinue
-                Complete-ConsoleTask "Instalacion finalizada: $($script:ChocoPkgLabel)"
+                Update-ProgramsTopBtnUi
+
+                if (-not $script:ChocoDoneReceived -or ($exitCode -ne 0 -and $script:ChocoDoneOk -eq 0)) {
+                    foreach ($an in @($script:ChocoAppNames)) {
+                        if ($script:AppInstallStates[$an] -ne 'Done') { Set-ProgramCardState $an 'Error' }
+                    }
+                    if ($stderrTxt) {
+                        $firstErr = (($stderrTxt -split "`r?`n") | Where-Object { $_.Trim() } | Select-Object -First 2) -join ' | '
+                        Log "ERROR en worker de instalacion (codigo $exitCode): $firstErr"
+                    } else {
+                        Log "ERROR: El proceso de instalacion finalizo inesperadamente (codigo $exitCode)."
+                    }
+                    Complete-ConsoleTask "Error al ejecutar instalacion ($($script:ChocoPkgLabel))" $true
+                } elseif ($script:ChocoDoneFail -gt 0 -and $script:ChocoDoneOk -eq 0) {
+                    Complete-ConsoleTask "No se pudo completar la instalacion ($($script:ChocoDoneFail) con error)" $true
+                } elseif ($script:ChocoDoneFail -gt 0) {
+                    Complete-ConsoleTask "Instalacion finalizada: $($script:ChocoDoneOk) instalados, $($script:ChocoDoneFail) con error" $false $true
+                } else {
+                    Complete-ConsoleTask "Instalados correctamente ($($script:ChocoDoneOk)): $($script:ChocoPkgLabel)"
+                }
             }
         } catch { }
     })
@@ -10262,7 +10543,7 @@ Add-Tweak @{
     Desc = 'Cierra los procesos de Edge, ejecuta el desinstalador forzado oficial, borra los servicios de Edge Update, tareas programadas, carpetas y bloquea que Windows Update lo vuelva a instalar.'
     Apply = {
         if (-not $script:SilentMode) {
-            $ans = $script:Dlg.Show("Esto va a desinstalar Microsoft Edge y Edge Update por completo (deja intacto WebView2 para no romper otras apps).`n`n¿Continuar?", 'Eliminar Microsoft Edge', 'YesNo', 'Question')
+            $ans = $script:Dlg.Show("Esto va a desinstalar Microsoft Edge y Edge Update por completo (deja intacto WebView2 para no romper otras apps).`n`n$([char]0x00BF)Continuar?", 'Eliminar Microsoft Edge', 'YesNo', 'Question')
             if ($ans -ne 'Yes') { return }
         }
 
@@ -10831,8 +11112,8 @@ function Start-BgWorker([string]$workerCode, [string]$tag) {
 function WLog(`$m) { Add-Content -Path `$log -Value ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), `$m) -Encoding UTF8 }
 function WProg([int]`$pct, [string]`$msg) { Add-Content -Path `$log -Value ("@@PROG|{0}|{1}" -f `$pct, `$msg) -Encoding UTF8 }
 "@
-    $footer = "`nRemove-Item -Path '$scriptFile' -Force -ErrorAction SilentlyContinue`n"
-    Set-Content -Path $scriptFile -Value ($header + "`n" + $workerCode + $footer) -Encoding UTF8
+    $footer = "`r`nRemove-Item -Path '$scriptFile' -Force -ErrorAction SilentlyContinue`r`n"
+    [System.IO.File]::WriteAllText($scriptFile, ($header + "`r`n" + $workerCode + $footer), [System.Text.UTF8Encoding]::new($true))
 
     $proc = Start-Process powershell.exe -ArgumentList "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$scriptFile`"" -PassThru
     $state = [pscustomobject]@{ Pos = 0; Proc = $proc; LogFile = $logFile; Timer = $null; StartDt = [datetime]::Now; LastBeatSec = 0; Label = $taskLabel }
@@ -12476,6 +12757,7 @@ function Show-ProgramsPageCore {
     $script:AppCheckboxes = @()
     $script:AppCards = @()
     $script:AppHeaders = @()
+    $script:AppBtnMap = @{}
 
     # Barra superior de acciones + buscador rapido dentro de tarjeta limpia
     $topBarCard = [Border]::new()
@@ -12489,6 +12771,8 @@ function Show-ProgramsPageCore {
 
     $leftBtns = [StackPanel]::new(); $leftBtns.Orientation = 'Horizontal'
     $btnAll = [Button]::new(); $btnAll.Content = "Instalar seleccionados  $([char]0x2192)"; $btnAll.Style = $script:Window.FindResource('BtnAccent'); $btnAll.Margin = [Thickness]::new(0, 0, 8, 0)
+    $script:ui_btnInstallAll = $btnAll
+    Update-ProgramsTopBtnUi
     $btnAll.Add_Click({
         $sel = @($script:AppCheckboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag })
         if ($sel.Count -eq 0) { Log 'Marca al menos un programa para instalar.'; return }
@@ -12559,13 +12843,16 @@ function Show-ProgramsPageCore {
             [Grid]::SetColumn($sp, 1)
             [void]$g.Children.Add($sp)
 
-            $btn = [Button]::new(); $btn.Content = $(if ($app.Choco -or $app.Winget -or $app.GitHubRepo) { 'Instalar' } else { 'Descargar' })
+            $defTxt = $(if ($app.SpecialId -or $app.Choco -or $app.Winget -or $app.GitHubRepo -or $app.DirectUrl) { 'Instalar' } else { 'Descargar' })
+            $btn = [Button]::new(); $btn.Content = $defTxt; $btn.MinWidth = 104
             $btn.Style = $script:Window.FindResource('Btn'); $btn.Tag = $app; $btn.VerticalAlignment = 'Center'
             $btn.Add_Click({ param($s, $e) Install-AppItems @($s.Tag) })
             [Grid]::SetColumn($btn, 2)
             [void]$g.Children.Add($btn)
 
             $card.Child = $g
+            $script:AppBtnMap[[string]$app.Name] = @{ Button = $btn; Card = $card; DefaultText = $defTxt }
+            Update-ProgramCardUi ([string]$app.Name)
             $script:AppCards += [pscustomobject]@{ App = $app; Card = $card }
             [void]$script:ui_cards.Children.Add($card)
         }
@@ -13137,7 +13424,7 @@ function Start-UpdatesInstallWorker($items) {
     $logFile   = Join-Path $script:Dir 'pco_updates.log'
     $workerPs1 = Join-Path $script:Dir 'pco_updates_worker.ps1'
     New-Item -ItemType Directory -Path $updDir -Force | Out-Null
-    [System.IO.File]::WriteAllText($logFile, '', [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText($logFile, '', [System.Text.UTF8Encoding]::new($true))
 
     $payload = @($list | ForEach-Object {
         [pscustomobject]@{
@@ -13148,7 +13435,7 @@ function Start-UpdatesInstallWorker($items) {
         }
     })
     $jsonTxt = ConvertTo-Json -InputObject @{ Items = @($payload) } -Depth 4
-    [System.IO.File]::WriteAllText($queueFile, $jsonTxt, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText($queueFile, $jsonTxt, [System.Text.UTF8Encoding]::new($true))
 
     $workerCode = @'
 $ErrorActionPreference = 'Continue'
@@ -13229,7 +13516,7 @@ try {
                             $dlSec++
                             $curMb = if (Test-Path -LiteralPath $dest) { [math]::Round(((Get-Item -LiteralPath $dest -ErrorAction SilentlyContinue).Length / 1MB), 1) } else { 0 }
                             if (($dlSec % 2) -eq 0) { WProg $basePct "Descargando ($uIdx/$totUpd): $fn ($curMb MB recibidos)..." }
-                            if (($dlSec % 12) -eq 0) { WL "Sigue en curso: descargando $fn ($curMb MB · ${dlSec}s)..." }
+                            if (($dlSec % 12) -eq 0) { WL "Sigue en curso: descargando $fn ($curMb MB - ${dlSec}s)..." }
                         }
                         if ($cp -and $cp.ExitCode -eq 0 -and (Test-Path -LiteralPath $dest)) { $dlOk = $true }
                     }
@@ -13310,7 +13597,7 @@ if ($needReboot) {
 }
 '@
     $workerCode = $workerCode.Replace('__LOGFILE__', $logFile).Replace('__QUEUEFILE__', $queueFile).Replace('__UPDDIR__', $updDir)
-    [System.IO.File]::WriteAllText($workerPs1, $workerCode, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText($workerPs1, $workerCode, [System.Text.UTF8Encoding]::new($true))
 
     $script:UpdWorkerOffset = 0
     Start-ConsoleTask "Descargando e instalando $($list.Count) actualizacion(es) de Windows..." 0
@@ -13977,12 +14264,13 @@ function New-ProcessReducerHeader {
     $livePill.Margin = [Thickness]::new(0, 0, 8, 6)
     [void]$pills.Children.Add($livePill)
 
-    $protPill = New-PillBadge "Protegidos detectados: $nProt (Audio · Video · Red · AV · Juegos)" '#3DDC97' '#09261E' '#144D3B' 11.5
+    $dotSep = [char]0x00B7
+    $protPill = New-PillBadge "Protegidos detectados: $nProt (Audio $dotSep Video $dotSep Red $dotSep AV $dotSep Juegos)" '#3DDC97' '#09261E' '#144D3B' 11.5
     $protPill.Margin = [Thickness]::new(0, 0, 8, 6)
     [void]$pills.Children.Add($protPill)
 
     if ($hasAnyDisabled) {
-        $detPill = New-PillBadge "Inicio OFF: $nStart · Servicios 3ros: $nSvc · Tareas: $nTask" '#5CE1FF' '#0C2536' '#184461' 11.5
+        $detPill = New-PillBadge "Inicio OFF: $nStart $dotSep Servicios 3ros: $nSvc $dotSep Tareas: $nTask" '#5CE1FF' '#0C2536' '#184461' 11.5
         $detPill.Margin = [Thickness]::new(0, 0, 0, 6)
         [void]$pills.Children.Add($detPill)
     }
@@ -14045,7 +14333,7 @@ function New-ProcessReducerHeader {
         $btnRev.Style = $script:Window.FindResource('Btn')
         $btnRev.Margin = [Thickness]::new(0, 0, 10, 4)
         $btnRev.Add_Click({
-            $ans = $script:Dlg.Show('¿Restaurar los programas de inicio, servicios y tareas de terceros que fueron desactivados?', 'Revertir inicio y terceros', 'YesNo', 'Question')
+            $ans = $script:Dlg.Show("$([char]0x00BF)Restaurar los programas de inicio, servicios y tareas de terceros que fueron desactivados?", 'Revertir inicio y terceros', 'YesNo', 'Question')
             if ($ans -ne 'Yes') { return }
             $tw = $script:Tweaks | Where-Object { $_.Id -eq 'startup_bloat_clean' } | Select-Object -First 1
             if ($tw) { Invoke-Tweak $tw $false } else { Revert-StartupAndThirdPartyClean }
@@ -14945,7 +15233,7 @@ function Invoke-AllRecommendedPlan {
         Log 'OK: El plan recomendado ya estaba completamente aplicado en tu PC.'
         return
     }
-    $ans = $script:Dlg.Show("Se van a aplicar $($pending.Count) ajustes seguros recomendados (energia, latencia, red, RAM, input y procesos) guardando respaldo automatico de cada valor anterior.`n`n¿Aplicar plan recomendado ahora?", 'Preparar plan recomendado', 'YesNo', 'Question')
+    $ans = $script:Dlg.Show("Se van a aplicar $($pending.Count) ajustes seguros recomendados (energia, latencia, red, RAM, input y procesos) guardando respaldo automatico de cada valor anterior.`n`n$([char]0x00BF)Aplicar plan recomendado ahora?", 'Preparar plan recomendado', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
 
     $procsBefore = Get-RealProcessCount
@@ -14984,12 +15272,13 @@ function Invoke-AllRecommendedPlan {
     Save-Store
 
     $arrow = [char]0x2192
+    $dotSep = [char]0x00B7
     $procMsg = if ($est.NeedsReboot) { "$($est.Before) $arrow $($est.Now) en vivo (~$($est.AfterEst) tras reiniciar)" } else { "$($est.Before) $arrow $($est.Now) procesos" }
     Log "RESUMEN PROCESOS: $procMsg"
-    Complete-ConsoleTask "Plan recomendado aplicado ($nOk ajustes · $procMsg)" ($nErr -gt 0)
+    Complete-ConsoleTask "Plan recomendado aplicado ($nOk ajustes $dotSep $procMsg)" ($nErr -gt 0)
     foreach ($cc in $script:CountCats) { Request-NavCountUpdate $cc }
-    if ($nErr -gt 0) { Show-Toast "Plan aplicado ($nOk cambios) · $procMsg" 'warn' }
-    else { Show-Toast "Plan aplicado ($nOk ajustes) · $procMsg" 'ok' }
+    if ($nErr -gt 0) { Show-Toast "Plan aplicado ($nOk cambios) $dotSep $procMsg" 'warn' }
+    else { Show-Toast "Plan aplicado ($nOk ajustes) $dotSep $procMsg" 'ok' }
     Show-MyPcPage $false
 }
 
@@ -15673,6 +15962,7 @@ $script:Window.Add_StateChanged({
 })
 $script:Window.Add_Closing({
     Stop-Monitor
+    if ($script:ChocoTimer)       { try { $script:ChocoTimer.Stop() } catch { } }
     if ($script:UpdWorkerTimer)   { try { $script:UpdWorkerTimer.Stop() } catch { } }
     if ($script:ConsoleAnimTimer) { try { $script:ConsoleAnimTimer.Stop() } catch { } }
 })
