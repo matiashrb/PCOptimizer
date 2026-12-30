@@ -43,7 +43,7 @@ try {
         $out = & $csc @cArgs 2>&1
         if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $exe)) {
             $built = $true
-            W 'OK: PCOptimizer.exe compilado con el logo M turquesa y el script v8.0 (v3.3.5).'
+            W 'OK: PCOptimizer.exe compilado con el logo M turquesa y el script v8.0 (v3.3.6).'
         } else {
             W ('AVISO: csc.exe devolvio codigo ' + $LASTEXITCODE + ': ' + (($out | ForEach-Object { '' + $_ }) -join ' '))
         }
