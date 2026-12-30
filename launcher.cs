@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("PC Optimizer")]
 [assembly: AssemblyProduct("PC Optimizer")]
 [assembly: AssemblyDescription("Lanzador de PC Optimizer (optimizador de Windows para gaming)")]
-[assembly: AssemblyVersion("7.9.0.0")]
-[assembly: AssemblyFileVersion("7.9.0.0")]
+[assembly: AssemblyVersion("8.0.0.0")]
+[assembly: AssemblyFileVersion("8.0.0.0")]
 
 // Lanzador de un solo archivo: lleva PCOptimizer.ps1 adentro, lo deja en
 // %LOCALAPPDATA%\PCOptimizer y lo abre como administrador sin ventana de consola.
