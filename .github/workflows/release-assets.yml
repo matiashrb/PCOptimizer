@@ -1,0 +1,35 @@
+name: Attach Playbook Asset to Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach PCOptimizer.Playbook.apbx to"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  attach-playbook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+
+      - name: Upload PCOptimizer.Playbook.apbx to release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+        run: |
+          if [ -f "PCOptimizer.Playbook.apbx" ]; then
+            gh release upload "$REL_TAG" PCOptimizer.Playbook.apbx --clobber
+          else
+            echo "PCOptimizer.Playbook.apbx not found on ref $REL_TAG" >&2
+            exit 1
+          fi
